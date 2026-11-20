@@ -61,8 +61,8 @@ watch(
       </header>
 
       <div id="page-text" class="page__text serif" :class="{ 'page__text--opening': isChapterStart }" tabindex="-1">
-        <p v-for="(para, i) in p.text" :key="i">{{ st(para, game.vars) }}</p>
-        <p v-for="(x, i) in extras" :key="`x${i}`">{{ st(x.text, game.vars) }}</p>
+        <p v-for="(para, i) in p.text" :key="i">{{ st(para, game.passageVars) }}</p>
+        <p v-for="(x, i) in extras" :key="`x${i}`">{{ st(x.text, game.passageVars) }}</p>
       </div>
 
       <LessonNote v-if="p.lesson" :id="p.lesson" />

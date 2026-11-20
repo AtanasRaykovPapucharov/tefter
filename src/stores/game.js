@@ -38,7 +38,7 @@ const freshState = (difficulty = 'normal', seed = 1) => ({
   lessons: [],
   visited: [],
   finishedChapters: [],
-  pendingRoll: null, // { choice, result } while the die is on screen
+  pendingRoll: null, // { passageId, index, result } while the die is on screen (saved: survives a reload)
   pendingMonth: null, // { nextChapterId, report, eventId, step, optionIndex }
   ending: null,
 })
@@ -46,7 +46,7 @@ const freshState = (difficulty = 'normal', seed = 1) => ({
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')
-    if (saved && PASSAGES[saved.passageId]) return { ...freshState(), ...saved, pendingRoll: null }
+    if (saved && PASSAGES[saved.passageId]) return { ...freshState(), ...saved }
   } catch {
     /* corrupted save → start over */
   }
@@ -63,19 +63,22 @@ export const useGameStore = defineStore('game', {
     chapter() {
       return chapterById(this.passage?.chapterId)
     },
-    vars: (s) => s.vars?.[s.passageId] || {},
+    // NOT named `vars`: that is the state map of all passages' variables
+    passageVars: (s) => s.vars?.[s.passageId] || {},
     choices(s) {
       return this.passage ? engine.visibleChoices(this.passage, s) : []
     },
     netWorth: (s) => engine.netWorth(s),
     taskState: (s) => (id) => s.tasks[id] || { solved: false, attempts: 0, revealed: false },
+    /** The choice whose die is on screen (looked up again, so it survives a reload). */
+    rollChoice: (s) => (s.pendingRoll ? PASSAGES[s.pendingRoll.passageId]?.choices?.[s.pendingRoll.index] || null : null),
     monthEvent: (s) => (s.pendingMonth?.eventId ? EVENTS.find((e) => e.id === s.pendingMonth.eventId) : null),
   },
 
   actions: {
     save() {
       try {
-        const { pendingRoll, endingsSeen, stampsEarned, pagesSeen, ...rest } = this.$state // eslint-disable-line no-unused-vars
+        const { endingsSeen, stampsEarned, pagesSeen, ...rest } = this.$state // eslint-disable-line no-unused-vars
         localStorage.setItem(SAVE_KEY, JSON.stringify(rest))
       } catch {
         /* storage unavailable */
@@ -166,14 +169,16 @@ export const useGameStore = defineStore('game', {
     },
 
     apply(effects) {
-      this.$patch(engine.applyEffects(this.$state, engine.resolve(effects, this.vars, this.$state) || {}, this.passage?.chapterId))
+      this.$patch(engine.applyEffects(this.$state, engine.resolve(effects, this.passageVars, this.$state) || {}, this.passage?.chapterId))
     },
 
     choose(choice) {
       if (choice.disabled) return
       if (choice.effects) this.apply(choice.effects)
       if (choice.roll) {
-        this.pendingRoll = { choice, result: engine.rollDie(choice.roll, this.$state) }
+        // effects are already paid; the roll is saved so a reload can't repeat them
+        this.pendingRoll = { passageId: this.passageId, index: choice.index, result: engine.rollDie(choice.roll, this.$state) }
+        this.save()
         return
       }
       this.enter(choice.to)
@@ -181,15 +186,19 @@ export const useGameStore = defineStore('game', {
 
     resolveRoll() {
       const pr = this.pendingRoll
-      if (!pr) return
-      const outcome = pr.result.success ? pr.choice.roll.success : pr.choice.roll.fail
+      const choice = this.rollChoice
+      if (!pr || !choice) {
+        this.pendingRoll = null
+        return
+      }
+      const outcome = pr.result.success ? choice.roll.success : choice.roll.fail
       this.pendingRoll = null
       if (outcome?.effects) this.apply(outcome.effects)
-      this.enter(outcome?.to || pr.choice.to)
+      this.enter(outcome?.to || choice.to)
     },
 
     answer(task, raw) {
-      const res = engine.attemptTask(this.$state, task, raw, this.passage?.chapterId, this.vars)
+      const res = engine.attemptTask(this.$state, task, raw, this.passage?.chapterId, this.passageVars)
       this.$patch(res.state)
       this.save()
       return res

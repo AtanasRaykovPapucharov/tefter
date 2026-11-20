@@ -15,7 +15,7 @@ const reasonText = (c) => (c.reason === 'task' ? t('choice.needTask') : c.reason
     <li v-for="(c, i) in game.choices" :key="i">
       <button type="button" class="choice" :disabled="c.disabled" @click="game.choose(c)">
         <span class="choice__mark" aria-hidden="true">❧</span>
-        <span class="choice__text serif">{{ st(c.text, game.vars) }}</span>
+        <span class="choice__text serif">{{ st(c.text, game.passageVars) }}</span>
         <q-icon v-if="c.roll" name="casino" size="18px" class="choice__die" />
       </button>
       <p v-if="c.disabled" class="choice__reason">{{ reasonText(c) }}</p>

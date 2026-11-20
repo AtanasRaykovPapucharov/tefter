@@ -96,6 +96,7 @@ export const taskAnswer = (task, vars, state) => (typeof task.answer === 'functi
 export function visibleChoices(passage, state) {
   const taskDone = !passage.task || isTaskCleared(state, passage.task.id)
   return (passage.choices || [])
+    .map((c, index) => ({ ...c, index }))
     .filter((c) => (!c.if || meets(state, c.if)) && (!c.ifNot || !meets(state, c.ifNot)))
     .map((c) => {
       let reason = null

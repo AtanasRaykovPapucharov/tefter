@@ -10,7 +10,7 @@ const props = defineProps({ task: { type: Object, required: true } })
 const game = useGameStore()
 const { t, tx, n } = useLocalized()
 const { st } = useStoryText()
-const vars = computed(() => game.vars)
+const vars = computed(() => game.passageVars)
 
 const value = ref('')
 const showHint = ref(false)

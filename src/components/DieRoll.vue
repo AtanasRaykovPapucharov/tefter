@@ -9,7 +9,7 @@ const game = useGameStore()
 const { t, tx } = useLocalized()
 
 const pending = computed(() => game.pendingRoll)
-const roll = computed(() => pending.value?.choice.roll)
+const roll = computed(() => game.rollChoice?.roll)
 const result = computed(() => pending.value?.result)
 const chance = computed(() => (roll.value ? successChance(roll.value, game.$state) : 0))
 const hasBonus = computed(() => (result.value?.bonus || 0) > 0 || (roll.value?.bonus?.knowledge != null && game.knowledge >= roll.value.bonus.knowledge))
@@ -32,7 +32,7 @@ const face = computed(() => (phase.value === 'shown' ? result.value.die : 6))
 </script>
 
 <template>
-  <section v-if="pending" class="die-box" :aria-label="t('roll.title')">
+  <section v-if="pending && roll" class="die-box" :aria-label="t('roll.title')">
     <h3 class="die-box__title">{{ t('roll.title') }}</h3>
     <p class="die-box__question serif">{{ tx(roll.label) }}</p>
 
