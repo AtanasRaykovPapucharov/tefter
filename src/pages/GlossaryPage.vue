@@ -2,6 +2,9 @@
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import { LESSONS, LESSON_ORDER } from 'src/story/lessons'
+import { STAMPS } from 'src/story/stamps'
+import StampGrid from 'components/StampGrid.vue'
+import CompoundPlayground from 'components/CompoundPlayground.vue'
 
 const game = useGameStore()
 const { t, tx } = useLocalized()
@@ -23,6 +26,7 @@ const unlocked = (id) => game.lessons.includes(id)
             </h2>
             <p class="sheet__body">{{ tx(LESSONS[id].body) }}</p>
             <p v-if="LESSONS[id].formula" class="sheet__formula tabular">{{ tx(LESSONS[id].formula) }}</p>
+            <CompoundPlayground v-if="id === 'compound'" />
           </template>
           <template v-else>
             <h2 class="sheet__title serif"><q-icon name="lock" size="20px" />· · ·</h2>
@@ -30,6 +34,10 @@ const unlocked = (id) => game.lessons.includes(id)
           </template>
         </li>
       </ul>
+
+      <h2 class="glossary__title glossary__title--stamps serif">{{ t('stamps.title') }}</h2>
+      <p class="glossary__count">{{ t('stamps.count', { n: game.stampsEarned.length, total: STAMPS.length }) }}</p>
+      <StampGrid />
     </div>
   </q-page>
 </template>
@@ -46,6 +54,10 @@ const unlocked = (id) => game.lessons.includes(id)
   margin: 0;
   font-size: var(--step-3);
   font-weight: 500;
+}
+.glossary__title--stamps {
+  margin-top: 2.5rem;
+  font-size: var(--step-2);
 }
 .glossary__count {
   margin: 0.4rem 0 1.5rem;

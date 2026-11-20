@@ -1,10 +1,7 @@
 import { L } from '../helpers.js'
 import { realReturn } from '../../finance/formulas.js'
+import { pickFrom } from '../engine.js'
 
-const OLD_PRICE = 1100
-const NEW_PRICE = 1155
-const DEPOSIT = 3
-const INFLATION = 5
 
 export default {
   id: 'ch3',
@@ -14,24 +11,28 @@ export default {
   start: 'ch3-start',
   passages: {
     'ch3-start': {
-      onEnter: { cash: 250, ledger: L('Печалба на книжарницата за месеца', 'Bookshop profit for the month') },
+      vars: (rand, level) => {
+        const old = level === 'easy' ? pickFrom(rand, [1000, 1200]) : pickFrom(rand, [1100, 1150, 1250])
+        const pct = level === 'easy' ? pickFrom(rand, [5, 10]) : pickFrom(rand, [4, 5, 6, 8])
+        return { old, pct, now: Math.round(old * (1 + pct / 100)), diff: Math.round((old * pct) / 100) }
+      },
       text: [
         L(
-          'Миналия месец кашонът с нови книги струваше 1 100 €. Днес фактурата за абсолютно същите заглавия е 1 155 €. „Всичко поскъпва“, свива рамене куриерът. „Хлябът, токът, хартията.“',
-          'Last month the carton of new books cost 1,100 €. Today the invoice for exactly the same titles is 1,155 €. “Everything’s getting pricier,” the courier shrugs. “Bread, electricity, paper.”',
+          'Миналия месец кашонът с нови книги струваше {old} €. Днес фактурата за абсолютно същите заглавия е {now} €. „Всичко поскъпва“, свива рамене куриерът. „Хлябът, токът, хартията.“',
+          'Last month the carton of new books cost {old} €. Today the invoice for exactly the same titles is {now} €. “Everything’s getting pricier,” the courier shrugs. “Bread, electricity, paper.”',
         ),
       ],
       lesson: 'inflation',
       task: {
         id: 'ch3-inflation',
         prompt: L('С колко процента са поскъпнали книгите?', 'By what percentage did the books get more expensive?'),
-        answer: ((NEW_PRICE - OLD_PRICE) / OLD_PRICE) * 100,
+        answer: (v) => v.pct,
         tolerance: 0.05,
         unit: '%',
-        hint: L('Раздели разликата (55 €) на старата цена (1 100 €) и умножи по 100.', 'Divide the difference (55 €) by the old price (1,100 €) and multiply by 100.'),
+        hint: L('Раздели разликата ({diff} €) на старата цена ({old} €) и умножи по 100.', 'Divide the difference ({diff} €) by the old price ({old} €) and multiply by 100.'),
         explain: L(
-          '55 ÷ 1 100 × 100 = 5%. Ако заплатите и цените в книжарницата не растат със същото темпо, всеки месец остава по-малко.',
-          '55 ÷ 1,100 × 100 = 5%. If wages and the shop’s prices don’t grow at the same pace, there is less left every month.',
+          '{diff} ÷ {old} × 100 = {pct}%. Ако заплатите и цените в книжарницата не растат със същото темпо, всеки месец остава по-малко.',
+          '{diff} ÷ {old} × 100 = {pct}%. If wages and the shop’s prices don’t grow at the same pace, there is less left every month.',
         ),
         reward: { knowledge: 2 },
       },
@@ -39,10 +40,15 @@ export default {
     },
 
     'ch3-real': {
+      vars: (rand, level) => {
+        const [dep, inf] = level === 'easy' ? pickFrom(rand, [[2, 5], [3, 6]]) : pickFrom(rand, [[3, 5], [2, 6], [4, 7], [3, 8]])
+        const exact = realReturn(dep, inf)
+        return { dep, inf, real: dep - inf, exactBg: exact.toFixed(1).replace('.', ','), exactEn: exact.toFixed(1) }
+      },
       text: [
         L(
-          'Мира се сеща за спестовната сметка на квартала: 3% годишно. „Сигурни пари“, казва рекламата. Но ако цените растат с 5% годишно…',
-          'Mira thinks of the neighbourhood savings account: 3% a year. “Safe money,” says the advert. But if prices rise 5% a year…',
+          'Мира се сеща за спестовната сметка на квартала: {dep}% годишно. „Сигурни пари“, казва рекламата. Но ако цените растат с {inf}% годишно…',
+          'Mira thinks of the neighbourhood savings account: {dep}% a year. “Safe money,” says the advert. But if prices rise {inf}% a year…',
         ),
       ],
       extra: [
@@ -61,13 +67,13 @@ export default {
           'Приблизително каква е реалната доходност на сметката в проценти? (Може да е отрицателна.)',
           'Roughly what is the account’s real return in percent? (It can be negative.)',
         ),
-        answer: DEPOSIT - INFLATION,
-        tolerance: 0.11,
+        answer: (v) => v.real,
+        tolerance: 0.35,
         unit: '%',
         hint: L('Номинална доходност минус инфлацията.', 'Nominal return minus inflation.'),
         explain: L(
-          `3 − 5 = −2%. Точната сметка (1,03 ÷ 1,05 − 1) дава ${realReturn(DEPOSIT, INFLATION).toFixed(1).replace('.', ',')}%. Числото в сметката расте, но купува все по-малко.`,
-          `3 − 5 = −2%. The exact calculation (1.03 ÷ 1.05 − 1) gives ${realReturn(DEPOSIT, INFLATION).toFixed(1)}%. The number in the account grows, but it buys less and less.`,
+          '{dep} − {inf} = {real}%. Точната сметка дава {exactBg}%. Числото в сметката расте, но купува все по-малко.',
+          '{dep} − {inf} = {real}%. The exact calculation gives {exactEn}%. The number in the account grows, but it buys less and less.',
         ),
         reward: { knowledge: 2 },
       },
@@ -90,19 +96,19 @@ export default {
             need: 4,
             bonus: { knowledge: 6 },
             label: L('Ще приемат ли клиентите новите цени?', 'Will customers accept the new prices?'),
-            success: { to: 'ch3-end', effects: { cash: 110, ledger: L('По-високи цени, клиентите остават', 'Higher prices, customers stay') } },
-            fail: { to: 'ch3-end', effects: { cash: 20, flags: { lostCustomers: true }, ledger: L('По-високи цени, част от клиентите си тръгват', 'Higher prices, some customers leave') } },
+            success: { to: 'ch3-end', effects: { shop: { basket: 1 } } },
+            fail: { to: 'ch3-end', effects: { shop: { basket: 1, customers: -15 }, flags: { lostCustomers: true } } },
           },
         },
         {
           text: L('Запази цените и поеми поскъпването', 'Keep prices and absorb the increase'),
           to: 'ch3-end',
-          effects: { cash: -55, ledger: L('Поскъпване на доставките', 'Higher supplier costs') },
+          effects: { shop: { cogsPct: 2 } },
         },
         {
           text: L('Създай нещо, което онлайн магазинът няма: съботен клуб за четене с чай', 'Create something the online store can’t: a Saturday reading club with tea'),
           to: 'ch3-club',
-          effects: { cash: -40, knowledge: 1, flags: { readingClub: true }, ledger: L('Чай и бисквити за клуба', 'Tea and biscuits for the club') },
+          effects: { cash: -40, knowledge: 1, shop: { reputation: 15 }, flags: { readingClub: true }, ledger: L('Чай и бисквити за клуба', 'Tea and biscuits for the club') },
         },
       ],
     },
@@ -118,7 +124,7 @@ export default {
         {
           text: L('Запиши приходите от клуба', 'Record the club’s income'),
           to: 'ch3-end',
-          effects: { cash: 150, ledger: L('Продажби от клуба за четене', 'Reading club sales') },
+          effects: { cash: 90, shop: { customers: 15 }, ledger: L('Продажби от първия клуб', 'First club sales') },
         },
       ],
     },

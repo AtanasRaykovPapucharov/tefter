@@ -3,20 +3,26 @@ import { computed, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
-import { meets } from 'src/story/engine'
-import { CHAPTERS, chapterById, isPlayable } from 'src/story'
+import { useStoryText } from 'src/composables/useStoryText'
+import { meets, nextChapterId } from 'src/story/engine'
+import { chapterById, isPlayable, PASSAGES, ENDINGS } from 'src/story'
 import { LESSON_ORDER } from 'src/story/lessons'
-
-const ENDINGS = ['thrive', 'survive', 'close']
-const ENDING_ICON = { thrive: 'local_florist', survive: 'balance', close: 'door_front' }
+import { earnedStamps } from 'src/story/stamps'
+import ChapterArt from 'components/ChapterArt.vue'
 import LessonNote from 'components/LessonNote.vue'
 import TaskCard from 'components/TaskCard.vue'
 import DieRoll from 'components/DieRoll.vue'
 import ChoiceList from 'components/ChoiceList.vue'
+import MonthEnd from 'components/MonthEnd.vue'
+import TenYears from 'components/TenYears.vue'
+import StampGrid from 'components/StampGrid.vue'
+
+const ENDING_ICON = { cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
 
 const game = useGameStore()
 const router = useRouter()
 const { t, tx, money } = useLocalized()
+const { st } = useStoryText()
 
 if (!game.started) game.newGame()
 
@@ -24,21 +30,13 @@ const p = computed(() => game.passage)
 const chapter = computed(() => game.chapter)
 const isChapterStart = computed(() => chapter.value?.start === p.value?.id)
 const extras = computed(() => (p.value?.extra || []).filter((x) => meets(game.$state, x.if)))
-const nextChapter = computed(() => (p.value?.end ? chapterById(p.value.end.next) : null))
-const lessonsTotal = computed(() => game.lessons.length)
+const nextChapter = computed(() => (p.value?.end ? chapterById(nextChapterId(game.$state, p.value.end)) : null))
 const ending = computed(() => p.value?.end?.ending || null)
+const stampsThisGame = computed(() => (ending.value ? earnedStamps(game.$state) : []))
+const totalPages = Object.keys(PASSAGES).length
 
-function playAgain() {
-  game.newGame()
-}
-
-function goNext() {
-  if (isPlayable(nextChapter.value)) game.startChapter(nextChapter.value.id)
-}
-
-// New passage → back to the top of the page, focus the text for screen readers
 watch(
-  () => game.passageId,
+  () => [game.passageId, game.pendingMonth?.step],
   async () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     await nextTick()
@@ -49,16 +47,22 @@ watch(
 
 <template>
   <q-page class="reader">
-    <article v-if="p" class="page" :key="p.id">
+    <!-- End of month: statement, event, envelopes -->
+    <article v-if="game.pendingMonth" class="page">
+      <MonthEnd />
+    </article>
+
+    <article v-else-if="p" :key="p.id" class="page">
       <header class="page__head">
+        <ChapterArt v-if="isChapterStart" :id="chapter.id" />
         <p class="page__chapter">{{ t('chapter.label', { n: chapter.number }) }}</p>
         <h1 v-if="isChapterStart" class="page__title serif">{{ tx(chapter.title) }}</h1>
         <p v-else class="page__title page__title--small serif">{{ tx(chapter.title) }}</p>
       </header>
 
       <div id="page-text" class="page__text serif" :class="{ 'page__text--opening': isChapterStart }" tabindex="-1">
-        <p v-for="(para, i) in p.text" :key="i">{{ tx(para) }}</p>
-        <p v-for="(x, i) in extras" :key="`x${i}`">{{ tx(x.text) }}</p>
+        <p v-for="(para, i) in p.text" :key="i">{{ st(para, game.vars) }}</p>
+        <p v-for="(x, i) in extras" :key="`x${i}`">{{ st(x.text, game.vars) }}</p>
       </div>
 
       <LessonNote v-if="p.lesson" :id="p.lesson" />
@@ -67,9 +71,8 @@ watch(
       <DieRoll v-if="game.pendingRoll" />
       <ChoiceList v-else-if="!p.end" />
 
-      <!-- End of chapter -->
       <section v-if="p.end" class="chapter-end" :class="ending && `chapter-end--${ending}`">
-        <!-- The finale: which ending, the final numbers, endings found so far -->
+        <!-- The finale -->
         <template v-if="ending">
           <p class="chapter-end__label">{{ t('ending.label') }}</p>
           <h2 class="ending__title serif">
@@ -79,8 +82,16 @@ watch(
           <dl class="chapter-end__stats tabular">
             <div><dt>{{ t('ending.finalWorth') }}</dt><dd>{{ money(game.netWorth) }}</dd></div>
             <div><dt>{{ t('ledger.knowledge') }}</dt><dd>{{ game.knowledge }}</dd></div>
-            <div><dt>{{ t('ending.pages') }}</dt><dd>{{ lessonsTotal }} / {{ LESSON_ORDER.length }}</dd></div>
+            <div><dt>{{ t('ending.pages') }}</dt><dd>{{ game.lessons.length }} / {{ LESSON_ORDER.length }}</dd></div>
           </dl>
+
+          <TenYears />
+
+          <template v-if="stampsThisGame.length">
+            <h3 class="ending__sub serif">{{ t('ending.stampsNew') }}</h3>
+            <StampGrid :only="stampsThisGame" />
+          </template>
+
           <p class="ending__found">{{ t('ending.found', { n: game.endingsSeen.length, total: ENDINGS.length }) }}</p>
           <ul class="ending__list">
             <li v-for="e in ENDINGS" :key="e" :class="{ 'ending__item--seen': game.endingsSeen.includes(e) }">
@@ -88,10 +99,12 @@ watch(
               <span>{{ game.endingsSeen.includes(e) ? t(`ending.${e}`) : '· · ·' }}</span>
             </li>
           </ul>
+          <p class="ending__map">{{ t('ending.map', { n: game.pagesSeen.length, total: totalPages }) }}</p>
           <p v-if="game.endingsSeen.length < ENDINGS.length" class="chapter-end__body">{{ t('ending.others') }}</p>
           <div class="ending__actions">
-            <q-btn unelevated color="primary" text-color="dark" icon="replay" :label="t('ending.again')" class="chapter-end__btn" @click="playAgain" />
+            <q-btn unelevated color="primary" text-color="dark" icon="replay" :label="t('ending.again')" class="chapter-end__btn" @click="game.newGame()" />
             <q-btn flat no-caps color="primary" icon="style" :label="t('ending.glossary')" @click="router.push('/glossary')" />
+            <q-btn flat no-caps color="primary" icon="summarize" :label="t('ending.report')" @click="router.push('/report')" />
           </div>
         </template>
 
@@ -104,25 +117,8 @@ watch(
             icon-right="arrow_forward"
             :label="`${t('chapter.next', { n: nextChapter.number })}: ${tx(nextChapter.title)}`"
             class="chapter-end__btn"
-            @click="goNext"
+            @click="game.nextChapter()"
           />
-        </template>
-        <template v-else>
-          <p class="chapter-end__label">{{ t('chapter.end', { n: chapter.number }) }}</p>
-          <h2 class="chapter-end__title serif">{{ t('chapter.soonTitle') }}</h2>
-          <p class="chapter-end__body">{{ t('chapter.soonBody') }}</p>
-          <dl class="chapter-end__stats tabular">
-            <div><dt>{{ t('ledger.netWorth') }}</dt><dd>{{ money(game.netWorth) }}</dd></div>
-            <div><dt>{{ t('ledger.knowledge') }}</dt><dd>{{ game.knowledge }}</dd></div>
-            <div><dt>{{ t('nav.glossary') }}</dt><dd>{{ lessonsTotal }}</dd></div>
-          </dl>
-          <ul class="chapter-end__soon">
-            <li v-for="c in CHAPTERS.filter((x) => !isPlayable(x))" :key="c.id">
-              <strong>{{ t('chapter.label', { n: c.number }) }}: {{ tx(c.title) }}</strong>
-              <span>{{ tx(c.topic) }}</span>
-            </li>
-          </ul>
-          <q-btn flat no-caps color="primary" :label="t('chapter.toContents')" @click="router.push('/contents')" />
         </template>
       </section>
     </article>
@@ -164,7 +160,6 @@ watch(
   margin: 0 0 1.1em;
   text-wrap: pretty;
 }
-/* the opening paragraph of a chapter gets a brass initial */
 .page__text--opening p:first-child::first-letter {
   float: left;
   font-size: 3.6em;
@@ -189,11 +184,6 @@ watch(
   font-weight: 700;
   white-space: normal;
 }
-.chapter-end__title {
-  margin: 0 0 0.5rem;
-  font-size: var(--step-2);
-  font-weight: 500;
-}
 .chapter-end__body {
   margin: 0 0 1rem;
   line-height: 1.6;
@@ -202,7 +192,7 @@ watch(
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1rem;
 }
 .chapter-end__stats div {
   padding: 0.75rem;
@@ -228,22 +218,29 @@ watch(
   font-weight: 500;
   line-height: 1.1;
 }
-.chapter-end--thrive .ending__title {
+.chapter-end--thrive .ending__title,
+.chapter-end--cafe .ending__title {
   color: var(--ink-gain);
 }
-.chapter-end--survive .ending__title {
+.chapter-end--survive .ending__title,
+.chapter-end--sold .ending__title {
   color: var(--brass);
 }
 .chapter-end--close .ending__title {
   color: var(--ink-loss);
 }
+.ending__sub {
+  margin: 1.5rem 0 0.6rem;
+  font-size: var(--step-1);
+  font-weight: 500;
+}
 .ending__found {
-  margin: 0 0 0.5rem;
+  margin: 1.5rem 0 0.5rem;
   font-weight: 700;
 }
 .ending__list {
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0 0 0.75rem;
   padding: 0;
   display: grid;
   gap: 0.35rem;
@@ -257,27 +254,14 @@ watch(
 .ending__list .ending__item--seen {
   color: var(--paper);
 }
+.ending__map {
+  margin: 0 0 0.75rem;
+  color: var(--paper-dim);
+}
 .ending__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
-}
-.chapter-end__soon {
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-}
-.chapter-end__soon li {
-  display: grid;
-  gap: 0.1rem;
-  padding-left: 0.75rem;
-  border-left: 2px solid rgba(233, 226, 207, 0.2);
-}
-.chapter-end__soon span {
-  color: var(--paper-dim);
-  font-size: var(--step--1);
 }
 </style>

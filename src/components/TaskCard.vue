@@ -3,11 +3,14 @@
 import { computed, ref } from 'vue'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
-import { MAX_ATTEMPTS_BEFORE_REVEAL } from 'src/story/engine'
+import { ATTEMPTS, taskAnswer } from 'src/story/engine'
+import { useStoryText } from 'src/composables/useStoryText'
 
 const props = defineProps({ task: { type: Object, required: true } })
 const game = useGameStore()
 const { t, tx, n } = useLocalized()
+const { st } = useStoryText()
+const vars = computed(() => game.vars)
 
 const value = ref('')
 const showHint = ref(false)
@@ -15,9 +18,9 @@ const feedback = ref(null) // { kind: 'correct' | 'wrong' | 'invalid', text }
 
 const state = computed(() => game.taskState(props.task.id))
 const done = computed(() => state.value.solved || state.value.revealed)
-const triesLeft = computed(() => Math.max(0, MAX_ATTEMPTS_BEFORE_REVEAL - state.value.attempts))
+const triesLeft = computed(() => Math.max(0, (ATTEMPTS[game.difficulty] || ATTEMPTS.normal) - state.value.attempts))
 const unit = computed(() => tx(props.task.unit))
-const formattedAnswer = computed(() => n(props.task.answer, { maximumFractionDigits: 2 }))
+const formattedAnswer = computed(() => n(taskAnswer(props.task, vars.value, game.$state), { maximumFractionDigits: 2 }))
 
 function check() {
   const res = game.answer(props.task, value.value)
@@ -39,7 +42,7 @@ function check() {
         <q-icon name="check" size="16px" /> {{ t('task.solved') }}
       </span>
     </h3>
-    <p class="task__prompt serif">{{ tx(task.prompt) }}</p>
+    <p class="task__prompt serif">{{ st(task.prompt, vars) }}</p>
 
     <form v-if="!done" class="task__form" @submit.prevent="check">
       <q-input
@@ -77,14 +80,14 @@ function check() {
         :label="showHint ? t('task.hideHint') : t('task.hint')"
         @click="showHint = !showHint"
       />
-      <p v-if="showHint" class="task__hint-text">{{ tx(task.hint) }}</p>
+      <p v-if="showHint" class="task__hint-text">{{ st(task.hint, vars) }}</p>
     </div>
 
     <div v-if="done" class="task__explain">
       <p v-if="state.revealed && !state.solved" class="task__kicker">
         {{ t('task.revealed') }}: <strong class="tabular">{{ formattedAnswer }} {{ unit }}</strong>
       </p>
-      <p class="serif">{{ tx(task.explain) }}</p>
+      <p class="serif">{{ st(task.explain, vars) }}</p>
     </div>
   </section>
 </template>

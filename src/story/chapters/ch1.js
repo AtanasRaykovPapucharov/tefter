@@ -1,22 +1,18 @@
 import { L } from '../helpers.js'
-import { monthlyResult } from '../../finance/formulas.js'
-
-// Last month in grandpa's ledger
-const INCOME = 2400
-const EXPENSES = [900, 1100, 150] // rent, new books, utilities
+import { pickFrom } from '../engine.js'
 
 export default {
   id: 'ch1',
   number: 1,
   title: L('Тефтерът на дядо', 'Grandpa’s Ledger'),
-  topic: L('Бюджет, нужди и желания, авариен фонд', 'Budget, needs and wants, emergency fund'),
+  topic: L('Бюджет, нужди и желания, авариен фонд, кредит', 'Budget, needs and wants, emergency fund, credit'),
   start: 'ch1-start',
   passages: {
     'ch1-start': {
       text: [
         L(
-          'Нотариусът затвори папката и плъзна към Мира два предмета: тежък ключ и кафяв тефтер с месингова закопчалка. „Дядо ви Петър ви оставя книжарница „Под липата“. И едно условие от наемодателя: три месеца, за да покаже печалба. Иначе договорът се прекратява.“',
-          'The notary closed the folder and slid two things across to Mira: a heavy key and a brown ledger with a brass clasp. “Your grandfather Petar leaves you the bookshop Under the Linden Tree. And one condition from the landlord: three months to show a profit. Otherwise the lease ends.”',
+          'Нотариусът затвори папката и плъзна към Мира два предмета: тежък ключ и кафяв тефтер с месингова закопчалка. „Дядо ви Петър ви оставя книжарница „Под липата“. И едно условие от наемодателя: шест месеца, за да покаже, че може да живее сама. Иначе договорът се прекратява.“',
+          'The notary closed the folder and slid two things across to Mira: a heavy key and a brown ledger with a brass clasp. “Your grandfather Petar leaves you the bookshop Under the Linden Tree. And one condition from the landlord: six months to show it can stand on its own. Otherwise the lease ends.”',
         ),
         L(
           'Мира е на шестнайсет. В чекмеджето на касата има 200 евро и бележка с дядовия почерк: „Парите са като вода. Ако не знаеш откъде идват и накъде текат, ще те удавят.“',
@@ -27,10 +23,18 @@ export default {
     },
 
     'ch1-ledger': {
+      // Different numbers in every game; easy level uses round hundreds
+      vars: (rand, level) => {
+        const rent = 900
+        const books = level === 'easy' ? pickFrom(rand, [1000, 1100, 1200]) : pickFrom(rand, [980, 1060, 1140, 1210])
+        const utilities = level === 'easy' ? 100 : pickFrom(rand, [130, 150, 170])
+        const result = level === 'easy' ? pickFrom(rand, [200, 300]) : pickFrom(rand, [190, 240, 270, 310])
+        return { rent, books, utilities, result, income: rent + books + utilities + result }
+      },
       text: [
         L(
-          'Страниците миришат на прах и кафе. Последният месец е разграфен грижливо: продажби 2 400 €. Отдолу разходите: наем 900 €, нови книги 1 100 €, ток и вода 150 €.',
-          'The pages smell of dust and coffee. Last month is neatly ruled: sales 2,400 €. Below, the expenses: rent 900 €, new books 1,100 €, electricity and water 150 €.',
+          'Страниците миришат на прах и кафе. Последният месец е разграфен грижливо: продажби {income} €. Отдолу разходите: наем {rent} €, нови книги {books} €, ток и вода {utilities} €.',
+          'The pages smell of dust and coffee. Last month is neatly ruled: sales {income} €. Below, the expenses: rent {rent} €, new books {books} €, electricity and water {utilities} €.',
         ),
         L(
           'В края на реда дядо е оставил празно място и въпрос с молив: „Колко остава?“',
@@ -41,13 +45,13 @@ export default {
       task: {
         id: 'ch1-budget',
         prompt: L('Колко е резултатът на книжарницата за месеца (в евро)?', 'What was the bookshop’s result for the month (in euros)?'),
-        answer: monthlyResult(INCOME, EXPENSES),
+        answer: (v) => v.result,
         tolerance: 0,
         unit: '€',
         hint: L('Събери трите разхода и ги извади от продажбите.', 'Add up the three expenses and subtract them from sales.'),
         explain: L(
-          '2 400 − (900 + 1 100 + 150) = 250 €. Книжарницата е на печалба, но тънка: една неочаквана сметка и месецът става на загуба.',
-          '2,400 − (900 + 1,100 + 150) = 250 €. The shop makes a profit, but a thin one: one unexpected bill and the month turns into a loss.',
+          '{income} − ({rent} + {books} + {utilities}) = {result} €. Книжарницата е на печалба, но тънка: една неочаквана сметка и месецът става на загуба.',
+          '{income} − ({rent} + {books} + {utilities}) = {result} €. The shop makes a profit, but a thin one: one unexpected bill and the month turns into a loss.',
         ),
         reward: { knowledge: 2 },
       },
@@ -69,12 +73,12 @@ export default {
         {
           text: L('Продай книгата за 300 €', 'Sell the book for 300 €'),
           to: 'ch1-wants',
-          effects: { cash: 300, flags: { soldBook: true }, ledger: L('Продадено първо издание', 'Sold a first edition') },
+          effects: { cash: 300, trust: { danev: 1 }, flags: { soldBook: true }, ledger: L('Продадено първо издание', 'Sold a first edition') },
         },
         {
           text: L('Откажи: някои неща струват повече от днешната цена', 'Refuse: some things are worth more than today’s price'),
           to: 'ch1-wants',
-          effects: { knowledge: 1, flags: { keptBook: true } },
+          effects: { knowledge: 1, trust: { danev: -1 }, flags: { keptBook: true } },
         },
       ],
     },
@@ -95,7 +99,7 @@ export default {
         {
           text: L('Поръчай новата табела (180 €)', 'Order the new sign (180 €)'),
           to: 'ch1-storm',
-          effects: { cash: -180, flags: { newSign: true }, ledger: L('Нова неонова табела', 'New neon sign') },
+          effects: { cash: -180, shop: { customers: 12 }, flags: { newSign: true }, ledger: L('Нова неонова табела', 'New neon sign') },
         },
         {
           text: L('Сложи 150 € в плика „За черни дни“', 'Put 150 € in the “rainy days” envelope'),
@@ -109,6 +113,7 @@ export default {
           effects: {
             cash: -330,
             savings: 150,
+            shop: { customers: 12 },
             flags: { newSign: true, emergencyFund: true },
             ledger: L('Табела и авариен фонд', 'Sign and emergency fund'),
           },
@@ -142,7 +147,7 @@ export default {
             bonus: { knowledge: 3 },
             label: L('Оцелели ли са книгите на долния рафт?', 'Did the books on the bottom shelf survive?'),
             success: { to: 'ch1-safe' },
-            fail: { to: 'ch1-soaked', effects: { cash: -60, ledger: L('Подгизнали книги', 'Soaked books') } },
+            fail: { to: 'ch1-soaked', effects: { cash: -60, shop: { stock: -5 }, ledger: L('Подгизнали книги', 'Soaked books') } },
           },
         },
         {
@@ -152,11 +157,59 @@ export default {
           to: 'ch1-forced',
           effects: {
             cash: 200,
+            trust: { danev: 2 },
             flags: { soldBookCheap: true, keptBook: false },
             ledger: L('Принудителна продажба на първото издание', 'Forced sale of the first edition'),
           },
         },
+        {
+          text: L('Вземи бърз кредит от рекламата на стълба', 'Take a quick loan from the ad on the lamp post'),
+          ifNot: { flag: 'emergencyFund' },
+          to: 'ch1-loan',
+          effects: { cash: 150, debt: 210, flags: { fastLoan: true }, ledger: L('Бърз кредит: 150 €, връщаш 210 €', 'Quick loan: 150 €, repay 210 €') },
+        },
       ],
+    },
+
+    'ch1-loan': {
+      text: [
+        L(
+          '„Пари за 15 минути, без документи!“ Наистина е бързо: 150 € влизат по сметката още преди майсторът да е слязъл от покрива. В договора с дребен шрифт пише: „Връщате 210 € на три месечни вноски по 70 €.“',
+          '“Money in 15 minutes, no paperwork!” It really is fast: 150 € arrive before the roofer is even off the roof. The small print says: “You repay 210 € in three monthly instalments of 70 €.”',
+        ),
+      ],
+      lesson: 'credit',
+      task: {
+        id: 'ch1-loan-cost',
+        prompt: L('Колко евро плаща Мира само за това, че е взела парите назаем?', 'How many euros does Mira pay just for borrowing the money?'),
+        answer: 60,
+        tolerance: 0,
+        unit: '€',
+        hint: L('Върнатото минус взетото.', 'What she repays minus what she borrowed.'),
+        explain: L(
+          '210 − 150 = 60 € за три месеца, тоест 40% от сумата. Ако го превърнеш в годишен процент (ГПР), той е над 280%. Банков кредит струва 8–12% годишно. Аварийният фонд струва 0%.',
+          '210 − 150 = 60 € for three months, which is 40% of the amount. Turned into a yearly rate (APR) it’s over 280%. A bank loan costs 8–12% a year. An emergency fund costs 0%.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        {
+          text: L('Плати ремонта', 'Pay for the repair'),
+          to: 'ch1-end',
+          requiresTask: true,
+          effects: { cash: -140, ledger: L('Ремонт на покрива', 'Roof repair') },
+        },
+      ],
+    },
+
+    'ch1-soaked': {
+      text: [
+        L(
+          'Долният рафт е подгизнал. Шест детски книги са за изхвърляне: още 60 € загуба. Мира сяда на пода, а Лихвар се отърква в коляното ѝ. В тефтера, под бурята, тя записва с главни букви: „ПЛИКЪТ НЕ ТРЯБВА ДА Е ПРАЗЕН.“',
+          'The bottom shelf is soaked. Six children’s books have to go: another 60 € lost. Mira sits on the floor and Lihvar rubs against her knee. In the ledger, under the storm, she writes in capitals: “THE ENVELOPE MUST NOT BE EMPTY.”',
+        ),
+      ],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch1-end' }],
     },
 
     'ch1-forced': {
@@ -179,16 +232,6 @@ export default {
       ],
     },
 
-    'ch1-soaked': {
-      text: [
-        L(
-          'Долният рафт е подгизнал. Шест детски книги са за изхвърляне: още 60 € загуба. Мира сяда на пода, а Лихвар се отърква в коляното ѝ. В тефтера, под бурята, тя записва с главни букви: „ПЛИКЪТ НЕ ТРЯБВА ДА Е ПРАЗЕН.“',
-          'The bottom shelf is soaked. Six children’s books have to go: another 60 € lost. Mira sits on the floor and Lihvar rubs against her knee. In the ledger, under the storm, she writes in capitals: “THE ENVELOPE MUST NOT BE EMPTY.”',
-        ),
-      ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch1-end' }],
-    },
-
     'ch1-safe': {
       text: [
         L(
@@ -204,6 +247,10 @@ export default {
         L(
           'Вечерта Мира обръща страницата. Там дядо е написал само едно изречение, подчертано два пъти: „Първо плати на себе си.“ Под него има стрелка към следващата страница и плик от банка, който досега не е забелязала.',
           'In the evening Mira turns the page. Grandpa wrote a single sentence there, underlined twice: “Pay yourself first.” Under it there is an arrow to the next page and an envelope from a bank she hadn’t noticed before.',
+        ),
+        L(
+          'Първият месец свършва. Време е да види какво е изкарала книжарницата и да реши къде да отидат парите.',
+          'The first month ends. Time to see what the shop earned and decide where the money should go.',
         ),
       ],
       end: { next: 'ch2' },

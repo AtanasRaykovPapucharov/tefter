@@ -24,3 +24,13 @@ assert.equal(portfolioValue([{ amount: 600, changePct: -50 }]), 300)
 assert.equal(annualizeMonthly(10).toFixed(2), '213.84')
 assert.equal(cents(average([250, 310, 240])), 266.67)
 console.log('finance formulas: all checks passed')
+
+// Ten years later: compound projections and the leaks
+import { tenYears, leaks } from '../src/story/epilogue.js'
+const s10 = { cash: 1000, savings: 500, invested: 1000, stocks: 600, flags: { fomo: true, panicSold: true }, visited: [] }
+const ty = tenYears(s10)
+assert.equal(ty.accounts.find((a) => a.key === 'stocks').later, Math.round(600 * 1.07 ** 10))
+assert.equal(ty.accounts.find((a) => a.key === 'cash').later, 1000)
+assert.equal(leaks(s10).map((x) => x.id).join(','), 'megamoon,panic')
+assert.equal(ty.lost[0].later, Math.round(200 * 1.07 ** 10))
+console.log('ten-years epilogue: all checks passed')

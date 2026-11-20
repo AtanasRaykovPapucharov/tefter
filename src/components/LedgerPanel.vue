@@ -23,7 +23,21 @@ const rows = computed(() => [
   ...(game.stocks || game.ledger.some((e) => e.changes?.some((c) => c.account === 'stocks'))
     ? [{ key: 'stocks', label: t('ledger.stocks'), value: game.stocks }]
     : []),
+  ...(game.debt > 0 ? [{ key: 'debt', label: t('ledger.debt'), value: -game.debt }] : []),
 ])
+const shopRows = computed(() => [
+  { key: 'customers', value: Math.round(game.shop.customers), max: 250 },
+  { key: 'basket', value: game.shop.basket, max: 40, money: true },
+  { key: 'stock', value: Math.round(game.shop.stock), max: 100, pct: true },
+  { key: 'reputation', value: Math.round(game.shop.reputation), max: 100 },
+])
+// People appear once Mira has met them
+const MET = { vera: 'ch4-start', bobby: 'ch2-friend', danev: 'ch1-offer', niya: 'ch6-bait' }
+const people = computed(() =>
+  Object.entries(MET)
+    .filter(([, passage]) => game.visited.includes(passage))
+    .map(([who]) => ({ who, value: game.trust?.[who] || 0 })),
+)
 const entries = computed(() => [...game.ledger].reverse())
 const KNOWLEDGE_MAX = 20
 const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MAX) * 100))
@@ -78,6 +92,33 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
       </div>
       <strong class="tabular">{{ game.knowledge }}</strong>
     </div>
+
+    <h3 class="ledger__sub">{{ t('shop.title') }}</h3>
+    <ul class="ledger__shop">
+      <li v-for="r in shopRows" :key="r.key">
+        <span>{{ t(`shop.${r.key}`) }}</span>
+        <span class="ledger__meter" aria-hidden="true"><span class="ledger__meter-fill" :style="{ width: `${Math.min(100, (r.value / r.max) * 100)}%` }" /></span>
+        <strong class="tabular">{{ r.money ? money(r.value) : r.pct ? `${r.value}%` : r.value }}</strong>
+      </li>
+    </ul>
+
+    <template v-if="people.length">
+      <h3 class="ledger__sub">{{ t('people.title') }}</h3>
+      <ul class="ledger__people">
+        <li v-for="p in people" :key="p.who">
+          <span>{{ t(`people.${p.who}`) }}</span>
+          <span class="ledger__trust" :aria-label="`${t(`people.${p.who}`)}: ${p.value}`">
+            <q-icon
+              v-for="i in 3"
+              :key="i"
+              size="16px"
+              :name="p.value >= i ? 'favorite' : p.value <= -i ? 'heart_broken' : 'favorite_border'"
+              :class="p.value <= -i ? 'loss' : p.value >= i ? 'gain' : ''"
+            />
+          </span>
+        </li>
+      </ul>
+    </template>
 
     <h3 class="ledger__sub">{{ t('ledger.entries') }}</h3>
     <p v-if="!entries.length" class="ledger__empty">{{ t('ledger.empty') }}</p>
@@ -167,6 +208,36 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
   height: 100%;
   background: var(--brass);
   transition: width 0.6s ease;
+}
+.ledger__shop,
+.ledger__people {
+  list-style: none;
+  margin: 0 0 0.25rem;
+  padding: 0;
+}
+.ledger__shop li {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: var(--line);
+  font-size: var(--step--1);
+}
+.ledger__shop strong {
+  min-width: 3.2rem;
+  text-align: right;
+}
+.ledger__people li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--line);
+  font-size: var(--step--1);
+}
+.ledger__trust {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--paper-dim);
 }
 .ledger__sub {
   margin: 0;

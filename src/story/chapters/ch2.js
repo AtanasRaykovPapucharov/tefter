@@ -1,9 +1,10 @@
 import { L } from '../helpers.js'
-import { compound, ruleOf72, cents } from '../../finance/formulas.js'
+import { compound, simple, ruleOf72, cents } from '../../finance/formulas.js'
+import { pickFrom } from '../engine.js'
+
+const nf = (v) => cents(v)
 
 const GIFT = 1000
-const RATE = 5
-const YEARS = 3
 
 export default {
   id: 'ch2',
@@ -13,34 +14,46 @@ export default {
   start: 'ch2-start',
   passages: {
     'ch2-start': {
-      onEnter: { cash: 250, ledger: L('Печалба на книжарницата за месеца', 'Bookshop profit for the month') },
+      vars: (rand, level) => {
+        const [rate, years] = level === 'easy' ? pickFrom(rand, [[10, 2], [20, 2], [5, 2]]) : pickFrom(rand, [[5, 3], [4, 3], [6, 3], [5, 4]])
+        return {
+          gift: GIFT,
+          rate,
+          years,
+          result: nf(compound(GIFT, rate, years)),
+          simpleResult: nf(simple(GIFT, rate, years)),
+          diff: nf(compound(GIFT, rate, years) - simple(GIFT, rate, years)),
+          r30: Math.round(compound(GIFT, rate, 30)),
+          s30: Math.round(simple(GIFT, rate, 30)),
+        }
+      },
       text: [
         L(
-          'Първият месец приключва с 250 € печалба в касата. В банковия плик има писмо: „Мира, ако четеш това, значи книжарницата вече е твоя. Оставям ти 1 000 €. Не са много. Но ако ги оставиш да работят, ще те изненадат.“',
-          'The first month closes with 250 € profit in the drawer. In the bank envelope there is a letter: “Mira, if you’re reading this, the bookshop is yours now. I’m leaving you 1,000 €. It isn’t much. But if you let it work, it will surprise you.”',
+          'В банковия плик има писмо: „Мира, ако четеш това, значи книжарницата вече е твоя. Оставям ти 1 000 €. Не са много. Но ако ги оставиш да работят, ще те изненадат.“',
+          'In the bank envelope there is a letter: “Mira, if you’re reading this, the bookshop is yours now. I’m leaving you 1,000 €. It isn’t much. But if you let it work, it will surprise you.”',
         ),
         L(
-          'Служителката в банката предлага срочен депозит: 5% годишна лихва, която всяка година се добавя към сумата. За три години.',
-          'The bank clerk offers a term deposit: 5% yearly interest, added to the balance every year. For three years.',
+          'Служителката в банката предлага срочен депозит: {rate}% годишна лихва, която всяка година се добавя към сумата. За {years} години.',
+          'The bank clerk offers a term deposit: {rate}% yearly interest, added to the balance every year. For {years} years.',
         ),
       ],
       lesson: 'compound',
       task: {
         id: 'ch2-compound',
         prompt: L(
-          'Колко евро ще има по депозита след 3 години? Закръгли до стотинки.',
-          'How many euros will the deposit hold after 3 years? Round to cents.',
+          'Колко евро ще има по депозита след {years} години? Закръгли до стотинки.',
+          'How many euros will the deposit hold after {years} years? Round to cents.',
         ),
-        answer: cents(compound(GIFT, RATE, YEARS)),
+        answer: (v) => v.result,
         tolerance: 0.5,
         unit: '€',
         hint: L(
-          'Всяка година сумата се умножава по 1,05: 1 000 × 1,05 × 1,05 × 1,05.',
-          'Each year the balance is multiplied by 1.05: 1,000 × 1.05 × 1.05 × 1.05.',
+          'Всяка година сумата се умножава по (1 + лихвата): 1 000 × (1 + {rate}/100), повторено {years} пъти.',
+          'Each year the balance is multiplied by (1 + the rate): 1,000 × (1 + {rate}/100), repeated {years} times.',
         ),
         explain: L(
-          '1 000 × 1,05³ = 1 157,63 €. При проста лихва щяха да са 1 150 €. Разликата от 7,63 € е лихва върху лихвата. Малка е сега, но след 30 години същите пари стават 4 322 €, а при проста лихва само 2 500 €.',
-          '1,000 × 1.05³ = 1,157.63 €. With simple interest it would be 1,150 €. The 7.63 € difference is interest on interest. Small now, but after 30 years the same money grows to 4,322 €, versus only 2,500 € with simple interest.',
+          '{gift} × (1 + {rate}/100)^{years} = {result} €. При проста лихва щяха да са {simpleResult} €. Разликата от {diff} € е лихва върху лихвата. Малка е сега, но след 30 години същите пари стават {r30} €, а при проста лихва само {s30} €.',
+          '{gift} × (1 + {rate}/100)^{years} = {result} €. With simple interest it would be {simpleResult} €. The {diff} € difference is interest on interest. Small now, but after 30 years the same money grows to {r30} €, versus only {s30} € with simple interest.',
         ),
         reward: { knowledge: 2 },
       },
@@ -48,6 +61,10 @@ export default {
     },
 
     'ch2-72': {
+      vars: (rand, level) => {
+        const rate = level === 'easy' ? pickFrom(rand, [6, 8, 12]) : pickFrom(rand, [4, 6, 8, 9, 12])
+        return { rate, years: ruleOf72(rate) }
+      },
       text: [
         L(
           'На полето на писмото, със ситни букви: „Искаш ли да знаеш кога парите ще се удвоят? Раздели 72 на лихвата.“ До това е нарисувал малък пясъчен часовник.',
@@ -58,16 +75,16 @@ export default {
       task: {
         id: 'ch2-rule72',
         prompt: L(
-          'За около колко години се удвояват парите при 6% годишна лихва?',
-          'About how many years does money take to double at 6% a year?',
+          'За около колко години се удвояват парите при {rate}% годишна лихва?',
+          'About how many years does money take to double at {rate}% a year?',
         ),
-        answer: ruleOf72(6),
+        answer: (v) => v.years,
         tolerance: 0,
         unit: L('години', 'years'),
-        hint: L('72 ÷ 6', '72 ÷ 6'),
+        hint: L('72 ÷ {rate}', '72 ÷ {rate}'),
         explain: L(
-          '72 ÷ 6 = 12 години. Точната сметка дава 11,9, така че правилото е отлично за наум.',
-          '72 ÷ 6 = 12 years. The exact calculation gives 11.9, so the rule works great in your head.',
+          '72 ÷ {rate} = {years} години. Точната сметка дава почти същото, така че правилото е отлично за наум.',
+          '72 ÷ {rate} = {years} years. The exact calculation gives almost the same, so the rule works great in your head.',
         ),
         reward: { knowledge: 1 },
       },
@@ -85,7 +102,7 @@ export default {
         {
           text: L('Всичките 1 000 € в депозита', 'All 1,000 € into the deposit'),
           to: 'ch2-friend',
-          effects: { invested: 1000, flags: { depositAll: true }, ledger: L('Депозит 5%, 3 години', 'Deposit 5%, 3 years') },
+          effects: { invested: 1000, trust: { vera: 1 }, flags: { depositAll: true }, ledger: L('Срочен депозит', 'Term deposit') },
         },
         {
           text: L('Половината в депозита, половината за нови книги', 'Half into the deposit, half for new books'),
@@ -122,13 +139,13 @@ export default {
         {
           text: L('Задай три въпроса: какво прави, кой стои зад нея, защо „последен шанс“?', 'Ask three questions: what does it do, who is behind it, why “last chance”?'),
           to: 'ch2-end',
-          effects: { knowledge: 2, flags: { skeptic: true } },
+          effects: { knowledge: 2, trust: { bobby: 1 }, flags: { skeptic: true } },
         },
         {
           text: L('Сложи 200 € — какво пък толкова', 'Put in 200 € — why not'),
           to: 'ch2-end',
           minCash: 200,
-          effects: { cash: -200, flags: { fomo: true }, ledger: L('200 € в МЕГАМУН', '200 € into MEGAMOON') },
+          effects: { cash: -200, trust: { bobby: 1 }, flags: { fomo: true }, ledger: L('200 € в МЕГАМУН', '200 € into MEGAMOON') },
           roll: {
             need: 6,
             label: L('Ще полети ли МЕГАМУН?', 'Will MEGAMOON fly?'),

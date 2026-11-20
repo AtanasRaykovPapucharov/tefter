@@ -1,5 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { ENDINGS } from 'src/story'
+import { STAMPS } from 'src/story/stamps'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useGameStore } from 'src/stores/game'
@@ -11,9 +13,10 @@ const $q = useQuasar()
 const { t } = useLocalized()
 
 const canContinue = computed(() => game.started && game.visited.length > 0)
+const level = ref(game.difficulty || 'normal')
 
 function start() {
-  game.newGame()
+  game.newGame(level.value)
   router.push('/read')
 }
 function restart() {
@@ -58,6 +61,15 @@ function restart() {
         <p class="cover__subtitle">{{ t('app.subtitle') }}</p>
         <p class="cover__tagline serif">{{ t('cover.tagline') }}</p>
 
+        <fieldset class="level">
+          <legend class="level__title">{{ t('level.title') }}</legend>
+          <label v-for="l in ['easy', 'normal']" :key="l" class="level__opt" :class="{ 'level__opt--on': level === l }">
+            <input v-model="level" type="radio" name="level" :value="l" class="level__radio" />
+            <strong>{{ t(`level.${l}`) }}</strong>
+            <small>{{ t(`level.${l}Hint`) }}</small>
+          </label>
+        </fieldset>
+
         <div class="cover__actions">
           <q-btn
             v-if="canContinue"
@@ -83,7 +95,9 @@ function restart() {
         </div>
 
         <p v-if="game.endingsSeen.length" class="cover__endings">
-          {{ t('cover.endings', { n: game.endingsSeen.length, total: 3 }) }}
+          {{ t('cover.endings', { n: game.endingsSeen.length, total: ENDINGS.length }) }}
+          <br />
+          {{ t('cover.stamps', { n: game.stampsEarned.length, total: STAMPS.length }) }}
         </p>
 
         <section class="cover__how" :aria-labelledby="'how-title'">
@@ -158,6 +172,44 @@ function restart() {
   padding: 0 1.25rem;
   font-weight: 700;
   font-size: var(--step-0);
+}
+.level {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  max-width: 30rem;
+}
+.level__title {
+  margin-bottom: 0.4rem;
+  color: var(--paper-dim);
+  font-size: var(--step--1);
+}
+.level__opt {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(233, 226, 207, 0.18);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.level__opt--on {
+  border-color: var(--brass);
+  background: var(--brass-soft);
+}
+.level__opt small {
+  color: var(--paper-dim);
+}
+.level__radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.level__opt:focus-within {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
 }
 .cover__endings {
   margin: 1rem 0 0;

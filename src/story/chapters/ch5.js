@@ -1,45 +1,43 @@
 import { L } from '../helpers.js'
-import { peRatio, portfolioValue } from '../../finance/formulas.js'
+import { peRatio, portfolioValue, compound } from '../../finance/formulas.js'
+import { pickFrom } from '../engine.js'
 
-const LUNA = { price: 120, eps: 1.5 }
-const DANUBE = { price: 40, eps: 5 }
-const SPLIT = [
-  { amount: 200, changePct: -50 },
-  { amount: 200, changePct: 10 },
-  { amount: 200, changePct: 10 },
-]
 const DIP = -20 // %
 
 export default {
   id: 'ch5',
   number: 5,
   title: L('Кошницата с яйцата', 'The Basket of Eggs'),
-  topic: L('Диверсификация, акции и P/E', 'Diversification, shares and P/E'),
+  route: 'routeInvestor',
+  topic: L('Инвеститорът: P/E, диверсификация, индексни фондове, такси', 'The investor: P/E, diversification, index funds, fees'),
   start: 'ch5-start',
   passages: {
     'ch5-start': {
-      onEnter: { cash: 250, ledger: L('Печалба на книжарницата за месеца', 'Bookshop profit for the month') },
+      vars: (rand) => {
+        const [price, eps] = pickFrom(rand, [[120, 1.5], [90, 1.5], [150, 2], [100, 1]])
+        return { price, eps, pe: peRatio(price, eps), danubePe: peRatio(40, 5), epsBg: String(eps).replace('.', ','), epsEn: String(eps) }
+      },
       text: [
         L(
           'Леля Вера разглежда дядовата рисунка: кошница, пълна с яйца. „Баща ми повтаряше това цял живот. Ела, ще ти покажа защо.“ Отваря на телефона две компании.',
           'Aunt Vera studies grandpa’s drawing: a basket full of eggs. “My father said this all his life. Come, I’ll show you why.” She opens two companies on her phone.',
         ),
         L(
-          '„Дунав Енерджи. Акцията е 40 €, всяка акция носи 5 € печалба годишно. Скучна е. Луна Тех. Акцията е 120 €, печалбата е 1,50 € на акция, а всички в интернет говорят за нея.“',
-          '“Danube Energy. The share costs 40 €, and each share earns 5 € profit a year. It’s boring. Luna Tech. The share costs 120 €, profit is 1.50 € per share, and everyone online is talking about it.”',
+          '„Дунав Енерджи. Акцията е 40 €, всяка акция носи 5 € печалба годишно. Скучна е. Луна Тех. Акцията е {price} €, печалбата е {epsBg} € на акция, а всички в интернет говорят за нея.“',
+          '“Danube Energy. The share costs 40 €, and each share earns 5 € profit a year. It’s boring. Luna Tech. The share costs {price} €, profit is {epsEn} € per share, and everyone online is talking about it.”',
         ),
       ],
       lesson: 'peRatio',
       task: {
         id: 'ch5-pe',
         prompt: L('Какво е съотношението P/E на Луна Тех?', 'What is Luna Tech’s P/E ratio?'),
-        answer: peRatio(LUNA.price, LUNA.eps),
+        answer: (v) => v.pe,
         tolerance: 0,
         unit: '',
-        hint: L('Раздели цената на акцията на печалбата на една акция: 120 ÷ 1,5.', 'Divide the share price by the earnings per share: 120 ÷ 1.5.'),
+        hint: L('Раздели цената на акцията на печалбата на една акция: {price} ÷ {epsBg}.', 'Divide the share price by the earnings per share: {price} ÷ {epsEn}.'),
         explain: L(
-          `120 ÷ 1,5 = 80. При днешната печалба акцията се „изплаща“ за 80 години. При Дунав Енерджи (40 ÷ 5) са ${peRatio(DANUBE.price, DANUBE.eps)}. Купувачите на Луна Тех плащат за бъдеще, което още не е дошло.`,
-          `120 ÷ 1.5 = 80. At today’s profit the share “pays for itself” in 80 years. For Danube Energy (40 ÷ 5) it’s ${peRatio(DANUBE.price, DANUBE.eps)}. Luna Tech buyers are paying for a future that hasn’t arrived yet.`,
+          '{price} ÷ {epsBg} = {pe}. При днешната печалба акцията се „изплаща“ за {pe} години. При Дунав Енерджи (40 ÷ 5) са {danubePe}. Купувачите на Луна Тех плащат за бъдеще, което още не е дошло.',
+          '{price} ÷ {epsEn} = {pe}. At today’s profit the share “pays for itself” in {pe} years. For Danube Energy (40 ÷ 5) it’s {danubePe}. Luna Tech buyers are paying for a future that hasn’t arrived yet.',
         ),
         reward: { knowledge: 2 },
       },
@@ -47,10 +45,16 @@ export default {
     },
 
     'ch5-basket': {
+      vars: (rand, level) => {
+        const loss = level === 'easy' ? 50 : pickFrom(rand, [40, 50, 60])
+        const gain = level === 'easy' ? 10 : pickFrom(rand, [10, 20])
+        const split = portfolioValue([{ amount: 200, changePct: -loss }, { amount: 200, changePct: gain }, { amount: 200, changePct: gain }])
+        return { loss, gain, split, single: portfolioValue([{ amount: 600, changePct: -loss }]), splitLoss: 600 - split, singleLoss: (600 * loss) / 100, keep: 1 - loss / 100, grow: 1 + gain / 100 }
+      },
       text: [
         L(
-          '„Грешен въпрос“, усмихва се Вера и рисува на салфетката. „Да кажем, че имаш 600 €. Слагаш ги в една компания и тя пада наполовина. Или ги разделяш по 200 € в три компании. Едната пада наполовина, другите две растат с 10%.“',
-          '“Wrong question,” Vera smiles and draws on a napkin. “Say you have 600 €. You put it in one company and it falls by half. Or you split it, 200 € in each of three companies. One falls by half, the other two grow 10%.”',
+          '„Грешен въпрос“, усмихва се Вера и рисува на салфетката. „Да кажем, че имаш 600 €. Слагаш ги в една компания и тя пада с {loss}%. Или ги разделяш по 200 € в три компании. Едната пада с {loss}%, другите две растат с {gain}%.“',
+          '“Wrong question,” Vera smiles and draws on a napkin. “Say you have 600 €. You put it in one company and it falls {loss}%. Or you split it, 200 € in each of three companies. One falls {loss}%, the other two grow {gain}%.”',
         ),
       ],
       lesson: 'diversification',
@@ -60,13 +64,13 @@ export default {
           'Колко евро имаш при разделянето в трите компании?',
           'How many euros do you have with the money split across the three companies?',
         ),
-        answer: portfolioValue(SPLIT),
+        answer: (v) => v.split,
         tolerance: 0,
         unit: '€',
-        hint: L('200 × 0,5 + 200 × 1,1 + 200 × 1,1', '200 × 0.5 + 200 × 1.1 + 200 × 1.1'),
+        hint: L('200 × {keep} + 200 × {grow} + 200 × {grow}', '200 × {keep} + 200 × {grow} + 200 × {grow}'),
         explain: L(
-          `100 + 220 + 220 = 540 €. С всичко в една компания щяха да останат ${portfolioValue([{ amount: 600, changePct: -50 }])} €. Същата лоша новина: загуба от 60 € вместо от 300 €.`,
-          `100 + 220 + 220 = 540 €. With everything in one company you’d have ${portfolioValue([{ amount: 600, changePct: -50 }])} € left. The same bad news: a 60 € loss instead of 300 €.`,
+          'Разделени: {split} €. С всичко в една компания щяха да останат {single} €. Същата лоша новина: загуба от {splitLoss} € вместо от {singleLoss} €.',
+          'Split: {split} €. With everything in one company you’d have {single} € left. The same bad news: a {splitLoss} € loss instead of {singleLoss} €.',
         ),
         reward: { knowledge: 2 },
       },
@@ -84,13 +88,13 @@ export default {
       choices: [
         {
           text: L('600 € в световен индексен фонд', '600 € into a world index fund'),
-          to: 'ch5-dip',
+          to: 'ch5-fees',
           minCash: 600,
           effects: { cash: -600, stocks: 600, flags: { indexFund: true }, ledger: L('Индексен фонд', 'Index fund') },
         },
         {
           text: L('Започни с малко: 200 € в индексния фонд', 'Start small: 200 € into the index fund'),
-          to: 'ch5-dip',
+          to: 'ch5-fees',
           minCash: 200,
           effects: { cash: -200, stocks: 200, flags: { indexFund: true, smallFund: true }, ledger: L('Индексен фонд', 'Index fund') },
         },
@@ -98,7 +102,7 @@ export default {
           text: L('Всичките 600 € в Луна Тех: всички говорят за нея', 'All 600 € into Luna Tech: everyone’s talking about it'),
           to: 'ch5-luna-loss',
           minCash: 600,
-          effects: { cash: -600, stocks: 600, flags: { lunaTech: true }, ledger: L('600 € в Луна Тех', '600 € into Luna Tech') },
+          effects: { cash: -600, stocks: 600, trust: { vera: -1 }, flags: { lunaTech: true }, ledger: L('600 € в Луна Тех', '600 € into Luna Tech') },
           roll: {
             need: 5,
             label: L('Какво ще обяви Луна Тех в отчета си?', 'What will Luna Tech announce in its report?'),
@@ -111,6 +115,45 @@ export default {
           to: 'ch5-skip',
           effects: { knowledge: 1 },
         },
+      ],
+    },
+
+    'ch5-fees': {
+      vars: () => {
+        const cheap = compound(10000, 7 - 0.1, 30)
+        const dear = compound(10000, 7 - 1, 30)
+        return { cheap: Math.round(cheap), dear: Math.round(dear), gap: Math.round(cheap - dear) }
+      },
+      text: [
+        L(
+          'В банката съветник с лъскава вратовръзка предлага „нашия премиум фонд“: такса 1% годишно. Вера тихо показва на телефона си почти същия световен фонд с такса 0,1%. „Една десета от процента. Звучи като нищо, нали?“',
+          'At the bank an adviser in a shiny tie offers “our premium fund”: a 1% yearly fee. Vera quietly shows almost the same world fund on her phone with a 0.1% fee. “A tenth of a percent. Sounds like nothing, right?”',
+        ),
+        L(
+          'Тя пресмята за 10 000 €, вложени за 30 години при 7% годишен ръст преди таксите.',
+          'She works it out for 10,000 € invested for 30 years at 7% yearly growth before fees.',
+        ),
+      ],
+      lesson: 'fundFees',
+      task: {
+        id: 'ch5-fees',
+        prompt: L(
+          'С евтиния фонд стават {cheap} €, със скъпия {dear} €. С колко евро повече остават при ниската такса?',
+          'The cheap fund grows to {cheap} €, the expensive one to {dear} €. How many more euros does the low fee leave you?',
+        ),
+        answer: (v) => v.gap,
+        tolerance: 2,
+        unit: '€',
+        hint: L('Извади по-малката сума от по-голямата.', 'Subtract the smaller amount from the larger.'),
+        explain: L(
+          '{cheap} − {dear} = {gap} €. Почти 0,9% разлика в таксата годишно изяжда огромна сума за 30 години, защото таксата се плаща всяка година върху цялата натрупана сума.',
+          '{cheap} − {dear} = {gap} €. A fee difference of almost 0.9% a year eats a huge sum over 30 years, because the fee is paid every year on the whole growing amount.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        { text: L('Евтиният фонд (0,1%)', 'The cheap fund (0.1%)'), to: 'ch5-dip', requiresTask: true, effects: { trust: { vera: 1 }, flags: { cheapFund: true } } },
+        { text: L('„Премиум“ фондът на съветника (1%)', 'The adviser’s “premium” fund (1%)'), to: 'ch5-dip', requiresTask: true, effects: { flags: { expensiveFund: true } } },
       ],
     },
 
@@ -139,13 +182,13 @@ export default {
           text: L('Задръж: правилото беше пет години, не три седмици', 'Hold: the rule was five years, not three weeks'),
           ifNot: { flag: 'smallFund' },
           to: 'ch5-end',
-          effects: { stocks: (600 * DIP) / 100, knowledge: 1, flags: { heldDip: true }, ledger: L('Спад на пазара (засега на хартия)', 'Market dip (on paper for now)') },
+          effects: { stocks: (600 * DIP) / 100, knowledge: 1, trust: { vera: 1 }, flags: { heldDip: true }, ledger: L('Спад на пазара (засега на хартия)', 'Market dip (on paper for now)') },
         },
         {
           text: L('Задръж: правилото беше пет години, не три седмици', 'Hold: the rule was five years, not three weeks'),
           if: { flag: 'smallFund' },
           to: 'ch5-end',
-          effects: { stocks: (200 * DIP) / 100, knowledge: 1, flags: { heldDip: true }, ledger: L('Спад на пазара (засега на хартия)', 'Market dip (on paper for now)') },
+          effects: { stocks: (200 * DIP) / 100, knowledge: 1, trust: { vera: 1 }, flags: { heldDip: true }, ledger: L('Спад на пазара (засега на хартия)', 'Market dip (on paper for now)') },
         },
       ],
     },

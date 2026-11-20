@@ -39,6 +39,9 @@ const showLedger = computed({
           <q-btn flat round dense icon="style" color="secondary" to="/glossary" :aria-label="t('nav.glossary')">
             <q-tooltip>{{ t('nav.glossary') }}</q-tooltip>
           </q-btn>
+          <q-btn v-if="$q.screen.gt.xs" flat round dense icon="summarize" color="secondary" to="/report" :aria-label="t('nav.report')">
+            <q-tooltip>{{ t('nav.report') }}</q-tooltip>
+          </q-btn>
           <q-btn
             v-if="reading && !wide"
             flat

@@ -12,7 +12,7 @@ const pending = computed(() => game.pendingRoll)
 const roll = computed(() => pending.value?.choice.roll)
 const result = computed(() => pending.value?.result)
 const chance = computed(() => (roll.value ? successChance(roll.value, game.$state) : 0))
-const hasBonus = computed(() => roll.value?.bonus?.knowledge != null && game.knowledge >= roll.value.bonus.knowledge)
+const hasBonus = computed(() => (result.value?.bonus || 0) > 0 || (roll.value?.bonus?.knowledge != null && game.knowledge >= roll.value.bonus.knowledge))
 
 const phase = ref('ready') // ready → rolling → shown
 const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -61,7 +61,7 @@ const face = computed(() => (phase.value === 'shown' ? result.value.die : 6))
     </template>
     <template v-else>
       <p class="die-box__result tabular" role="status">
-        {{ t('roll.result', { die: result.die, bonus: result.bonus ? ' + 1' : '', total: result.total }) }}
+        {{ t('roll.result', { die: result.die, bonus: result.bonus ? ` + ${result.bonus}` : '', total: result.total }) }}
         <strong :class="result.success ? 'gain' : 'loss'">{{ result.success ? t('roll.success') : t('roll.fail') }}</strong>
       </p>
       <q-btn unelevated color="primary" text-color="dark" :label="t('roll.continue')" class="die-box__btn" @click="next" />

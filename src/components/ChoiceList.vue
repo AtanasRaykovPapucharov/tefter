@@ -1,9 +1,11 @@
 <script setup>
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
+import { useStoryText } from 'src/composables/useStoryText'
 
 const game = useGameStore()
-const { t, tx, money } = useLocalized()
+const { t, money } = useLocalized()
+const { st } = useStoryText()
 
 const reasonText = (c) => (c.reason === 'task' ? t('choice.needTask') : c.reason === 'cash' ? t('choice.needCash', { amount: money(c.minCash) }) : '')
 </script>
@@ -13,7 +15,7 @@ const reasonText = (c) => (c.reason === 'task' ? t('choice.needTask') : c.reason
     <li v-for="(c, i) in game.choices" :key="i">
       <button type="button" class="choice" :disabled="c.disabled" @click="game.choose(c)">
         <span class="choice__mark" aria-hidden="true">❧</span>
-        <span class="choice__text serif">{{ tx(c.text) }}</span>
+        <span class="choice__text serif">{{ st(c.text, game.vars) }}</span>
         <q-icon v-if="c.roll" name="casino" size="18px" class="choice__die" />
       </button>
       <p v-if="c.disabled" class="choice__reason">{{ reasonText(c) }}</p>

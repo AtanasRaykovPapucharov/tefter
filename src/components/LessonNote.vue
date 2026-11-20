@@ -1,6 +1,7 @@
 <script setup>
 import { LESSONS } from 'src/story/lessons'
 import { useLocalized } from 'src/composables/useLocalized'
+import CompoundPlayground from 'components/CompoundPlayground.vue'
 const props = defineProps({ id: { type: String, required: true } })
 const { t, tx } = useLocalized()
 const lesson = LESSONS[props.id]
@@ -14,6 +15,7 @@ const lesson = LESSONS[props.id]
       <h3 class="lesson__title serif">{{ tx(lesson.title) }}</h3>
       <p class="lesson__body">{{ tx(lesson.body) }}</p>
       <p v-if="lesson.formula" class="lesson__formula tabular">{{ tx(lesson.formula) }}</p>
+      <CompoundPlayground v-if="id === 'compound' || id === 'fundFees'" />
     </div>
   </aside>
 </template>

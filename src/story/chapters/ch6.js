@@ -1,7 +1,7 @@
 import { L } from '../helpers.js'
 import { annualizeMonthly } from '../../finance/formulas.js'
+import { pickFrom } from '../engine.js'
 
-const MONTHLY = 10 // % promised by the "Golden Circle"
 
 export default {
   id: 'ch6',
@@ -11,11 +11,23 @@ export default {
   start: 'ch6-start',
   passages: {
     'ch6-start': {
-      onEnter: { cash: 250, ledger: L('Печалба на книжарницата за месеца', 'Bookshop profit for the month') },
+      vars: (rand, level) => {
+        const pct = level === 'easy' ? pickFrom(rand, [10, 20]) : pickFrom(rand, [8, 10, 12, 15])
+        const annual = Math.round(annualizeMonthly(pct) * 100) / 100
+        const factor = (1 + pct / 100) ** 12
+        return {
+          pct,
+          annual,
+          annualRound: Math.round(annual),
+          growth: { bg: (1 + pct / 100).toFixed(2).replace('.', ','), en: (1 + pct / 100).toFixed(2) },
+          factorBg: factor.toFixed(2).replace('.', ','),
+          factorEn: factor.toFixed(2),
+        }
+      },
       text: [
         L(
-          '„Златен кръг“, обяснява Боби с блеснали очи. „Влагаш колкото искаш и получаваш гарантирани 10% всеки месец. А за всеки приятел, когото доведеш, ти дават бонус 50 €. Вече имам шестима!“',
-          '“Golden Circle,” Bobby explains with shining eyes. “You put in as much as you want and get a guaranteed 10% every month. And for every friend you bring, they give you a 50 € bonus. I already have six!”',
+          '„Златен кръг“, обяснява Боби с блеснали очи. „Влагаш колкото искаш и получаваш гарантирани {pct}% всеки месец. А за всеки приятел, когото доведеш, ти дават бонус 50 €. Вече имам шестима!“',
+          '“Golden Circle,” Bobby explains with shining eyes. “You put in as much as you want and get a guaranteed {pct}% every month. And for every friend you bring, they give you a 50 € bonus. I already have six!”',
         ),
         L(
           'Мира пита с какво се занимава фирмата. „Търговия… с изкуствен интелект… международна“, отговаря Боби. „Важното е, че плаща.“',
@@ -35,16 +47,16 @@ export default {
       task: {
         id: 'ch6-annual',
         prompt: L(
-          'Ако 10% на месец наистина се натрупват 12 месеца, на колко процента годишна доходност отговаря това?',
-          'If 10% a month really compounds for 12 months, what yearly return in percent is that?',
+          'Ако {pct}% на месец наистина се натрупват 12 месеца, на колко процента годишна доходност отговаря това?',
+          'If {pct}% a month really compounds for 12 months, what yearly return in percent is that?',
         ),
-        answer: Math.round(annualizeMonthly(MONTHLY) * 100) / 100,
-        tolerance: 0.5,
+        answer: (v) => v.annual,
+        tolerance: 1,
         unit: '%',
-        hint: L('1,1 на 12-та степен, минус 1, по 100.', '1.1 to the power of 12, minus 1, times 100.'),
+        hint: L('(1 + {pct}/100) на 12-та степен, минус 1, по 100.', '(1 + {pct}/100) to the power of 12, minus 1, times 100.'),
         explain: L(
-          '1,1¹² = 3,138, значи около 214% годишно. Сумата се утроява за година. Депозитът на дядо носеше 5%. Нищо законно не гарантира 214%. Ако го обещават, парите идват от следващите вложители.',
-          '1.1¹² = 3.138, so about 214% a year. The money triples in a year. Grandpa’s deposit paid 5%. Nothing legal guarantees 214%. If someone promises it, the money comes from the next investors.',
+          'Множителят за година е {factorBg}, значи около {annualRound}% годишно. Депозитът на дядо носеше около 5%. Нищо законно не гарантира такава доходност. Ако го обещават, парите идват от следващите вложители.',
+          'The yearly multiplier is {factorEn}, so about {annualRound}% a year. Grandpa’s deposit paid about 5%. Nothing legal guarantees a return like that. If someone promises it, the money comes from the next investors.',
         ),
         reward: { knowledge: 2 },
       },
@@ -62,7 +74,7 @@ export default {
         {
           text: L('Покажи на Боби сметката и откажи', 'Show Bobby the calculation and refuse'),
           to: 'ch6-warn',
-          effects: { knowledge: 1 },
+          effects: { knowledge: 1, trust: { bobby: 1 } },
         },
         {
           text: L('Пробвай с 300 €: ако плати, значи е истинско', 'Try it with 300 €: if it pays, it must be real'),
@@ -73,7 +85,7 @@ export default {
         {
           text: L('Подай сигнал в Комисията за финансов надзор', 'Report it to the Financial Supervision Commission'),
           to: 'ch6-report',
-          effects: { knowledge: 2, flags: { reported: true } },
+          effects: { knowledge: 2, trust: { bobby: 1 }, shop: { reputation: 10 }, flags: { reported: true } },
         },
       ],
     },
@@ -107,7 +119,7 @@ export default {
         {
           text: L('Доведи приятелка за бонуса от 50 €', 'Bring a friend for the 50 € bonus'),
           to: 'ch6-collapse',
-          effects: { cash: 50, flags: { recruited: true }, ledger: L('Бонус за доведен приятел', 'Bonus for a referred friend') },
+          effects: { cash: 50, trust: { niya: -3 }, shop: { reputation: -10 }, flags: { recruited: true }, ledger: L('Бонус за доведен приятел', 'Bonus for a referred friend') },
         },
       ],
     },
@@ -119,7 +131,7 @@ export default {
           'Five days later the money comes back: 300 €. A week after that, the Golden Circle app stops working. Mira is one of the few who got out in time, and she knows it was close.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-collapse-news' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-collapse-news', effects: { trust: { bobby: 1 } } }],
     },
 
     'ch6-frozen': {
@@ -162,14 +174,15 @@ export default {
           'The news says Golden Circle was a Ponzi scheme. Bobby has lost everything, including the money of the six friends he brought in. Mira brings him tea and doesn’t say “I told you so”.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end', effects: { trust: { bobby: 1 } } }],
     },
 
     'ch6-warn': {
+      vars: (rand, level, state) => state.vars?.['ch6-start'] || {},
       text: [
         L(
-          'Мира показва на Боби сметката: 214% годишно. „Ако някой можеше да прави това, щеше да е най-богатият човек на света. Защо ще му трябват точно твоите приятели?“ Боби дълго гледа числото.',
-          'Mira shows Bobby the calculation: 214% a year. “If anyone could do that, they’d be the richest person in the world. Why would they need your friends in particular?” Bobby stares at the number for a long time.',
+          'Мира показва на Боби сметката: {annualRound}% годишно. „Ако някой можеше да прави това, щеше да е най-богатият човек на света. Защо ще му трябват точно твоите приятели?“ Боби дълго гледа числото.',
+          'Mira shows Bobby the calculation: {annualRound}% a year. “If anyone could do that, they’d be the richest person in the world. Why would they need your friends in particular?” Bobby stares at the number for a long time.',
         ),
       ],
       extra: [
@@ -197,8 +210,8 @@ export default {
     'ch6-end': {
       text: [
         L(
-          'В пощенската кутия има плик от наемодателя, господин Костов. „Трите месеца изтичат. В понеделник ще мина за отчета. Покажете ми, че книжарницата може да живее.“',
-          'In the letterbox there’s an envelope from the landlord, Mr. Kostov. “The three months are up. I’ll come by on Monday for the report. Show me the bookshop can survive.”',
+          'В пощенската кутия има плик от наемодателя, господин Костов. „Шестте месеца изтичат. В понеделник ще мина за отчета. Покажете ми, че книжарницата може да живее.“',
+          'In the letterbox there’s an envelope from the landlord, Mr. Kostov. “The six months are up. I’ll come by on Monday for the report. Show me the bookshop can survive.”',
         ),
       ],
       end: { next: 'ch7' },

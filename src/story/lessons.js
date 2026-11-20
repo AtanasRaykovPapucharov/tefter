@@ -162,6 +162,57 @@ export const LESSONS = {
     ),
     formula: L('Средна месечна печалба = Сбор ÷ Брой месеци', 'Average monthly profit = Total ÷ Number of months'),
   },
+  credit: {
+    icon: 'credit_card',
+    title: L('Кредит и годишен процент на разходите (ГПР)', 'Credit and the annual percentage rate (APR)'),
+    body: L(
+      'Кредитът е взета назаем сума, за която плащаш цена. ГПР показва цялата цена за година, с всички такси. Бързите кредити „без документи“ често струват стотици процента годишно. Сравнявай винаги ГПР, не размера на вноската.',
+      'A loan is borrowed money that you pay a price for. The APR shows the full yearly cost, with all fees. “No paperwork” quick loans often cost hundreds of percent a year. Always compare the APR, not the size of the instalment.',
+    ),
+    formula: L('Цена на кредита = Върнато − Взето', 'Cost of the loan = Repaid − Borrowed'),
+  },
+  fundFees: {
+    icon: 'percent',
+    title: L('Таксите на фондовете', 'Fund fees'),
+    body: L(
+      'Всеки фонд взима годишна такса от цялата сума. 1% звучи малко, но се плаща всяка година, дори в лошите. За десетилетия разликата между 1% и 0,1% стига до една трета от натрупаното.',
+      'Every fund takes a yearly fee from the whole amount. 1% sounds small, but it’s paid every year, even in bad ones. Over decades the difference between 1% and 0.1% can reach a third of what you’ve built.',
+    ),
+  },
+  expectancy: {
+    icon: 'functions',
+    title: L('Очаквана стойност', 'Expected value'),
+    body: L(
+      'Колко печелиш средно на сделка, ако я повториш много пъти. Зависи от две неща: колко често печелиш и колко голяма е печалбата спрямо загубата. Можеш да грешиш в повечето сделки и пак да си на плюс.',
+      'How much you make on average per trade if you repeat it many times. It depends on two things: how often you win, and how big the win is compared with the loss. You can be wrong in most trades and still come out ahead.',
+    ),
+    formula: L('Очаквана стойност = % печалби × ср. печалба − % загуби × ср. загуба', 'Expected value = % wins × avg win − % losses × avg loss'),
+  },
+  lossAversion: {
+    icon: 'psychology',
+    title: L('Страх от загуба', 'Loss aversion'),
+    body: L(
+      'Загубата боли около два пъти повече, отколкото радва същата печалба. Затова хората държат губещите сделки „докато се върнат“ и продават печелившите твърде рано. Предварително решеният стоп-лос е защита срещу собствения ти мозък.',
+      'A loss hurts about twice as much as the same gain pleases. That’s why people hold losing trades “until they come back” and sell winners too early. A stop-loss decided in advance is protection against your own brain.',
+    ),
+  },
+  breakEven: {
+    icon: 'coffee',
+    title: L('Точка на равновесие', 'Break-even point'),
+    body: L(
+      'Колко трябва да продадеш, за да си върнеш вложеното. Всяка продажба носи марж (цена минус разход за единица). Делиш вложението на маржа. След тази точка всяка продажба е печалба.',
+      'How much you need to sell to earn back what you invested. Each sale brings a margin (price minus cost per unit). Divide the investment by the margin. After that point every sale is profit.',
+    ),
+    formula: L('Брой продажби = Вложение ÷ (Цена − Разход за единица)', 'Units to sell = Investment ÷ (Price − Cost per unit)'),
+  },
+  phishing: {
+    icon: 'phishing',
+    title: L('Фишинг', 'Phishing'),
+    body: L(
+      'Измамни съобщения, които се представят за банка, куриер или институция, за да откраднат данните ти. Банката никога не иска парола или код по SMS или по линк. При съмнение затвори съобщението и се обади на номера от картата си.',
+      'Fake messages pretending to be from a bank, a courier or an institution, to steal your details. A bank never asks for a password or code by text or link. When in doubt, close the message and call the number on your card.',
+    ),
+  },
 }
 
 export const LESSON_ORDER = Object.keys(LESSONS)
