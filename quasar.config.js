@@ -1,0 +1,56 @@
+// Quasar CLI (app-vite v3) configuration
+// https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
+import { defineConfig } from '@quasar/app-vite'
+import { fileURLToPath } from 'node:url'
+
+export default defineConfig((ctx) => ({
+  boot: ['fonts', 'i18n'],
+  css: ['app.scss'],
+  extras: ['material-icons'],
+
+  build: {
+    target: { browser: ['es2022', 'firefox115', 'chrome115', 'safari15'], node: 'node20' },
+    vueRouterMode: 'history',
+    alias: {
+      layouts: ctx.appPaths.resolve.app('src/layouts'),
+      pages: ctx.appPaths.resolve.app('src/pages'),
+      src: ctx.appPaths.resolve.app('src'),
+      components: ctx.appPaths.resolve.app('src/components'),
+      boot: ctx.appPaths.resolve.app('src/boot'),
+      stores: ctx.appPaths.resolve.app('src/stores'),
+    },
+    vitePlugins: [
+      [
+        '@intlify/unplugin-vue-i18n/vite',
+        {
+          ssr: ctx.modeName === 'ssr',
+          include: [fileURLToPath(new URL('./src/i18n', import.meta.url))],
+        },
+      ],
+    ],
+  },
+
+  devServer: { open: false, port: 9100 },
+
+  framework: {
+    config: {
+      dark: true,
+      brand: {
+        primary: '#c9a24c',
+        secondary: '#e9e2cf',
+        accent: '#6cbf94',
+        dark: '#141731',
+        'dark-page': '#141731',
+        positive: '#6cbf94',
+        negative: '#d8705f',
+        info: '#8fb3e8',
+        warning: '#e3b25b',
+      },
+      notify: { position: 'top', timeout: 3500 },
+    },
+    lang: 'bg',
+    plugins: ['Notify', 'Dialog', 'LocalStorage'],
+  },
+
+  animations: [],
+}))

@@ -1,0 +1,178 @@
+import { L } from '../helpers.js'
+import { compound, ruleOf72, cents } from '../../finance/formulas.js'
+
+const GIFT = 1000
+const RATE = 5
+const YEARS = 3
+
+export default {
+  id: 'ch2',
+  number: 2,
+  title: L('Парите правят деца', 'Money That Has Children'),
+  topic: L('Сложна лихва, правилото на 72, FOMO', 'Compound interest, the rule of 72, FOMO'),
+  start: 'ch2-start',
+  passages: {
+    'ch2-start': {
+      onEnter: { cash: 250, ledger: L('Печалба на книжарницата за месеца', 'Bookshop profit for the month') },
+      text: [
+        L(
+          'Първият месец приключва с 250 € печалба в касата. В банковия плик има писмо: „Мира, ако четеш това, значи книжарницата вече е твоя. Оставям ти 1 000 €. Не са много. Но ако ги оставиш да работят, ще те изненадат.“',
+          'The first month closes with 250 € profit in the drawer. In the bank envelope there is a letter: “Mira, if you’re reading this, the bookshop is yours now. I’m leaving you 1,000 €. It isn’t much. But if you let it work, it will surprise you.”',
+        ),
+        L(
+          'Служителката в банката предлага срочен депозит: 5% годишна лихва, която всяка година се добавя към сумата. За три години.',
+          'The bank clerk offers a term deposit: 5% yearly interest, added to the balance every year. For three years.',
+        ),
+      ],
+      lesson: 'compound',
+      task: {
+        id: 'ch2-compound',
+        prompt: L(
+          'Колко евро ще има по депозита след 3 години? Закръгли до стотинки.',
+          'How many euros will the deposit hold after 3 years? Round to cents.',
+        ),
+        answer: cents(compound(GIFT, RATE, YEARS)),
+        tolerance: 0.5,
+        unit: '€',
+        hint: L(
+          'Всяка година сумата се умножава по 1,05: 1 000 × 1,05 × 1,05 × 1,05.',
+          'Each year the balance is multiplied by 1.05: 1,000 × 1.05 × 1.05 × 1.05.',
+        ),
+        explain: L(
+          '1 000 × 1,05³ = 1 157,63 €. При проста лихва щяха да са 1 150 €. Разликата от 7,63 € е лихва върху лихвата. Малка е сега, но след 30 години същите пари стават 4 322 €, а при проста лихва само 2 500 €.',
+          '1,000 × 1.05³ = 1,157.63 €. With simple interest it would be 1,150 €. The 7.63 € difference is interest on interest. Small now, but after 30 years the same money grows to 4,322 €, versus only 2,500 € with simple interest.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [{ text: L('Обърни страницата', 'Turn the page'), to: 'ch2-72', requiresTask: true }],
+    },
+
+    'ch2-72': {
+      text: [
+        L(
+          'На полето на писмото, със ситни букви: „Искаш ли да знаеш кога парите ще се удвоят? Раздели 72 на лихвата.“ До това е нарисувал малък пясъчен часовник.',
+          'In the margin of the letter, in tiny letters: “Want to know when your money will double? Divide 72 by the interest rate.” Next to it he drew a small hourglass.',
+        ),
+      ],
+      lesson: 'rule72',
+      task: {
+        id: 'ch2-rule72',
+        prompt: L(
+          'За около колко години се удвояват парите при 6% годишна лихва?',
+          'About how many years does money take to double at 6% a year?',
+        ),
+        answer: ruleOf72(6),
+        tolerance: 0,
+        unit: L('години', 'years'),
+        hint: L('72 ÷ 6', '72 ÷ 6'),
+        explain: L(
+          '72 ÷ 6 = 12 години. Точната сметка дава 11,9, така че правилото е отлично за наум.',
+          '72 ÷ 6 = 12 years. The exact calculation gives 11.9, so the rule works great in your head.',
+        ),
+        reward: { knowledge: 1 },
+      },
+      choices: [{ text: L('Реши какво да правиш с парите', 'Decide what to do with the money'), to: 'ch2-choice', requiresTask: true }],
+    },
+
+    'ch2-choice': {
+      text: [
+        L(
+          'Мира гледа трите варианта в тефтера. Депозитът е сигурен, но парите са заключени за три години. Книжарницата има нужда от нови заглавия за есента. А чекмеджето… никога не носи лихва.',
+          'Mira looks at the three options in the ledger. The deposit is safe, but the money is locked for three years. The shop needs new titles for autumn. And the drawer… never pays interest.',
+        ),
+      ],
+      choices: [
+        {
+          text: L('Всичките 1 000 € в депозита', 'All 1,000 € into the deposit'),
+          to: 'ch2-friend',
+          effects: { invested: 1000, flags: { depositAll: true }, ledger: L('Депозит 5%, 3 години', 'Deposit 5%, 3 years') },
+        },
+        {
+          text: L('Половината в депозита, половината за нови книги', 'Half into the deposit, half for new books'),
+          to: 'ch2-friend',
+          effects: {
+            invested: 500,
+            cash: 500,
+            knowledge: 1,
+            flags: { depositHalf: true },
+            ledger: L('500 € депозит + 500 € за стока', '500 € deposit + 500 € for stock'),
+          },
+        },
+        {
+          text: L('Всичко в касата, за всеки случай', 'Everything into the drawer, just in case'),
+          to: 'ch2-friend',
+          effects: { cash: 1000, flags: { keptCash: true }, ledger: L('Подаръкът от дядо, в брой', 'Grandpa’s gift, in cash') },
+        },
+      ],
+    },
+
+    'ch2-friend': {
+      text: [
+        L(
+          'Вечерта съученикът ѝ Боби връхлита в книжарницата с телефон в ръка. „Гледай! Монетата МЕГАМУН се е вдигнала 40 пъти за седмица! Още е рано. Сложи 200 евро и си купуваш кола!“',
+          'In the evening her classmate Bobby bursts into the shop, phone in hand. “Look! The MEGAMOON coin went up 40 times in a week! It’s still early. Put in 200 euros and you’ll buy a car!”',
+        ),
+        L(
+          'Видеото е пълно с ракети, пламъци и надпис „ПОСЛЕДЕН ШАНС“. Никъде не пише какво всъщност прави монетата.',
+          'The video is full of rockets, flames and the words “LAST CHANCE”. Nowhere does it say what the coin actually does.',
+        ),
+      ],
+      lesson: 'fomo',
+      choices: [
+        {
+          text: L('Задай три въпроса: какво прави, кой стои зад нея, защо „последен шанс“?', 'Ask three questions: what does it do, who is behind it, why “last chance”?'),
+          to: 'ch2-end',
+          effects: { knowledge: 2, flags: { skeptic: true } },
+        },
+        {
+          text: L('Сложи 200 € — какво пък толкова', 'Put in 200 € — why not'),
+          to: 'ch2-end',
+          minCash: 200,
+          effects: { cash: -200, flags: { fomo: true }, ledger: L('200 € в МЕГАМУН', '200 € into MEGAMOON') },
+          roll: {
+            need: 6,
+            label: L('Ще полети ли МЕГАМУН?', 'Will MEGAMOON fly?'),
+            success: {
+              to: 'ch2-end',
+              effects: { cash: 260, flags: { megamoonWin: true }, ledger: L('МЕГАМУН продадена навреме', 'MEGAMOON sold in time') },
+            },
+            fail: { to: 'ch2-crash' },
+          },
+        },
+      ],
+    },
+
+    'ch2-crash': {
+      text: [
+        L(
+          'На третия ден графиката на МЕГАМУН прилича на скала. Създателите са изтеглили парите и групата в чата е изтрита. Боби не вдига телефона. 200 евро просто са изчезнали.',
+          'On the third day the MEGAMOON chart looks like a cliff. The creators have pulled the money out and the chat group has been deleted. Bobby doesn’t pick up the phone. 200 euros simply vanished.',
+        ),
+        L(
+          'Мира записва в тефтера урока, който струва точно 200 €: „Ако не разбираш откъде идва печалбата, вероятно печалбата си ти.“',
+          'Mira writes down the lesson that cost exactly 200 €: “If you don’t understand where the profit comes from, the profit is probably you.”',
+        ),
+      ],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch2-end' }],
+    },
+
+    'ch2-end': {
+      text: [
+        L(
+          'Следващата седмица идва фактура от доставчика на книги. Мира я поглежда два пъти. Същата кашонена поръчка като миналия месец, а сумата е по-голяма.',
+          'The next week an invoice arrives from the book supplier. Mira looks at it twice. The same carton order as last month, but the total is higher.',
+        ),
+      ],
+      extra: [
+        {
+          if: { flag: 'megamoonWin' },
+          text: L(
+            'Тя е от малцината, които са продали МЕГАМУН навреме. Но в тефтера пише: „Късмет, не стратегия.“',
+            'She was one of the few who sold MEGAMOON in time. But the ledger says: “Luck, not strategy.”',
+          ),
+        },
+      ],
+      end: { next: 'ch3' },
+    },
+  },
+}

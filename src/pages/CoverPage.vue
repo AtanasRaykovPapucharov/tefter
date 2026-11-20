@@ -1,0 +1,202 @@
+<script setup>
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useQuasar } from 'quasar'
+import { useGameStore } from 'src/stores/game'
+import { useLocalized } from 'src/composables/useLocalized'
+
+const game = useGameStore()
+const router = useRouter()
+const $q = useQuasar()
+const { t } = useLocalized()
+
+const canContinue = computed(() => game.started && game.visited.length > 0)
+
+function start() {
+  game.newGame()
+  router.push('/read')
+}
+function restart() {
+  $q.dialog({
+    title: t('reset.title'),
+    message: t('reset.message'),
+    dark: true,
+    cancel: { label: t('reset.cancel'), flat: true, color: 'secondary' },
+    ok: { label: t('reset.ok'), color: 'negative' },
+  }).onOk(start)
+}
+</script>
+
+<template>
+  <q-page class="cover">
+    <div class="cover__inner">
+      <svg class="cover__art" viewBox="0 0 240 300" role="img" :aria-label="t('app.title')">
+        <!-- the closed ledger -->
+        <rect x="34" y="24" width="168" height="252" rx="10" fill="#161a43" />
+        <rect x="40" y="18" width="168" height="252" rx="10" fill="#1f2350" stroke="#c9a24c" stroke-width="2" />
+        <rect x="40" y="18" width="18" height="252" rx="6" fill="#181b40" />
+        <g stroke="#c9a24c" stroke-opacity="0.35" stroke-width="1.5">
+          <path d="M78 66h104M78 84h104" />
+          <path d="M78 228h104" />
+        </g>
+        <text x="130" y="152" text-anchor="middle" fill="#e9e2cf" font-family="Alegreya, Georgia, serif" font-size="22" font-style="italic">
+          {{ t('app.title') }}
+        </text>
+        <!-- brass clasp -->
+        <rect x="190" y="128" width="34" height="40" rx="6" fill="#c9a24c" />
+        <rect x="200" y="140" width="14" height="16" rx="3" fill="#141731" />
+        <!-- a coin resting on the cover -->
+        <g class="cover__coin">
+          <circle cx="78" cy="250" r="26" fill="#c9a24c" />
+          <circle cx="78" cy="250" r="20" fill="none" stroke="#9c7a2e" stroke-width="2" />
+          <text x="78" y="258" text-anchor="middle" fill="#141731" font-family="Alegreya, Georgia, serif" font-size="22" font-weight="700">€</text>
+        </g>
+      </svg>
+
+      <div class="cover__text">
+        <h1 class="cover__title serif">{{ t('app.title') }}</h1>
+        <p class="cover__subtitle">{{ t('app.subtitle') }}</p>
+        <p class="cover__tagline serif">{{ t('cover.tagline') }}</p>
+
+        <div class="cover__actions">
+          <q-btn
+            v-if="canContinue"
+            unelevated
+            color="primary"
+            text-color="dark"
+            icon="auto_stories"
+            :label="t('cover.continue')"
+            to="/read"
+            class="cover__btn"
+          />
+          <q-btn
+            v-else
+            unelevated
+            color="primary"
+            text-color="dark"
+            icon="auto_stories"
+            :label="t('cover.start')"
+            class="cover__btn"
+            @click="start"
+          />
+          <q-btn v-if="canContinue" flat no-caps color="secondary" :label="t('cover.restart')" @click="restart" />
+        </div>
+
+        <p v-if="game.endingsSeen.length" class="cover__endings">
+          {{ t('cover.endings', { n: game.endingsSeen.length, total: 3 }) }}
+        </p>
+
+        <section class="cover__how" :aria-labelledby="'how-title'">
+          <h2 id="how-title" class="cover__how-title serif">{{ t('cover.howTitle') }}</h2>
+          <ul>
+            <li><q-icon name="alt_route" size="20px" />{{ t('cover.how1') }}</li>
+            <li><q-icon name="calculate" size="20px" />{{ t('cover.how2') }}</li>
+            <li><q-icon name="casino" size="20px" />{{ t('cover.how3') }}</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </q-page>
+</template>
+
+<style scoped>
+.cover {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px));
+}
+.cover__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  width: 100%;
+  max-width: 980px;
+}
+.cover__art {
+  width: min(62vw, 260px);
+  justify-self: center;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+}
+.cover__coin {
+  transform-origin: 78px 250px;
+  animation: settle 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.2) both 0.2s;
+}
+@keyframes settle {
+  from { transform: translateY(-60px) rotate(-30deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.cover__title {
+  margin: 0;
+  font-size: var(--step-4);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+.cover__subtitle {
+  margin: 0.75rem 0 0;
+  font-size: var(--step-1);
+  color: var(--brass);
+}
+.cover__tagline {
+  max-width: 34em;
+  margin: 1.25rem 0 0;
+  font-size: var(--step-1);
+  line-height: 1.6;
+  color: var(--paper);
+}
+.cover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1.75rem;
+}
+.cover__btn {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  font-weight: 700;
+  font-size: var(--step-0);
+}
+.cover__endings {
+  margin: 1rem 0 0;
+  color: var(--brass);
+}
+.cover__how {
+  margin-top: 2.5rem;
+  max-width: 34em;
+}
+.cover__how-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--step-1);
+  font-weight: 500;
+  color: var(--paper-dim);
+}
+.cover__how ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.cover__how li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  line-height: 1.45;
+}
+.cover__how .q-icon {
+  color: var(--brass);
+  margin-top: 0.1rem;
+}
+@media (min-width: 900px) {
+  .cover__inner {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 4rem;
+  }
+  .cover__art {
+    width: 300px;
+  }
+}
+</style>

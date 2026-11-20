@@ -1,0 +1,167 @@
+/**
+ * Pages of the ledger (glossary). Each is unlocked when the story reaches it.
+ * Topics follow Key App's fundamentals: budgeting, saving, compound interest,
+ * inflation, risk, position sizing and market psychology.
+ */
+import { L } from './helpers.js'
+
+export const LESSONS = {
+  budget: {
+    icon: 'account_balance_wallet',
+    title: L('Бюджет', 'Budget'),
+    body: L(
+      'Бюджетът е карта на парите: колко влиза (приходи) и колко излиза (разходи). Разликата е резултатът. Ако е положителен, имаш излишък и можеш да спестяваш. Ако е отрицателен, харчиш повече, отколкото печелиш, и рано или късно ще трябва да заемаш.',
+      'A budget is a map of your money: how much comes in (income) and how much goes out (expenses). The difference is the result. If it is positive you have a surplus and can save. If it is negative you spend more than you earn, and sooner or later you will have to borrow.',
+    ),
+    formula: L('Резултат = Приходи − Разходи', 'Result = Income − Expenses'),
+  },
+  needsWants: {
+    icon: 'balance',
+    title: L('Нужди и желания', 'Needs and wants'),
+    body: L(
+      'Нуждите са нещата, без които не можеш: наем, храна, сметки. Желанията правят живота по-приятен, но могат да почакат. Добрият бюджет първо покрива нуждите, после спестяванията и чак тогава желанията.',
+      'Needs are what you can’t do without: rent, food, bills. Wants make life nicer but can wait. A good budget covers needs first, then savings, and only then wants.',
+    ),
+  },
+  emergencyFund: {
+    icon: 'savings',
+    title: L('Авариен фонд', 'Emergency fund'),
+    body: L(
+      'Пари, отделени само за неочаквани беди: счупен покрив, болест, загубена работа. Обикновено е 3–6 месеца разходи. Аварийният фонд те пази да не теглиш скъп кредит в най-лошия момент.',
+      'Money set aside only for the unexpected: a broken roof, illness, a lost job. Usually 3–6 months of expenses. An emergency fund keeps you from taking an expensive loan at the worst possible moment.',
+    ),
+  },
+  compound: {
+    icon: 'auto_graph',
+    title: L('Сложна лихва', 'Compound interest'),
+    body: L(
+      'При сложната лихва лихвата се добавя към главницата и следващата година лихва се начислява и върху нея. Парите „правят деца“, а децата също правят деца. Колкото по-дълго, толкова по-силен е ефектът.',
+      'With compound interest the interest is added to the principal, and next year interest is earned on it too. Money “has children”, and the children have children. The longer you wait, the stronger the effect.',
+    ),
+    formula: L('Крайна сума = Главница × (1 + лихва)^години', 'Final amount = Principal × (1 + rate)^years'),
+  },
+  rule72: {
+    icon: 'hourglass_bottom',
+    title: L('Правилото на 72', 'The rule of 72'),
+    body: L(
+      'Бърз начин да разбереш за колко години парите ще се удвоят: раздели 72 на годишната лихва в проценти. При 6% са нужни около 12 години, при 9% около 8.',
+      'A quick way to find how many years it takes money to double: divide 72 by the yearly rate in percent. At 6% it takes about 12 years, at 9% about 8.',
+    ),
+    formula: L('Години за удвояване ≈ 72 ÷ лихва %', 'Years to double ≈ 72 ÷ rate %'),
+  },
+  fomo: {
+    icon: 'campaign',
+    title: L('FOMO — страхът да не изпуснеш', 'FOMO — fear of missing out'),
+    body: L(
+      'Когато „всички“ печелят от нещо и ти се струва, че ще изпуснеш влака, решаваш на емоция, не на сметка. Тревожни знаци: обещана сигурна печалба, натиск да побързаш и никакво обяснение откъде идва печалбата.',
+      'When “everyone” is making money on something and you feel you’ll miss the train, you decide on emotion, not on numbers. Warning signs: promised sure profits, pressure to hurry, and no explanation of where the profit comes from.',
+    ),
+  },
+  inflation: {
+    icon: 'trending_up',
+    title: L('Инфлация', 'Inflation'),
+    body: L(
+      'Инфлацията е общото поскъпване на стоките и услугите. Ако цените растат с 5% годишно, със същите пари догодина купуваш с около 5% по-малко. Тя е невидим крадец: не взима монети от джоба ти, а им отнема силата.',
+      'Inflation is the general rise in prices. If prices rise 5% a year, the same money buys about 5% less next year. It is an invisible thief: it doesn’t take coins from your pocket, it takes away their power.',
+    ),
+    formula: L('Поскъпване % = (Нова цена − Стара) ÷ Стара × 100', 'Price rise % = (New price − Old) ÷ Old × 100'),
+  },
+  realReturn: {
+    icon: 'compare_arrows',
+    title: L('Реална доходност', 'Real return'),
+    body: L(
+      'Номиналната доходност е това, което банката обещава. Реалната е какво остава след инфлацията. Ако депозитът носи 3%, а цените растат с 5%, всъщност губиш около 2% годишно, макар числото в сметката да расте.',
+      'The nominal return is what the bank promises. The real return is what remains after inflation. If a deposit pays 3% and prices rise 5%, you actually lose about 2% a year, even though the number in the account grows.',
+    ),
+    formula: L('Реална ≈ Номинална − Инфлация', 'Real ≈ Nominal − Inflation'),
+  },
+  pricing: {
+    icon: 'sell',
+    title: L('Ценова сила', 'Pricing power'),
+    body: L(
+      'Бизнес с ценова сила може да вдигне цените, без да загуби клиенти, защото предлага нещо, което другите нямат. Без нея поскъпването на доставките изяжда печалбата.',
+      'A business with pricing power can raise prices without losing customers, because it offers something others don’t. Without it, rising supplier costs eat the profit.',
+    ),
+  },
+  riskPerTrade: {
+    icon: 'shield',
+    title: L('Риск на сделка', 'Risk per trade'),
+    body: L(
+      'Преди да купиш, реши колко най-много си готов да загубиш, обикновено 1–2% от сметката. Така една лоша сделка никога не може да те разори, а десет поредни загуби са неприятни, но не и фатални.',
+      'Before you buy, decide the most you’re willing to lose, usually 1–2% of the account. That way one bad trade can never ruin you, and ten losses in a row hurt but are not fatal.',
+    ),
+  },
+  stopLoss: {
+    icon: 'do_not_disturb_on',
+    title: L('Стоп-лос', 'Stop-loss'),
+    body: L(
+      'Стоп-лосът е цената, на която излизаш, ако сделката тръгне срещу теб. Решаваш я предварително, на спокойствие, а не в паниката на падащия пазар.',
+      'A stop-loss is the price at which you exit if the trade goes against you. You decide it in advance, calmly, not in the panic of a falling market.',
+    ),
+  },
+  positionSize: {
+    icon: 'calculate',
+    title: L('Размер на позицията', 'Position size'),
+    body: L(
+      'Колко броя да купиш, не решаваш на око. Делиш сумата, която рискуваш, на разстоянието между входа и стопа. Така рискът е един и същ, независимо къде е стопът.',
+      'How many units to buy isn’t a guess. You divide the amount you risk by the distance between entry and stop. That keeps the risk the same wherever the stop is.',
+    ),
+    formula: L(
+      'Брой = (Сметка × Риск %) ÷ |Вход − Стоп|',
+      'Units = (Account × Risk %) ÷ |Entry − Stop|',
+    ),
+  },
+  peRatio: {
+    icon: 'price_check',
+    title: L('Съотношение цена/печалба (P/E)', 'Price-to-earnings ratio (P/E)'),
+    body: L(
+      'P/E показва колко години печалба на компанията плащаш с цената на една акция. P/E 8 значи, че при днешната печалба акцията се „изплаща“ за около 8 години. P/E 80 значи, че пазарът очаква огромен растеж. Ако той не дойде, цената пада тежко.',
+      'P/E shows how many years of the company’s profit you pay for with the price of one share. A P/E of 8 means that at today’s profit the share “pays for itself” in about 8 years. A P/E of 80 means the market expects huge growth. If it doesn’t come, the price falls hard.',
+    ),
+    formula: L('P/E = Цена на акция ÷ Печалба на акция', 'P/E = Share price ÷ Earnings per share'),
+  },
+  diversification: {
+    icon: 'egg_alt',
+    title: L('Диверсификация', 'Diversification'),
+    body: L(
+      'Не слагай всички яйца в една кошница. Когато парите са разпределени между много различни компании, лошата година на една от тях е неприятна, но не е катастрофа.',
+      'Don’t put all your eggs in one basket. When money is spread across many different companies, one company’s bad year hurts, but it isn’t a catastrophe.',
+    ),
+  },
+  indexFund: {
+    icon: 'stacked_line_chart',
+    title: L('Индексен фонд', 'Index fund'),
+    body: L(
+      'Индексният фонд купува наведнъж стотици компании, например всички големи компании в света, с ниска такса. Не се опитваш да познаеш победителя. Притежаваш по малко от всички.',
+      'An index fund buys hundreds of companies at once, for example all the world’s large companies, for a low fee. You don’t try to guess the winner. You own a little of everyone.',
+    ),
+  },
+  marketDips: {
+    icon: 'waves',
+    title: L('Спадовете на пазара', 'Market dips'),
+    body: L(
+      'Пазарите падат с 10–20% почти всяка година, а понякога и повече. Който продава в паника, превръща временния спад в истинска загуба. Който може да чака години, обикновено вижда цените отново да растат.',
+      'Markets fall 10–20% almost every year, and sometimes more. Selling in panic turns a temporary dip into a real loss. Those who can wait for years usually see prices rise again.',
+    ),
+  },
+  ponzi: {
+    icon: 'warning',
+    title: L('Финансова пирамида', 'Ponzi scheme'),
+    body: L(
+      'Пирамидата плаща „печалби“ на старите участници с парите на новите. Затова винаги иска още хора. Червени флагове: гарантирана висока доходност, бонус за доведени приятели, натиск да побързаш, неясен бизнес. В България жалби се подават до Комисията за финансов надзор.',
+      'A Ponzi scheme pays “profits” to old members with new members’ money. That’s why it always needs more people. Red flags: guaranteed high returns, bonuses for bringing friends, pressure to hurry, an unclear business. In Bulgaria complaints go to the Financial Supervision Commission.',
+    ),
+    formula: L('10% на месец = 214% годишно. Нищо законно не носи това сигурно.', '10% a month = 214% a year. Nothing legal pays that for sure.'),
+  },
+  incomeStatement: {
+    icon: 'summarize',
+    title: L('Отчет за приходите и разходите', 'Income statement'),
+    body: L(
+      'Отчетът показва за даден период колко е спечелила една фирма и колко е похарчила. Наемодатели, банки и инвеститори го гледат преди всичко друго: печели ли бизнесът редовно, или е имал един добър месец?',
+      'The income statement shows how much a business earned and spent over a period. Landlords, banks and investors look at it before anything else: does the business make money regularly, or did it have one good month?',
+    ),
+    formula: L('Средна месечна печалба = Сбор ÷ Брой месеци', 'Average monthly profit = Total ÷ Number of months'),
+  },
+}
+
+export const LESSON_ORDER = Object.keys(LESSONS)

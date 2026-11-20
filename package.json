@@ -1,0 +1,33 @@
+{
+  "name": "tefterat",
+  "version": "0.1.0",
+  "description": "Тефтерът — книга-игра за пари, инвестиции и търговия / The Ledger — a gamebook about money, investing and trading",
+  "productName": "Тефтерът",
+  "author": "Atanas Papucharov",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "test": "node tests/story.test.mjs && node tests/finance.test.mjs",
+    "postinstall": "quasar prepare"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.3.0",
+    "@fontsource/alegreya-sans": "^5.3.0",
+    "@quasar/extras": "^2.1.0",
+    "pinia": "^3.0.3",
+    "quasar": "^2.35.5",
+    "vue": "^3.5.45",
+    "vue-i18n": "^11.4.23",
+    "vue-router": "^5.5.1"
+  },
+  "devDependencies": {
+    "@intlify/unplugin-vue-i18n": "^11.2.8",
+    "@quasar/app-vite": "^3.10.4",
+    "sass-embedded": "^1.93.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
