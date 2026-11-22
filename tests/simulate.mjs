@@ -51,12 +51,15 @@ export function simulate(policy, seed, { difficulty = 'normal', onProblem = () =
       if (nextId == null) return { state, path, ending: p.end.ending }
       const next = chapterById(nextId)
       if (!next) { onProblem(`unknown next chapter ${nextId}`); return { state, path } }
-      // close the month, draw an event, split the money into envelopes
-      const closed = E.closeMonth(state, next.id)
-      state = closed.state
-      const event = E.drawEvent(state, EVENTS, rand)
-      if (event) state = E.applyEvent(state, event, event.options ? policy.eventOption(event, rand) : 0, next.id)
-      state = E.allocate(state, policy.allocate(state, rand), next.id)
+      // same rule as the store: a month closes only when the next chapter needs it
+      // (the prologue → chapter 1 doesn't)
+      if ((state.month || 0) < next.number - 1) {
+        const closed = E.closeMonth(state, next.id)
+        state = closed.state
+        const event = E.drawEvent(state, EVENTS, rand)
+        if (event) state = E.applyEvent(state, event, event.options ? policy.eventOption(event, rand) : 0, next.id)
+        state = E.allocate(state, policy.allocate(state, rand), next.id)
+      }
       id = next.start
       continue
     }

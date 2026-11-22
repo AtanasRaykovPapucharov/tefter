@@ -29,7 +29,7 @@ function read(c) {
           <ChapterArt :id="c.id" class="toc__art" />
           <div class="toc__body">
             <p class="toc__num">
-              {{ t('chapter.label', { n: c.number }) }}
+              {{ c.number === 0 ? t('chapter.prologue') : t('chapter.label', { n: c.number }) }}
               <span v-if="c.route"> — {{ t('contents.path') }}: {{ t(`contents.${c.route}`) }}</span>
             </p>
             <h2 class="toc__name serif">{{ tx(c.title) }}</h2>

@@ -7,6 +7,7 @@ const LOOK = {
   quill: { skin: '#f0d2b4', hair: '#d9d4c7', bg: '#5a3b2e', style: 'bald', extra: 'monocle' },
   juno: { skin: '#a8754f', hair: '#1c1412', bg: '#5b2f55', style: 'long', extra: 'earrings' },
   nella: { skin: '#eccaa8', hair: '#6b3b22', bg: '#3b3f7a', style: 'bob', extra: 'none' },
+  leon: { skin: '#e4bf9a', hair: '#3a2a1f', bg: '#2b2f45', style: 'curly', extra: 'binoculars' },
 }
 const l = LOOK[props.who] || LOOK.nella
 </script>
@@ -42,6 +43,12 @@ const l = LOOK[props.who] || LOOK.nella
     <g v-if="l.extra === 'monocle'" stroke="#c9a24c" stroke-width="1.2" fill="none">
       <circle cx="27.5" cy="23" r="3.2" />
       <path d="M30.5 25l2 8" />
+    </g>
+    <!-- Leon's old German binoculars, hanging on a strap -->
+    <g v-if="l.extra === 'binoculars'">
+      <path d="M16 36c3 4 13 4 16 0" stroke="#c9a24c" stroke-width="1" fill="none" />
+      <rect x="18.5" y="38" width="5" height="6" rx="1.5" fill="#1b1b2a" stroke="#c9a24c" stroke-width="0.8" />
+      <rect x="24.5" y="38" width="5" height="6" rx="1.5" fill="#1b1b2a" stroke="#c9a24c" stroke-width="0.8" />
     </g>
     <g v-if="l.extra === 'earrings'" fill="#c9a24c">
       <circle cx="15" cy="27" r="1.4" />

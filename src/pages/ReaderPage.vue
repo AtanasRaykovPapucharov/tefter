@@ -55,14 +55,14 @@ watch(
     <article v-else-if="p" :key="p.id" class="page">
       <header class="page__head">
         <ChapterArt v-if="isChapterStart" :id="chapter.id" />
-        <p class="page__chapter">{{ t('chapter.label', { n: chapter.number }) }}</p>
+        <p class="page__chapter">{{ chapter.number === 0 ? t('chapter.prologue') : t('chapter.label', { n: chapter.number }) }}</p>
         <h1 v-if="isChapterStart" class="page__title serif">{{ tx(chapter.title) }}</h1>
         <p v-else class="page__title page__title--small serif">{{ tx(chapter.title) }}</p>
       </header>
 
       <div id="page-text" class="page__text serif" :class="{ 'page__text--opening': isChapterStart }" tabindex="-1">
-        <p v-for="(para, i) in p.text" :key="i">{{ st(para, game.passageVars) }}</p>
-        <p v-for="(x, i) in extras" :key="`x${i}`">{{ st(x.text, game.passageVars) }}</p>
+        <p v-for="(para, i) in p.text" :key="i" :class="{ verse: para.kind === 'verse' }">{{ st(para, game.passageVars) }}</p>
+        <p v-for="(x, i) in extras" :key="`x${i}`" :class="{ verse: x.text.kind === 'verse' }">{{ st(x.text, game.passageVars) }}</p>
       </div>
 
       <LessonNote v-if="p.lesson" :id="p.lesson" />
@@ -109,7 +109,7 @@ watch(
         </template>
 
         <template v-else-if="isPlayable(nextChapter)">
-          <p class="chapter-end__label">{{ t('chapter.end', { n: chapter.number }) }}</p>
+          <p class="chapter-end__label">{{ chapter.number === 0 ? t('chapter.prologueEnd') : t('chapter.end', { n: chapter.number }) }}</p>
           <q-btn
             unelevated
             color="primary"
@@ -159,6 +159,14 @@ watch(
 .page__text p {
   margin: 0 0 1.1em;
   text-wrap: pretty;
+}
+/* verses and the letter: italic, line by line, set in from the margin */
+.page__text p.verse {
+  white-space: pre-line;
+  font-style: italic;
+  padding-left: 1.25rem;
+  border-left: 2px solid rgba(201, 162, 76, 0.4);
+  color: var(--paper);
 }
 .page__text--opening p:first-child::first-letter {
   float: left;

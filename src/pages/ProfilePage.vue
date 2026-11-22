@@ -90,6 +90,8 @@ function clearAll() {
         </div>
       </section>
 
+      <q-btn flat no-caps color="primary" icon="history_edu" :label="t('nav.about')" to="/about" class="profile__about" />
+
       <section class="card">
         <h2 class="card__title serif">{{ t('profile.history') }}</h2>
         <svg v-if="spark" viewBox="0 0 300 72" class="spark" role="img" :aria-label="t('profile.worth')">

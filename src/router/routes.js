@@ -10,6 +10,7 @@ const routes = [
       { path: 'report', name: 'report', component: () => import('pages/ReportPage.vue') },
       { path: 'tools', name: 'tools', component: () => import('pages/ToolsPage.vue') },
       { path: 'profile', name: 'profile', component: () => import('pages/ProfilePage.vue') },
+      { path: 'about', name: 'about', component: () => import('pages/AboutPage.vue') },
     ],
   },
   { path: '/:catchAll(.*)*', redirect: '/' },

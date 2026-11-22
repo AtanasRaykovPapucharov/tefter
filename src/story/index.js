@@ -4,6 +4,7 @@
  */
 import { L } from './helpers.js'
 import { STARTING_SHOP } from './engine.js'
+import ch0 from './chapters/ch0.js'
 import ch1 from './chapters/ch1.js'
 import ch2 from './chapters/ch2.js'
 import ch3 from './chapters/ch3.js'
@@ -15,7 +16,7 @@ import ch6 from './chapters/ch6.js'
 import ch7 from './chapters/ch7.js'
 
 export { L }
-export const CHAPTERS = [ch1, ch2, ch3, ch4, ch5t, ch5, ch5e, ch6, ch7]
+export const CHAPTERS = [ch0, ch1, ch2, ch3, ch4, ch5t, ch5, ch5e, ch6, ch7]
 
 export const chapterById = (id) => CHAPTERS.find((c) => c.id === id)
 export const isPlayable = (c) => Boolean(c?.passages)

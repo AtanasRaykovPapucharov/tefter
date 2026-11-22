@@ -51,7 +51,24 @@ const epilogue = {
     ),
   },
 }
-const allExtras = Object.values(epilogue)
+// Leon, from the prologue, laughs again — this time with her
+epilogue.leon = {
+  text: L(
+    'На вратата стои Леон, мокър от дъжда, и се смее. Този път Нела се смее с него.',
+    'Leon stands in the doorway, wet from the rain, laughing. This time Nella laughs with him.',
+  ),
+}
+// The letter from the end of „Изпращам те с усмивка“ — Nella writes it into the ledger
+const letter = {
+  text: {
+    ...L(
+      'Вечерта Нела отваря тефтера на последната страница и пише:\n„Скъпи дядо,\nИзпращам те с усмивка, каквато приживе честичко даряваше на всички нас. Ще помним твоята щедрост и безмерната ти доброта. Докато сме тук, ще живееш в нашите сърца. Където и да си, преследвай светлината.\nПочивай в мир. Амин.”',
+      'That evening Nella opens the ledger at the last page and writes:\n“Dear Grandpa,\nI see you off with a smile, the kind you so often gave to all of us in life. We will remember your generosity and your boundless kindness. As long as we are here, you will live in our hearts. Wherever you are, follow the light.\nRest in peace. Amen.”',
+    ),
+    kind: 'verse',
+  },
+}
+const allExtras = [...Object.values(epilogue), letter]
 
 export default {
   id: 'ch7',
@@ -210,7 +227,7 @@ export default {
           'On the last day Nella packs the books into boxes. The ledger goes into her backpack. Next time she’ll know where the money comes from and where it flows.',
         ),
       ],
-      extra: [epilogue.keptBook, epilogue.juno, epilogue.debt, epilogue.odile],
+      extra: [epilogue.keptBook, epilogue.juno, epilogue.debt, epilogue.odile, letter],
       end: { next: null, ending: 'close' },
     },
   },

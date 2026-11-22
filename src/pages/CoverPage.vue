@@ -4,7 +4,7 @@ import { ENDINGS } from 'src/story'
 import { STAMPS } from 'src/story/stamps'
 import Portrait from 'components/Portrait.vue'
 
-const CAST = ['nella', 'odile', 'teo', 'quill', 'juno']
+const CAST = ['nella', 'leon', 'odile', 'teo', 'quill', 'juno']
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useGameStore } from 'src/stores/game'
@@ -114,6 +114,8 @@ function restart() {
             </li>
           </ul>
         </section>
+
+        <q-btn flat no-caps dense color="primary" icon="history_edu" :label="t('cover.about')" to="/about" class="cover__about" />
 
         <section class="cover__how" :aria-labelledby="'how-title'">
           <h2 id="how-title" class="cover__how-title serif">{{ t('cover.howTitle') }}</h2>

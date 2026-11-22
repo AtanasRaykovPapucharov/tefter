@@ -11,12 +11,16 @@ export default {
     'ch1-start': {
       text: [
         L(
-          'Нотариусът затвори папката и плъзна към Нела два предмета: тежък ключ и кафяв тефтер с месингова закопчалка. „Дядо ви Аурел ви оставя книжарница „Бялата сова“. И едно условие от наемодателя: шест месеца, за да покаже, че може да живее сама. Иначе договорът се прекратява.“',
-          'The notary closed the folder and slid two things across to Nella: a heavy key and a brown ledger with a brass clasp. “Your grandfather Aurel leaves you the White Owl bookshop. And one condition from the landlord: six months to show it can stand on its own. Otherwise the lease ends.”',
+          'Седмица след погребението нотариусът затвори папката и плъзна към Нела два предмета: тежък ключ и кафяв тефтер с месингова закопчалка. „Дядо ви Аурел ви оставя книжарница „Бялата сова“. И едно условие от наемодателя: шест месеца, за да покаже, че може да живее сама. Иначе договорът се прекратява.“',
+          'A week after the funeral, the notary closed the folder and slid two things across to Nella: a heavy key and a brown ledger with a brass clasp. “Your grandfather Aurel leaves you the White Owl bookshop. And one condition from the landlord: six months to show it can stand on its own. Otherwise the lease ends.”',
         ),
         L(
           'Нела е на шестнайсет. В чекмеджето на касата има 200 евро и бележка с дядовия почерк: „Парите са като вода. Ако не знаеш откъде идват и накъде текат, ще те удавят.“',
           'Nella is sixteen. In the cash drawer there are 200 euros and a note in grandpa’s handwriting: “Money is like water. If you don’t know where it comes from and where it flows, it will drown you.”',
+        ),
+        L(
+          'Братовчед ѝ Леон не дойде на погребението. Поне така мислят всички.',
+          'Her cousin Leon didn’t come to the funeral. At least, that’s what everyone thinks.',
         ),
       ],
       choices: [{ text: L('Отвори тефтера', 'Open the ledger'), to: 'ch1-ledger' }],

@@ -5,7 +5,16 @@ defineProps({ id: { type: String, required: true } })
 
 <template>
   <svg class="art" viewBox="0 0 120 80" aria-hidden="true" fill="none" stroke="#c9a24c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <template v-if="id === 'ch1'">
+    <template v-if="id === 'ch0'">
+      <!-- a candle in the rain, seen through binoculars -->
+      <circle cx="42" cy="40" r="20" />
+      <circle cx="78" cy="40" r="20" />
+      <path d="M62 36h-4" />
+      <rect x="39" y="38" width="6" height="14" rx="1" fill="#e9e2cf" stroke="none" />
+      <path d="M42 30c-3 3-3 6 0 7 3-1 3-4 0-7z" fill="#c9a24c" stroke="none" />
+      <path d="M72 30l-3 8M80 28l-3 8M86 34l-3 8M76 44l-3 8" stroke="#8fb3e8" stroke-width="1.5" />
+    </template>
+    <template v-else-if="id === 'ch1'">
       <rect x="34" y="12" width="44" height="56" rx="3" />
       <path d="M42 26h28M42 34h28M42 42h18" stroke="#e9e2cf" />
       <rect x="76" y="34" width="10" height="12" rx="2" fill="#c9a24c" />
