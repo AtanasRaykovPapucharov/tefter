@@ -16,7 +16,7 @@ export const STAMPS = [
   { id: 'builder', icon: 'coffee', title: L('Предприемач', 'Entrepreneur'), desc: L('Отвори кафенето.', 'Open the café.'), test: (s) => s.flags.cafe },
   { id: 'phishSafe', icon: 'verified_user', title: L('Не кълвам', 'Not taking the bait'), desc: L('Разпознай фишинг съобщението.', 'Spot the phishing message.'), test: (s) => s.flags.phishSafe },
   { id: 'heirloom', icon: 'menu_book', title: L('Наследството', 'The heirloom'), desc: L('Запази първото издание до края.', 'Keep the first edition to the end.'), test: (s) => s.flags.keptBook },
-  { id: 'friend', icon: 'handshake', title: L('Приятел в беда', 'A friend in need'), desc: L('Спечели доверието на Боби.', 'Earn Bobby’s trust.'), test: (s) => (s.trust?.bobby || 0) >= 3 },
+  { id: 'friend', icon: 'handshake', title: L('Приятел в беда', 'A friend in need'), desc: L('Спечели доверието на Тео.', 'Earn Teo’s trust.'), test: (s) => (s.trust?.teo || 0) >= 3 },
   { id: 'scholar', icon: 'school', title: L('Отличничка', 'Top of the class'), desc: L('Реши всички задачи от първия опит и събери всички страници в една игра.', 'Solve every task on the first try and collect every page in one game.'), test: (s) => Object.values(s.tasks).every((t) => t.solved && t.attempts === 1) && LESSON_ORDER.every((l) => s.lessons.includes(l)) },
 ]
 

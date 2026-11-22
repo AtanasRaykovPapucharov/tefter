@@ -47,8 +47,8 @@ export default {
       },
       text: [
         L(
-          'Мира се сеща за спестовната сметка на квартала: {dep}% годишно. „Сигурни пари“, казва рекламата. Но ако цените растат с {inf}% годишно…',
-          'Mira thinks of the neighbourhood savings account: {dep}% a year. “Safe money,” says the advert. But if prices rise {inf}% a year…',
+          'Нела се сеща за спестовната сметка на квартала: {dep}% годишно. „Сигурни пари“, казва рекламата. Но ако цените растат с {inf}% годишно…',
+          'Nella thinks of the neighbourhood savings account: {dep}% a year. “Safe money,” says the advert. But if prices rise {inf}% a year…',
         ),
       ],
       extra: [
@@ -83,8 +83,8 @@ export default {
     'ch3-prices': {
       text: [
         L(
-          'Ако цените на книгите останат същите, по-скъпите доставки ще изядат печалбата. Ако ги вдигне, клиентите може да отидат в големия онлайн магазин. Лихвар зяпа от рафта, сякаш чака решението.',
-          'If book prices stay the same, the pricier deliveries will eat the profit. If she raises them, customers may go to the big online store. Lihvar stares down from the shelf as if waiting for the decision.',
+          'Ако цените на книгите останат същите, по-скъпите доставки ще изядат печалбата. Ако ги вдигне, клиентите може да отидат в големия онлайн магазин. Пенс зяпа от рафта, сякаш чака решението.',
+          'If book prices stay the same, the pricier deliveries will eat the profit. If she raises them, customers may go to the big online store. Pence stares down from the shelf as if waiting for the decision.',
         ),
       ],
       lesson: 'pricing',
@@ -132,8 +132,8 @@ export default {
     'ch3-end': {
       text: [
         L(
-          'В петък на вратата чука непозната жена с дълго палто и телефон, на който светят зелени и червени свещи. „Аз съм леля ти Вера. Дядо ти ме помоли да те науча на едно нещо. Най-опасното.“',
-          'On Friday a woman in a long coat knocks on the door, her phone glowing with green and red candles. “I’m your aunt Vera. Your grandfather asked me to teach you one thing. The most dangerous one.”',
+          'В петък на вратата чука непозната жена с дълго палто и телефон, на който светят зелени и червени свещи. „Аз съм леля ти Одил. Дядо ти ме помоли да те науча на едно нещо. Най-опасното.“',
+          'On Friday a woman in a long coat knocks on the door, her phone glowing with green and red candles. “I’m your aunt Odile. Your grandfather asked me to teach you one thing. The most dangerous one.”',
         ),
       ],
       end: { next: 'ch4' },

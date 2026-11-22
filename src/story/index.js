@@ -36,7 +36,7 @@ export const STARTING_STATE = {
   paper: 0,
   debt: 0,
   knowledge: 0,
-  trust: { vera: 0, bobby: 0, danev: 0, niya: 0 },
+  trust: { odile: 0, teo: 0, quill: 0, juno: 0 },
   shop: { ...STARTING_SHOP },
   month: 0,
   monthLog: [],

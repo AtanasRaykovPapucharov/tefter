@@ -29,8 +29,8 @@ export default {
       },
       text: [
         L(
-          'В банковия плик има писмо: „Мира, ако четеш това, значи книжарницата вече е твоя. Оставям ти 1 000 €. Не са много. Но ако ги оставиш да работят, ще те изненадат.“',
-          'In the bank envelope there is a letter: “Mira, if you’re reading this, the bookshop is yours now. I’m leaving you 1,000 €. It isn’t much. But if you let it work, it will surprise you.”',
+          'В банковия плик има писмо: „Нела, ако четеш това, значи книжарницата вече е твоя. Оставям ти 1 000 €. Не са много. Но ако ги оставиш да работят, ще те изненадат.“',
+          'In the bank envelope there is a letter: “Nella, if you’re reading this, the bookshop is yours now. I’m leaving you 1,000 €. It isn’t much. But if you let it work, it will surprise you.”',
         ),
         L(
           'Служителката в банката предлага срочен депозит: {rate}% годишна лихва, която всяка година се добавя към сумата. За {years} години.',
@@ -94,15 +94,15 @@ export default {
     'ch2-choice': {
       text: [
         L(
-          'Мира гледа трите варианта в тефтера. Депозитът е сигурен, но парите са заключени за три години. Книжарницата има нужда от нови заглавия за есента. А чекмеджето… никога не носи лихва.',
-          'Mira looks at the three options in the ledger. The deposit is safe, but the money is locked for three years. The shop needs new titles for autumn. And the drawer… never pays interest.',
+          'Нела гледа трите варианта в тефтера. Депозитът е сигурен, но парите са заключени за три години. Книжарницата има нужда от нови заглавия за есента. А чекмеджето… никога не носи лихва.',
+          'Nella looks at the three options in the ledger. The deposit is safe, but the money is locked for three years. The shop needs new titles for autumn. And the drawer… never pays interest.',
         ),
       ],
       choices: [
         {
           text: L('Всичките 1 000 € в депозита', 'All 1,000 € into the deposit'),
           to: 'ch2-friend',
-          effects: { invested: 1000, trust: { vera: 1 }, flags: { depositAll: true }, ledger: L('Срочен депозит', 'Term deposit') },
+          effects: { invested: 1000, trust: { odile: 1 }, flags: { depositAll: true }, ledger: L('Срочен депозит', 'Term deposit') },
         },
         {
           text: L('Половината в депозита, половината за нови книги', 'Half into the deposit, half for new books'),
@@ -126,8 +126,8 @@ export default {
     'ch2-friend': {
       text: [
         L(
-          'Вечерта съученикът ѝ Боби връхлита в книжарницата с телефон в ръка. „Гледай! Монетата МЕГАМУН се е вдигнала 40 пъти за седмица! Още е рано. Сложи 200 евро и си купуваш кола!“',
-          'In the evening her classmate Bobby bursts into the shop, phone in hand. “Look! The MEGAMOON coin went up 40 times in a week! It’s still early. Put in 200 euros and you’ll buy a car!”',
+          'Вечерта съученикът ѝ Тео връхлита в книжарницата с телефон в ръка. „Гледай! Монетата МЕГАМУН се е вдигнала 40 пъти за седмица! Още е рано. Сложи 200 евро и си купуваш кола!“',
+          'In the evening her classmate Teo bursts into the shop, phone in hand. “Look! The MEGAMOON coin went up 40 times in a week! It’s still early. Put in 200 euros and you’ll buy a car!”',
         ),
         L(
           'Видеото е пълно с ракети, пламъци и надпис „ПОСЛЕДЕН ШАНС“. Никъде не пише какво всъщност прави монетата.',
@@ -139,13 +139,13 @@ export default {
         {
           text: L('Задай три въпроса: какво прави, кой стои зад нея, защо „последен шанс“?', 'Ask three questions: what does it do, who is behind it, why “last chance”?'),
           to: 'ch2-end',
-          effects: { knowledge: 2, trust: { bobby: 1 }, flags: { skeptic: true } },
+          effects: { knowledge: 2, trust: { teo: 1 }, flags: { skeptic: true } },
         },
         {
           text: L('Сложи 200 € — какво пък толкова', 'Put in 200 € — why not'),
           to: 'ch2-end',
           minCash: 200,
-          effects: { cash: -200, trust: { bobby: 1 }, flags: { fomo: true }, ledger: L('200 € в МЕГАМУН', '200 € into MEGAMOON') },
+          effects: { cash: -200, trust: { teo: 1 }, flags: { fomo: true }, ledger: L('200 € в МЕГАМУН', '200 € into MEGAMOON') },
           roll: {
             need: 6,
             label: L('Ще полети ли МЕГАМУН?', 'Will MEGAMOON fly?'),
@@ -162,12 +162,12 @@ export default {
     'ch2-crash': {
       text: [
         L(
-          'На третия ден графиката на МЕГАМУН прилича на скала. Създателите са изтеглили парите и групата в чата е изтрита. Боби не вдига телефона. 200 евро просто са изчезнали.',
-          'On the third day the MEGAMOON chart looks like a cliff. The creators have pulled the money out and the chat group has been deleted. Bobby doesn’t pick up the phone. 200 euros simply vanished.',
+          'На третия ден графиката на МЕГАМУН прилича на скала. Създателите са изтеглили парите и групата в чата е изтрита. Тео не вдига телефона. 200 евро просто са изчезнали.',
+          'On the third day the MEGAMOON chart looks like a cliff. The creators have pulled the money out and the chat group has been deleted. Teo doesn’t pick up the phone. 200 euros simply vanished.',
         ),
         L(
-          'Мира записва в тефтера урока, който струва точно 200 €: „Ако не разбираш откъде идва печалбата, вероятно печалбата си ти.“',
-          'Mira writes down the lesson that cost exactly 200 €: “If you don’t understand where the profit comes from, the profit is probably you.”',
+          'Нела записва в тефтера урока, който струва точно 200 €: „Ако не разбираш откъде идва печалбата, вероятно печалбата си ти.“',
+          'Nella writes down the lesson that cost exactly 200 €: “If you don’t understand where the profit comes from, the profit is probably you.”',
         ),
       ],
       choices: [{ text: L('Продължи', 'Continue'), to: 'ch2-end' }],
@@ -176,8 +176,8 @@ export default {
     'ch2-end': {
       text: [
         L(
-          'Следващата седмица идва фактура от доставчика на книги. Мира я поглежда два пъти. Същата кашонена поръчка като миналия месец, а сумата е по-голяма.',
-          'The next week an invoice arrives from the book supplier. Mira looks at it twice. The same carton order as last month, but the total is higher.',
+          'Следващата седмица идва фактура от доставчика на книги. Нела я поглежда два пъти. Същата кашонена поръчка като миналия месец, а сумата е по-голяма.',
+          'The next week an invoice arrives from the book supplier. Nella looks at it twice. The same carton order as last month, but the total is higher.',
         ),
       ],
       extra: [

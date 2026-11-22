@@ -8,6 +8,8 @@ const routes = [
       { path: 'contents', name: 'contents', component: () => import('pages/ContentsPage.vue') },
       { path: 'glossary', name: 'glossary', component: () => import('pages/GlossaryPage.vue') },
       { path: 'report', name: 'report', component: () => import('pages/ReportPage.vue') },
+      { path: 'tools', name: 'tools', component: () => import('pages/ToolsPage.vue') },
+      { path: 'profile', name: 'profile', component: () => import('pages/ProfilePage.vue') },
     ],
   },
   { path: '/:catchAll(.*)*', redirect: '/' },

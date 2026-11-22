@@ -34,3 +34,25 @@ assert.equal(ty.accounts.find((a) => a.key === 'cash').later, 1000)
 assert.equal(leaks(s10).map((x) => x.id).join(','), 'megamoon,panic')
 assert.equal(ty.lost[0].later, Math.round(200 * 1.07 ** 10))
 console.log('ten-years epilogue: all checks passed')
+
+// Tools
+import { compoundWithContributions, rMultiple, stopPrice, findConsolidations, samplePrices } from '../src/finance/formulas.js'
+assert.equal(Math.round(compoundWithContributions(1000, 0, 10, 100)), 1000 + 12000)
+assert.equal(Math.round(compoundWithContributions(1000, 7, 10, 0)), Math.round(1000 * 1.07 ** 10))
+let r = rMultiple({ entry: 50, stop: 45, target: 65 })
+assert.equal(r.risk, 5); assert.equal(r.reward, 15); assert.equal(r.rr, 3); assert.equal(r.breakEvenWinRate, 0.25)
+assert.equal(rMultiple({ entry: 50, stop: 45, target: 65, exit: 40 }).result, -2) // gap through the stop: −2R
+assert.equal(rMultiple({ entry: 50, stop: 55, target: 40, side: 'short' }).rr, 2)
+assert.equal(rMultiple({ entry: 50, stop: 55, target: 65 }), null) // stop on the wrong side
+assert.equal(stopPrice({ entry: 100, method: 'percent', percent: 5 }), 95)
+assert.equal(stopPrice({ entry: 100, method: 'atr', atr: 2, multiplier: 1.5 }), 97)
+assert.equal(stopPrice({ entry: 100, method: 'level', level: 90, buffer: 1 }), 89.1)
+assert.equal(stopPrice({ entry: 100, method: 'percent', percent: 5, side: 'short' }), 105)
+const flat = [100, 101, 100.5, 101.5, 100.2, 101, 100.8, 101.2, 100.4, 101, 112, 118]
+const z = findConsolidations(flat, 5, 3)
+assert.equal(z.length, 1); assert.equal(z[0].start, 0); assert.equal(z[0].end, 9); assert.equal(z[0].breakout, 'up')
+assert.equal(findConsolidations([100, 110, 121, 133, 146, 160], 3, 3).length, 0)
+const sp = samplePrices(7, 150)
+assert.equal(sp.length, 150); assert.deepEqual(sp, samplePrices(7, 150)); assert.ok(sp.every((p) => p >= 5))
+assert.ok(findConsolidations(sp, 8, 6).length >= 1, 'sample prices contain sideways stretches')
+console.log('tools (R-multiple, stop-loss, consolidation, contributions): all checks passed')

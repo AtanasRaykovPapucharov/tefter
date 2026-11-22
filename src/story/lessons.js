@@ -148,8 +148,8 @@ export const LESSONS = {
     icon: 'warning',
     title: L('Финансова пирамида', 'Ponzi scheme'),
     body: L(
-      'Пирамидата плаща „печалби“ на старите участници с парите на новите. Затова винаги иска още хора. Червени флагове: гарантирана висока доходност, бонус за доведени приятели, натиск да побързаш, неясен бизнес. В България жалби се подават до Комисията за финансов надзор.',
-      'A Ponzi scheme pays “profits” to old members with new members’ money. That’s why it always needs more people. Red flags: guaranteed high returns, bonuses for bringing friends, pressure to hurry, an unclear business. In Bulgaria complaints go to the Financial Supervision Commission.',
+      'Пирамидата плаща „печалби“ на старите участници с парите на новите. Затова винаги иска още хора. Червени флагове: гарантирана висока доходност, бонус за доведени приятели, натиск да побързаш, неясен бизнес. Жалби се подават до финансовия регулатор.',
+      'A Ponzi scheme pays “profits” to old members with new members’ money. That’s why it always needs more people. Red flags: guaranteed high returns, bonuses for bringing friends, pressure to hurry, an unclear business. Complaints go to the financial regulator.',
     ),
     formula: L('10% на месец = 214% годишно. Нищо законно не носи това сигурно.', '10% a month = 214% a year. Nothing legal pays that for sure.'),
   },

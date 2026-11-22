@@ -67,8 +67,20 @@ async def main():
         await pg.locator('.cover__btn').first.click()
         await pg.wait_for_timeout(800)
 
-        solved, reloaded, ending = [], False, None
-        for step in range(300):
+        solved, reloaded, ending, dialogs = [], False, None, 0
+        for step in range(400):
+            # the animated change dialog: check its text, then continue
+            if await pg.locator('.change-dialog .sheet').count():
+                await pg.wait_for_timeout(1000)  # let the numbers finish counting
+                dtext = await pg.locator('.change-dialog .sheet').inner_text()
+                m = BAD.search(dtext)
+                if m:
+                    problems.append(f'change dialog: "{m.group(0)}" → {dtext[:120]!r}')
+                if not re.search(r'[+−-]\s?\d|[+−-]€', dtext):
+                    problems.append(f'change dialog shows no change: {dtext[:80]!r}')
+                dialogs += 1
+                await pg.locator('.change-dialog .sheet__btn').click(); await pg.wait_for_timeout(400)
+                continue
             s = await save()
             pid = s.get('passageId')
             await check_page(f'step {step} ({pid})')
@@ -135,7 +147,9 @@ async def main():
         await b.close()
 
     tag = f'{LANG} route {ROUTE} {LEVEL}'
-    print(f'{tag}: ending = {ending}; tasks solved with the correct answer: {len(solved)} ({", ".join(solved)}); reload during die checked: {reloaded}')
+    if dialogs < 5:
+        problems.append(f'only {dialogs} change dialogs appeared')
+    print(f'{tag}: ending = {ending}; tasks solved with the correct answer: {len(solved)} ({", ".join(solved)}); reload during die checked: {reloaded}; change dialogs: {dialogs}')
     if problems:
         print('\n'.join(dict.fromkeys(problems)))
         sys.exit(1)

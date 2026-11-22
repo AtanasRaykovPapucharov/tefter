@@ -26,20 +26,20 @@ export default {
       },
       text: [
         L(
-          '„Златен кръг“, обяснява Боби с блеснали очи. „Влагаш колкото искаш и получаваш гарантирани {pct}% всеки месец. А за всеки приятел, когото доведеш, ти дават бонус 50 €. Вече имам шестима!“',
-          '“Golden Circle,” Bobby explains with shining eyes. “You put in as much as you want and get a guaranteed {pct}% every month. And for every friend you bring, they give you a 50 € bonus. I already have six!”',
+          '„Златен кръг“, обяснява Тео с блеснали очи. „Влагаш колкото искаш и получаваш гарантирани {pct}% всеки месец. А за всеки приятел, когото доведеш, ти дават бонус 50 €. Вече имам шестима!“',
+          '“Golden Circle,” Teo explains with shining eyes. “You put in as much as you want and get a guaranteed {pct}% every month. And for every friend you bring, they give you a 50 € bonus. I already have six!”',
         ),
         L(
-          'Мира пита с какво се занимава фирмата. „Търговия… с изкуствен интелект… международна“, отговаря Боби. „Важното е, че плаща.“',
-          'Mira asks what the company actually does. “Trading… with artificial intelligence… international,” Bobby replies. “What matters is that it pays.”',
+          'Нела пита с какво се занимава фирмата. „Търговия… с изкуствен интелект… международна“, отговаря Тео. „Важното е, че плаща.“',
+          'Nella asks what the company actually does. “Trading… with artificial intelligence… international,” Teo replies. “What matters is that it pays.”',
         ),
       ],
       extra: [
         {
           if: { flag: 'fomo' },
           text: L(
-            'Мира си спомня МЕГАМУН и как Боби тогава също казваше, че „този път е различно“.',
-            'Mira remembers MEGAMOON, and how Bobby said back then too that “this time it’s different”.',
+            'Нела си спомня МЕГАМУН и как Тео тогава също казваше, че „този път е различно“.',
+            'Nella remembers MEGAMOON, and how Teo said back then too that “this time it’s different”.',
           ),
         },
       ],
@@ -66,15 +66,15 @@ export default {
     'ch6-choice': {
       text: [
         L(
-          'Боби оставя брошурата на щанда. На гърба с дребен шрифт пише: „Изтегляне на средства до 90 работни дни.“ Лихвар ляга точно върху нея.',
-          'Bobby leaves the brochure on the counter. On the back, in small print: “Withdrawals within 90 working days.” Lihvar lies down right on top of it.',
+          'Тео оставя брошурата на щанда. На гърба с дребен шрифт пише: „Изтегляне на средства до 90 работни дни.“ Пенс ляга точно върху нея.',
+          'Teo leaves the brochure on the counter. On the back, in small print: “Withdrawals within 90 working days.” Pence lies down right on top of it.',
         ),
       ],
       choices: [
         {
-          text: L('Покажи на Боби сметката и откажи', 'Show Bobby the calculation and refuse'),
+          text: L('Покажи на Тео сметката и откажи', 'Show Teo the calculation and refuse'),
           to: 'ch6-warn',
-          effects: { knowledge: 1, trust: { bobby: 1 } },
+          effects: { knowledge: 1, trust: { teo: 1 } },
         },
         {
           text: L('Пробвай с 300 €: ако плати, значи е истинско', 'Try it with 300 €: if it pays, it must be real'),
@@ -83,9 +83,9 @@ export default {
           effects: { cash: -300, flags: { goldenCircle: true }, ledger: L('300 € в „Златен кръг“', '300 € into “Golden Circle”') },
         },
         {
-          text: L('Подай сигнал в Комисията за финансов надзор', 'Report it to the Financial Supervision Commission'),
+          text: L('Подай сигнал до финансовия регулатор', 'Report it to the financial regulator'),
           to: 'ch6-report',
-          effects: { knowledge: 2, trust: { bobby: 1 }, shop: { reputation: 10 }, flags: { reported: true } },
+          effects: { knowledge: 2, trust: { teo: 1 }, shop: { reputation: 10 }, flags: { reported: true } },
         },
       ],
     },
@@ -93,8 +93,8 @@ export default {
     'ch6-bait': {
       text: [
         L(
-          'След месец в сметката на Мира наистина пристигат 30 €. „Видя ли!“, пише Боби. В приложението на „Златен кръг“ има голям зелен бутон „Вложи още“ и малък сив „Заяви изтегляне“.',
-          'A month later 30 € really arrive in Mira’s account. “See!” Bobby writes. The Golden Circle app has a big green “Invest more” button and a small grey “Request withdrawal”.',
+          'След месец в сметката на Нела наистина пристигат 30 €. „Видя ли!“, пише Тео. В приложението на „Златен кръг“ има голям зелен бутон „Вложи още“ и малък сив „Заяви изтегляне“.',
+          'A month later 30 € really arrive in Nella’s account. “See!” Teo writes. The Golden Circle app has a big green “Invest more” button and a small grey “Request withdrawal”.',
         ),
       ],
       onEnter: { cash: 30, ledger: L('Първа „печалба“ от „Златен кръг“', 'First “profit” from “Golden Circle”') },
@@ -119,7 +119,7 @@ export default {
         {
           text: L('Доведи приятелка за бонуса от 50 €', 'Bring a friend for the 50 € bonus'),
           to: 'ch6-collapse',
-          effects: { cash: 50, trust: { niya: -3 }, shop: { reputation: -10 }, flags: { recruited: true }, ledger: L('Бонус за доведен приятел', 'Bonus for a referred friend') },
+          effects: { cash: 50, trust: { juno: -3 }, shop: { reputation: -10 }, flags: { recruited: true }, ledger: L('Бонус за доведен приятел', 'Bonus for a referred friend') },
         },
       ],
     },
@@ -127,11 +127,11 @@ export default {
     'ch6-out': {
       text: [
         L(
-          'Пет дни по-късно парите се връщат: 300 €. Седмица след това приложението на „Златен кръг“ спира да работи. Мира е от малкото, които са излезли навреме, и знае, че е било на косъм.',
-          'Five days later the money comes back: 300 €. A week after that, the Golden Circle app stops working. Mira is one of the few who got out in time, and she knows it was close.',
+          'Пет дни по-късно парите се връщат: 300 €. Седмица след това приложението на „Златен кръг“ спира да работи. Нела е от малкото, които са излезли навреме, и знае, че е било на косъм.',
+          'Five days later the money comes back: 300 €. A week after that, the Golden Circle app stops working. Nella is one of the few who got out in time, and she knows it was close.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-collapse-news', effects: { trust: { bobby: 1 } } }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-collapse-news', effects: { trust: { teo: 1 } } }],
     },
 
     'ch6-frozen': {
@@ -154,13 +154,13 @@ export default {
       extra: [
         {
           if: { flag: 'greedy' },
-          text: L('Мира е загубила 800 €. Първите 30 € „печалба“ са били стръвта.', 'Mira has lost 800 €. The first 30 € of “profit” were the bait.'),
+          text: L('Нела е загубила 800 €. Първите 30 € „печалба“ са били стръвта.', 'Nella has lost 800 €. The first 30 € of “profit” were the bait.'),
         },
         {
           if: { flag: 'recruited' },
           text: L(
-            'Най-тежкото не са парите. Приятелката ѝ Ния също е загубила спестяванията си, защото се е доверила на Мира.',
-            'The worst part isn’t the money. Her friend Niya has also lost her savings, because she trusted Mira.',
+            'Най-тежкото не са парите. Приятелката ѝ Джуно също е загубила спестяванията си, защото се е доверила на Нела.',
+            'The worst part isn’t the money. Her friend Juno has also lost her savings, because she trusted Nella.',
           ),
         },
       ],
@@ -170,27 +170,27 @@ export default {
     'ch6-collapse-news': {
       text: [
         L(
-          'В новините казват, че „Златен кръг“ е бил пирамида. Боби е загубил всичко, включително парите на шестимата приятели, които е довел. Мира му носи чай и не казва „нали ти казах“.',
-          'The news says Golden Circle was a Ponzi scheme. Bobby has lost everything, including the money of the six friends he brought in. Mira brings him tea and doesn’t say “I told you so”.',
+          'В новините казват, че „Златен кръг“ е бил пирамида. Тео е загубил всичко, включително парите на шестимата приятели, които е довел. Нела му носи чай и не казва „нали ти казах“.',
+          'The news says Golden Circle was a Ponzi scheme. Teo has lost everything, including the money of the six friends he brought in. Nella brings him tea and doesn’t say “I told you so”.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end', effects: { trust: { bobby: 1 } } }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end', effects: { trust: { teo: 1 } } }],
     },
 
     'ch6-warn': {
       vars: (rand, level, state) => state.vars?.['ch6-start'] || {},
       text: [
         L(
-          'Мира показва на Боби сметката: {annualRound}% годишно. „Ако някой можеше да прави това, щеше да е най-богатият човек на света. Защо ще му трябват точно твоите приятели?“ Боби дълго гледа числото.',
-          'Mira shows Bobby the calculation: {annualRound}% a year. “If anyone could do that, they’d be the richest person in the world. Why would they need your friends in particular?” Bobby stares at the number for a long time.',
+          'Нела показва на Тео сметката: {annualRound}% годишно. „Ако някой можеше да прави това, щеше да е най-богатият човек на света. Защо ще му трябват точно твоите приятели?“ Тео дълго гледа числото.',
+          'Nella shows Teo the calculation: {annualRound}% a year. “If anyone could do that, they’d be the richest person in the world. Why would they need your friends in particular?” Teo stares at the number for a long time.',
         ),
       ],
       extra: [
         {
           if: { flag: 'skeptic' },
           text: L(
-            'Той си спомня трите въпроса, които Мира му зададе за МЕГАМУН. Същия ден изтегля каквото може.',
-            'He remembers the three questions Mira asked him about MEGAMOON. That same day he withdraws what he can.',
+            'Той си спомня трите въпроса, които Нела му зададе за МЕГАМУН. Същия ден изтегля каквото може.',
+            'He remembers the three questions Nella asked him about MEGAMOON. That same day he withdraws what he can.',
           ),
         },
       ],
@@ -200,8 +200,8 @@ export default {
     'ch6-report': {
       text: [
         L(
-          'Мира попълва сигнала на сайта на Комисията за финансов надзор и прилага брошурата. Две седмици по-късно комисията публикува предупреждение за „Златен кръг“. Десетки хора не влагат, а Боби успява да изтегли част от парите си.',
-          'Mira fills in the report on the Financial Supervision Commission’s website and attaches the brochure. Two weeks later the commission publishes a warning about Golden Circle. Dozens of people don’t invest, and Bobby manages to withdraw part of his money.',
+          'Нела попълва сигнала на сайта на финансовия регулатор и прилага брошурата. Две седмици по-късно комисията публикува предупреждение за „Златен кръг“. Десетки хора не влагат, а Тео успява да изтегли част от парите си.',
+          'Nella fills in the report on the financial regulator’s website and attaches the brochure. Two weeks later the commission publishes a warning about Golden Circle. Dozens of people don’t invest, and Teo manages to withdraw part of his money.',
         ),
       ],
       choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end' }],
@@ -210,8 +210,8 @@ export default {
     'ch6-end': {
       text: [
         L(
-          'В пощенската кутия има плик от наемодателя, господин Костов. „Шестте месеца изтичат. В понеделник ще мина за отчета. Покажете ми, че книжарницата може да живее.“',
-          'In the letterbox there’s an envelope from the landlord, Mr. Kostov. “The six months are up. I’ll come by on Monday for the report. Show me the bookshop can survive.”',
+          'В пощенската кутия има плик от наемодателя, господин Орин. „Шестте месеца изтичат. В понеделник ще мина за отчета. Покажете ми, че книжарницата може да живее.“',
+          'In the letterbox there’s an envelope from the landlord, Mr. Orrin. “The six months are up. I’ll come by on Monday for the report. Show me the bookshop can survive.”',
         ),
       ],
       end: { next: 'ch7' },

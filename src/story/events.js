@@ -130,7 +130,7 @@ export const EVENTS = [
       {
         text: L('Пропусни тази година', 'Skip it this year'),
         effects: {},
-        result: L('Мира остава в книжарницата. Денят е тих.', 'Mira stays at the shop. The day is quiet.'),
+        result: L('Нела остава в книжарницата. Денят е тих.', 'Nella stays at the shop. The day is quiet.'),
       },
     ],
   },

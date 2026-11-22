@@ -2,23 +2,30 @@
 /** Try it yourself: how amount, rate, years and fees shape compound growth. */
 import { computed, ref } from 'vue'
 import { useLocalized } from 'src/composables/useLocalized'
-import { compound, simple } from 'src/finance/formulas'
+import { compoundWithContributions } from 'src/finance/formulas'
+
+const props = defineProps({ withContributions: { type: Boolean, default: false } })
 
 const { lang, money } = useLocalized()
 const amount = ref(1000)
 const rate = ref(7)
 const years = ref(30)
 const fee = ref(0.1)
+const monthly = ref(0)
 
 const T = {
-  bg: { title: 'Опитай сам', amount: 'Сума', rate: 'Годишен ръст', years: 'Години', fee: 'Такса', result: 'Със сложна лихва', simple: 'С проста лихва', lost: 'Изядено от таксата' },
-  en: { title: 'Try it yourself', amount: 'Amount', rate: 'Yearly growth', years: 'Years', fee: 'Fee', result: 'With compound interest', simple: 'With simple interest', lost: 'Eaten by the fee' },
+  bg: { monthly: 'Месечна вноска', title: 'Опитай сам', amount: 'Сума', rate: 'Годишен ръст', years: 'Години', fee: 'Такса', result: 'Със сложна лихва', simple: 'С проста лихва', lost: 'Изядено от таксата' },
+  en: { monthly: 'Monthly contribution', title: 'Try it yourself', amount: 'Amount', rate: 'Yearly growth', years: 'Years', fee: 'Fee', result: 'With compound interest', simple: 'With simple interest', lost: 'Eaten by the fee' },
 }
 const L = computed(() => T[lang.value] || T.en)
 
-const final = computed(() => compound(amount.value, rate.value - fee.value, years.value))
-const noFee = computed(() => compound(amount.value, rate.value, years.value))
-const plain = computed(() => simple(amount.value, rate.value - fee.value, years.value))
+const m = computed(() => (props.withContributions ? monthly.value : 0))
+const grow = (ratePct, y) => compoundWithContributions(amount.value, ratePct, y, m.value)
+// simple interest: no interest on interest, contributions just add up
+const flat = (ratePct, y) => amount.value * (1 + (ratePct / 100) * y) + m.value * 12 * y
+const final = computed(() => grow(rate.value - fee.value, years.value))
+const noFee = computed(() => grow(rate.value, years.value))
+const plain = computed(() => flat(rate.value - fee.value, years.value))
 
 // polyline points for the chart (compound vs simple)
 const W = 300, H = 120
@@ -26,8 +33,8 @@ const points = (fn) => {
   const max = Math.max(noFee.value, 1)
   return Array.from({ length: years.value + 1 }, (_, y) => `${(y / Math.max(1, years.value)) * W},${H - (fn(y) / max) * (H - 6)}`).join(' ')
 }
-const compoundLine = computed(() => points((y) => compound(amount.value, rate.value - fee.value, y)))
-const simpleLine = computed(() => points((y) => simple(amount.value, rate.value - fee.value, y)))
+const compoundLine = computed(() => points((y) => grow(rate.value - fee.value, y)))
+const simpleLine = computed(() => points((y) => flat(rate.value - fee.value, y)))
 </script>
 
 <template>
@@ -40,6 +47,8 @@ const simpleLine = computed(() => points((y) => simple(amount.value, rate.value 
         <q-slider v-model="rate" :min="0" :max="12" :step="0.5" color="primary" dense :aria-labelledby="`play-rate`" /></div>
       <div class="play__row"><span :id="`play-years`">{{ L.years }}: <strong class="tabular">{{ years }}</strong></span>
         <q-slider v-model="years" :min="1" :max="50" :step="1" color="primary" dense :aria-labelledby="`play-years`" /></div>
+      <div v-if="withContributions" class="play__row"><span :id="`play-monthly`">{{ L.monthly }}: <strong class="tabular">{{ money(monthly) }}</strong></span>
+        <q-slider v-model="monthly" :min="0" :max="500" :step="10" color="primary" dense :aria-labelledby="`play-monthly`" /></div>
       <div class="play__row"><span :id="`play-fee`">{{ L.fee }}: <strong class="tabular">{{ fee }}%</strong></span>
         <q-slider v-model="fee" :min="0" :max="2" :step="0.1" color="negative" dense :aria-labelledby="`play-fee`" /></div>
     </div>

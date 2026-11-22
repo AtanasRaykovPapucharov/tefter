@@ -2,6 +2,9 @@
 import { computed, ref } from 'vue'
 import { ENDINGS } from 'src/story'
 import { STAMPS } from 'src/story/stamps'
+import Portrait from 'components/Portrait.vue'
+
+const CAST = ['nella', 'odile', 'teo', 'quill', 'juno']
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useGameStore } from 'src/stores/game'
@@ -11,6 +14,7 @@ const game = useGameStore()
 const router = useRouter()
 const $q = useQuasar()
 const { t } = useLocalized()
+const castLine = (who, i) => t(`cover.cast.${who}.${i}`)
 
 const canContinue = computed(() => game.started && game.visited.length > 0)
 const level = ref(game.difficulty || 'normal')
@@ -99,6 +103,17 @@ function restart() {
           <br />
           {{ t('cover.stamps', { n: game.stampsEarned.length, total: STAMPS.length }) }}
         </p>
+
+        <section class="cast" aria-labelledby="cast-title">
+          <h2 id="cast-title" class="cover__how-title serif">{{ t('cover.castTitle') }}</h2>
+          <ul class="cast__list">
+            <li v-for="who in CAST" :key="who" class="cast__item">
+              <Portrait :who="who" :size="52" />
+              <strong>{{ castLine(who, 0) }}</strong>
+              <small>{{ castLine(who, 1) }}</small>
+            </li>
+          </ul>
+        </section>
 
         <section class="cover__how" :aria-labelledby="'how-title'">
           <h2 id="how-title" class="cover__how-title serif">{{ t('cover.howTitle') }}</h2>
@@ -215,8 +230,37 @@ function restart() {
   margin: 1rem 0 0;
   color: var(--brass);
 }
+.cast {
+  margin-top: 2rem;
+}
+.cast__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  display: flex;
+  gap: 0.9rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.cast__item {
+  flex: 0 0 auto;
+  width: 88px;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.cast__item strong {
+  font-size: 0.9rem;
+}
+.cast__item small {
+  font-size: 0.72rem;
+  color: var(--paper-dim);
+  line-height: 1.2;
+}
 .cover__how {
-  margin-top: 2.5rem;
+  margin-top: 2rem;
   max-width: 34em;
 }
 .cover__how-title {

@@ -1,6 +1,6 @@
 <script setup>
 /**
- * The Ledger: Mira's balance sheet and every money entry, newest first.
+ * The Ledger: Nella's balance sheet and every money entry, newest first.
  * Gains in green ink, losses in rust; totals double-underlined like a
  * real account book.
  */
@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import { chapterById } from 'src/story'
+import Portrait from 'components/Portrait.vue'
 
 defineEmits(['close'])
 defineProps({ closable: { type: Boolean, default: false } })
@@ -19,7 +20,7 @@ const rows = computed(() => [
   { key: 'cash', label: t('ledger.cash'), value: game.cash },
   { key: 'savings', label: t('ledger.savings'), value: game.savings },
   { key: 'invested', label: t('ledger.invested'), value: game.invested },
-  // shares appear once Mira has ever owned any
+  // shares appear once Nella has ever owned any
   ...(game.stocks || game.ledger.some((e) => e.changes?.some((c) => c.account === 'stocks'))
     ? [{ key: 'stocks', label: t('ledger.stocks'), value: game.stocks }]
     : []),
@@ -31,8 +32,8 @@ const shopRows = computed(() => [
   { key: 'stock', value: Math.round(game.shop.stock), max: 100, pct: true },
   { key: 'reputation', value: Math.round(game.shop.reputation), max: 100 },
 ])
-// People appear once Mira has met them
-const MET = { vera: 'ch4-start', bobby: 'ch2-friend', danev: 'ch1-offer', niya: 'ch6-bait' }
+// People appear once Nella has met them
+const MET = { odile: 'ch4-start', teo: 'ch2-friend', quill: 'ch1-offer', juno: 'ch6-bait' }
 const people = computed(() =>
   Object.entries(MET)
     .filter(([, passage]) => game.visited.includes(passage))
@@ -106,7 +107,7 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
       <h3 class="ledger__sub">{{ t('people.title') }}</h3>
       <ul class="ledger__people">
         <li v-for="p in people" :key="p.who">
-          <span>{{ t(`people.${p.who}`) }}</span>
+          <span class="ledger__person"><Portrait :who="p.who" :size="28" /> {{ t(`people.${p.who}`) }}</span>
           <span class="ledger__trust" :aria-label="`${t(`people.${p.who}`)}: ${p.value}`">
             <q-icon
               v-for="i in 3"
@@ -231,8 +232,13 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: var(--line);
+  min-height: calc(var(--line) * 1.4);
   font-size: var(--step--1);
+}
+.ledger__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 .ledger__trust {
   display: inline-flex;

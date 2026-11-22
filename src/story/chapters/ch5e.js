@@ -19,8 +19,8 @@ export default {
       },
       text: [
         L(
-          'В ъгъла на книжарницата има място, което дядо е пазил „за нещо хубаво“. Мира си представя малък бар: кафе, чай, топъл шоколад. Хората ще остават по-дълго, ще четат и ще купуват.',
-          'In a corner of the shop there is a space grandpa kept “for something nice”. Mira imagines a small bar: coffee, tea, hot chocolate. People will stay longer, read, and buy.',
+          'В ъгъла на книжарницата има място, което дядо е пазил „за нещо хубаво“. Нела си представя малък бар: кафе, чай, топъл шоколад. Хората ще остават по-дълго, ще четат и ще купуват.',
+          'In a corner of the shop there is a space grandpa kept “for something nice”. Nella imagines a small bar: coffee, tea, hot chocolate. People will stay longer, read, and buy.',
         ),
         L(
           'Кафемашината и барът струват {cost} €. Едно кафе ще се продава за {priceBg} €, а кафето, чашата и млякото струват {cupBg} €.',
@@ -30,7 +30,7 @@ export default {
       lesson: 'breakEven',
       task: {
         id: 'ch5e-breakeven',
-        prompt: L('Колко кафета трябва да продаде Мира, за да си върне парите за машината?', 'How many coffees does Mira need to sell to earn back the machine?'),
+        prompt: L('Колко кафета трябва да продаде Нела, за да си върне парите за машината?', 'How many coffees does Nella need to sell to earn back the machine?'),
         answer: (v) => v.cups,
         tolerance: 0,
         unit: L('кафета', 'coffees'),
@@ -48,8 +48,8 @@ export default {
       vars: (rand, level, state) => state.vars?.['ch5e-start'] || {},
       text: [
         L(
-          'Банката предлага кредит за малък бизнес: {cost} € сега, {loanTotal} € общо за връщане. Леля Вера казва: „Кредитът не е лош, когато купуваш нещо, което носи пари. Лош е, когато купуваш нещо, което само харчи.“',
-          'The bank offers a small-business loan: {cost} € now, {loanTotal} € to repay in total. Aunt Vera says: “A loan isn’t bad when you buy something that brings in money. It’s bad when you buy something that only spends.”',
+          'Банката предлага кредит за малък бизнес: {cost} € сега, {loanTotal} € общо за връщане. Леля Одил казва: „Кредитът не е лош, когато купуваш нещо, което носи пари. Лош е, когато купуваш нещо, което само харчи.“',
+          'The bank offers a small-business loan: {cost} € now, {loanTotal} € to repay in total. Aunt Odile says: “A loan isn’t bad when you buy something that brings in money. It’s bad when you buy something that only spends.”',
         ),
       ],
       choices: [
@@ -81,15 +81,15 @@ export default {
     'ch5e-staff': {
       text: [
         L(
-          'Кафенето тръгва. В събота опашката стига до вратата, а Мира не може да прави кафе, да продава книги и да мие чаши едновременно. Боби, който напоследък не знае какво да прави, пита дали може да помага.',
-          'The café takes off. On Saturday the queue reaches the door, and Mira can’t make coffee, sell books and wash cups at the same time. Bobby, who lately doesn’t know what to do with himself, asks if he can help.',
+          'Кафенето тръгва. В събота опашката стига до вратата, а Нела не може да прави кафе, да продава книги и да мие чаши едновременно. Тео, който напоследък не знае какво да прави, пита дали може да помага.',
+          'The café takes off. On Saturday the queue reaches the door, and Nella can’t make coffee, sell books and wash cups at the same time. Teo, who lately doesn’t know what to do with himself, asks if he can help.',
         ),
       ],
       choices: [
         {
-          text: L('Наеми Боби на половин ден (250 € на месец)', 'Hire Bobby part-time (250 € a month)'),
+          text: L('Наеми Тео на половин ден (250 € на месец)', 'Hire Teo part-time (250 € a month)'),
           to: 'ch5e-end',
-          effects: { trust: { bobby: 2 }, shop: { wages: 250, customers: 15, reputation: 5 }, flags: { hiredBobby: true } },
+          effects: { trust: { teo: 2 }, shop: { wages: 250, customers: 15, reputation: 5 }, flags: { hiredTeo: true } },
         },
         {
           text: L('Справи се сама', 'Manage alone'),
@@ -102,16 +102,16 @@ export default {
     'ch5e-end': {
       text: [
         L(
-          'Вечерта книжарницата мирише на кафе и хартия. Мира записва в тефтера нов ред за разходите, но и нов ред за приходите.',
-          'In the evening the shop smells of coffee and paper. Mira writes a new line for costs in the ledger, but also a new line for income.',
+          'Вечерта книжарницата мирише на кафе и хартия. Нела записва в тефтера нов ред за разходите, но и нов ред за приходите.',
+          'In the evening the shop smells of coffee and paper. Nella writes a new line for costs in the ledger, but also a new line for income.',
         ),
         L(
-          'В събота влиза Боби, но не за кафе. Облечен е в нов костюм и носи лъскави брошури със златен кръг.',
-          'On Saturday Bobby comes in, but not for coffee. He’s wearing a new suit and holding glossy brochures with a golden circle.',
+          'В събота влиза Тео, но не за кафе. Облечен е в нов костюм и носи лъскави брошури със златен кръг.',
+          'On Saturday Teo comes in, but not for coffee. He’s wearing a new suit and holding glossy brochures with a golden circle.',
         ),
       ],
       extra: [
-        { if: { flag: 'hiredBobby' }, text: L('„На почивката ми“, казва той. „Нали съм ти служител.“', '“On my break,” he says. “I am your employee, after all.”') },
+        { if: { flag: 'hiredTeo' }, text: L('„На почивката ми“, казва той. „Нали съм ти служител.“', '“On my break,” he says. “I am your employee, after all.”') },
       ],
       end: { next: 'ch6' },
     },

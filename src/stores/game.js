@@ -9,6 +9,18 @@ const SAVE_KEY = 'tefter:save:v2'
 const ENDINGS_KEY = 'tefter:endings'
 const STAMPS_KEY = 'tefter:stamps'
 const PAGES_KEY = 'tefter:pages'
+const HISTORY_KEY = 'tefter:history'
+const PROFILE_KEY = 'tefter:profile'
+
+const readObject = (key, fallback) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || 'null')
+    return v && typeof v === 'object' ? { ...fallback, ...v } : { ...fallback }
+  } catch {
+    return { ...fallback }
+  }
+}
+const DEFAULT_PROFILE = { name: '', avatar: 'auto_stories', played: 0 }
 
 const readList = (key) => {
   try {
@@ -40,6 +52,7 @@ const freshState = (difficulty = 'normal', seed = 1) => ({
   finishedChapters: [],
   pendingRoll: null, // { passageId, index, result } while the die is on screen (saved: survives a reload)
   pendingMonth: null, // { nextChapterId, report, eventId, step, optionIndex }
+  changes: null, // { title, items, entries } shown in the animated change dialog
   ending: null,
 })
 
@@ -53,7 +66,13 @@ function load() {
   return freshState()
 }
 
-const persistentLists = () => ({ endingsSeen: readList(ENDINGS_KEY), stampsEarned: readList(STAMPS_KEY), pagesSeen: readList(PAGES_KEY) })
+const persistentLists = () => ({
+  endingsSeen: readList(ENDINGS_KEY),
+  stampsEarned: readList(STAMPS_KEY),
+  pagesSeen: readList(PAGES_KEY),
+  history: readList(HISTORY_KEY),
+  profile: readObject(PROFILE_KEY, DEFAULT_PROFILE),
+})
 
 export const useGameStore = defineStore('game', {
   state: () => ({ ...load(), ...persistentLists() }),
@@ -78,7 +97,7 @@ export const useGameStore = defineStore('game', {
   actions: {
     save() {
       try {
-        const { endingsSeen, stampsEarned, pagesSeen, ...rest } = this.$state // eslint-disable-line no-unused-vars
+        const { endingsSeen, stampsEarned, pagesSeen, changes, history, profile, ...rest } = this.$state // eslint-disable-line no-unused-vars
         localStorage.setItem(SAVE_KEY, JSON.stringify(rest))
       } catch {
         /* storage unavailable */
@@ -88,6 +107,8 @@ export const useGameStore = defineStore('game', {
     newGame(difficulty = this.difficulty || 'normal') {
       const seed = 1 + Math.floor(Math.random() * 2 ** 30)
       this.$patch({ ...freshState(difficulty, seed), started: true, ...persistentLists() })
+      this.profile = { ...this.profile, played: (this.profile.played || 0) + 1 }
+      this.saveProfile()
       this.enter(FIRST_PASSAGE)
     },
 
@@ -135,9 +156,11 @@ export const useGameStore = defineStore('game', {
     allocateMonth(amounts) {
       const pm = this.pendingMonth
       if (!pm) return
+      const before = engine.snapshot(this.$state)
       this.$patch(engine.allocate(this.$state, amounts, pm.nextChapterId))
       this.pendingMonth = null
       this.enter(chapterById(pm.nextChapterId).start)
+      this.showChanges(before, { bg: 'Пликовете за месеца', en: 'This month’s envelopes' })
     },
 
     /** Move to a passage: variables, lessons, chapter end, endings and stamps. */
@@ -159,6 +182,7 @@ export const useGameStore = defineStore('game', {
           this.endingsSeen.push(p.end.ending)
           writeList(ENDINGS_KEY, this.endingsSeen)
         }
+        this.recordGame(p.end.ending)
         const won = earnedStamps(this.$state).filter((id) => !this.stampsEarned.includes(id))
         if (won.length) {
           this.stampsEarned.push(...won)
@@ -172,16 +196,28 @@ export const useGameStore = defineStore('game', {
       this.$patch(engine.applyEffects(this.$state, engine.resolve(effects, this.passageVars, this.$state) || {}, this.passage?.chapterId))
     },
 
+    /** Show the change dialog if anything that matters changed since `before`. */
+    showChanges(before, title) {
+      const diff = engine.describeChanges(before, engine.snapshot(this.$state), this.$state)
+      this.changes = diff.items.length ? { title, ...diff } : null
+    },
+
+    dismissChanges() {
+      this.changes = null
+    },
+
     choose(choice) {
       if (choice.disabled) return
+      const before = engine.snapshot(this.$state)
       if (choice.effects) this.apply(choice.effects)
       if (choice.roll) {
         // effects are already paid; the roll is saved so a reload can't repeat them
-        this.pendingRoll = { passageId: this.passageId, index: choice.index, result: engine.rollDie(choice.roll, this.$state) }
+        this.pendingRoll = { passageId: this.passageId, index: choice.index, result: engine.rollDie(choice.roll, this.$state), before }
         this.save()
         return
       }
       this.enter(choice.to)
+      this.showChanges(before, choice.text)
     },
 
     resolveRoll() {
@@ -195,6 +231,7 @@ export const useGameStore = defineStore('game', {
       this.pendingRoll = null
       if (outcome?.effects) this.apply(outcome.effects)
       this.enter(outcome?.to || choice.to)
+      if (pr.before) this.showChanges(pr.before, choice.roll.label)
     },
 
     answer(task, raw) {
@@ -202,6 +239,43 @@ export const useGameStore = defineStore('game', {
       this.$patch(res.state)
       this.save()
       return res
+    },
+
+    /** One line in the reader's history, written once per finished game. */
+    recordGame(ending) {
+      if (this.history.some((h) => h.seed === this.seed && h.ending === ending)) return
+      const tasks = Object.values(this.tasks)
+      const route = ['routeTrader', 'routeInvestor', 'routeEntrepreneur'].find((r) => this.flags[r]) || null
+      this.history.unshift({
+        date: new Date().toISOString(),
+        seed: this.seed,
+        level: this.difficulty,
+        route,
+        ending,
+        netWorth: engine.netWorth(this.$state),
+        knowledge: this.knowledge,
+        firstTry: tasks.length ? Math.round((tasks.filter((x) => x.solved && x.attempts === 1).length / tasks.length) * 100) : 0,
+        lessons: this.lessons.length,
+      })
+      this.history = this.history.slice(0, 50)
+      writeList(HISTORY_KEY, this.history)
+    },
+
+    saveProfile(patch = {}) {
+      this.profile = { ...this.profile, ...patch }
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(this.profile))
+      } catch {
+        /* storage unavailable */
+      }
+    },
+
+    clearHistory() {
+      this.history = []
+      this.endingsSeen = []
+      this.stampsEarned = []
+      this.pagesSeen = []
+      for (const key of [HISTORY_KEY, ENDINGS_KEY, STAMPS_KEY, PAGES_KEY]) writeList(key, [])
     },
 
     setDifficulty(level) {

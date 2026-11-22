@@ -23,7 +23,7 @@ export function leaks(state) {
   const out = []
   if (f.fomo && !f.megamoonWin) out.push({ id: 'megamoon', label: L('МЕГАМУН', 'MEGAMOON'), amount: 200 })
   if (f.goldenCircle && !v('ch6-out')) out.push({ id: 'ponzi', label: L('„Златен кръг“', '“Golden Circle”'), amount: f.greedy ? 800 : 300 })
-  if (v('ch5-luna-loss')) out.push({ id: 'luna', label: L('Луна Тех', 'Luna Tech'), amount: 360 })
+  if (v('ch5-luna-loss')) out.push({ id: 'luna', label: L('Лумора Тех', 'Lumora Tech'), amount: 360 })
   if (f.panicSold) out.push({ id: 'panic', label: L('Продажба в паника', 'Panic selling'), amount: f.smallFund ? 40 : 120 })
   if (f.phished) out.push({ id: 'phishing', label: L('Фишинг', 'Phishing'), amount: 150 })
   if (f.fastLoan) out.push({ id: 'loan', label: L('Лихва по бързия кредит', 'Quick-loan interest'), amount: 60 })

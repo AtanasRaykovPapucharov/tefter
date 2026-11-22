@@ -11,12 +11,12 @@ export default {
     'ch1-start': {
       text: [
         L(
-          'Нотариусът затвори папката и плъзна към Мира два предмета: тежък ключ и кафяв тефтер с месингова закопчалка. „Дядо ви Петър ви оставя книжарница „Под липата“. И едно условие от наемодателя: шест месеца, за да покаже, че може да живее сама. Иначе договорът се прекратява.“',
-          'The notary closed the folder and slid two things across to Mira: a heavy key and a brown ledger with a brass clasp. “Your grandfather Petar leaves you the bookshop Under the Linden Tree. And one condition from the landlord: six months to show it can stand on its own. Otherwise the lease ends.”',
+          'Нотариусът затвори папката и плъзна към Нела два предмета: тежък ключ и кафяв тефтер с месингова закопчалка. „Дядо ви Аурел ви оставя книжарница „Бялата сова“. И едно условие от наемодателя: шест месеца, за да покаже, че може да живее сама. Иначе договорът се прекратява.“',
+          'The notary closed the folder and slid two things across to Nella: a heavy key and a brown ledger with a brass clasp. “Your grandfather Aurel leaves you the White Owl bookshop. And one condition from the landlord: six months to show it can stand on its own. Otherwise the lease ends.”',
         ),
         L(
-          'Мира е на шестнайсет. В чекмеджето на касата има 200 евро и бележка с дядовия почерк: „Парите са като вода. Ако не знаеш откъде идват и накъде текат, ще те удавят.“',
-          'Mira is sixteen. In the cash drawer there are 200 euros and a note in grandpa’s handwriting: “Money is like water. If you don’t know where it comes from and where it flows, it will drown you.”',
+          'Нела е на шестнайсет. В чекмеджето на касата има 200 евро и бележка с дядовия почерк: „Парите са като вода. Ако не знаеш откъде идват и накъде текат, ще те удавят.“',
+          'Nella is sixteen. In the cash drawer there are 200 euros and a note in grandpa’s handwriting: “Money is like water. If you don’t know where it comes from and where it flows, it will drown you.”',
         ),
       ],
       choices: [{ text: L('Отвори тефтера', 'Open the ledger'), to: 'ch1-ledger' }],
@@ -61,24 +61,24 @@ export default {
     'ch1-offer': {
       text: [
         L(
-          'Звънчето над вратата издрънчава. Влиза господин Данев, антикварят от отсрещната улица, с очи право към витрината. Там стои първо издание на „Под игото“, любимата книга на дядо.',
-          'The bell above the door jingles. Mr. Danev, the antiquarian from across the street, walks in, his eyes going straight to the window. There stands a first edition of Under the Yoke, grandpa’s favourite book.',
+          'Звънчето над вратата издрънчава. Влиза господин Куил, антикварят от отсрещната улица, с очи право към витрината. Там стои първо издание на „Атласът на изгубените градове“, любимата книга на дядо.',
+          'The bell above the door jingles. Mr. Quill, the antiquarian from across the street, walks in, his eyes going straight to the window. There stands a first edition of The Atlas of Lost Cities, grandpa’s favourite book.',
         ),
         L(
-          '„Давам 300 евро. Веднага, в брой.“ Котаракът на книжарницата, Лихвар, скача на щанда и го гледа подозрително.',
-          '“I’ll give you 300 euros. Right now, in cash.” The shop cat, Lihvar, jumps onto the counter and eyes him suspiciously.',
+          '„Давам 300 евро. Веднага, в брой.“ Котаракът на книжарницата, Пенс, скача на щанда и го гледа подозрително.',
+          '“I’ll give you 300 euros. Right now, in cash.” The shop cat, Pence, jumps onto the counter and eyes him suspiciously.',
         ),
       ],
       choices: [
         {
           text: L('Продай книгата за 300 €', 'Sell the book for 300 €'),
           to: 'ch1-wants',
-          effects: { cash: 300, trust: { danev: 1 }, flags: { soldBook: true }, ledger: L('Продадено първо издание', 'Sold a first edition') },
+          effects: { cash: 300, trust: { quill: 1 }, flags: { soldBook: true }, ledger: L('Продадено първо издание', 'Sold a first edition') },
         },
         {
           text: L('Откажи: някои неща струват повече от днешната цена', 'Refuse: some things are worth more than today’s price'),
           to: 'ch1-wants',
-          effects: { knowledge: 1, trust: { danev: -1 }, flags: { keptBook: true } },
+          effects: { knowledge: 1, trust: { quill: -1 }, flags: { keptBook: true } },
         },
       ],
     },
@@ -86,8 +86,8 @@ export default {
     'ch1-wants': {
       text: [
         L(
-          'Табелата над входа е изгоряла наполовина: свети само „…од липата“. Майсторът иска 180 € за нова неонова. В тефтера, на отделна страница, дядо е залепил плик с надпис „За черни дни“. Празен е.',
-          'The sign above the door is half burnt out: only “…der the Linden” lights up. The sign-maker wants 180 € for a new neon one. On a separate page of the ledger grandpa glued an envelope marked “For rainy days”. It is empty.',
+          'Табелата над входа е изгоряла наполовина: свети само „…ялата сова“. Майсторът иска 180 € за нова неонова. В тефтера, на отделна страница, дядо е залепил плик с надпис „За черни дни“. Празен е.',
+          'The sign above the door is half burnt out: only “…ite Owl” lights up. The sign-maker wants 180 € for a new neon one. On a separate page of the ledger grandpa glued an envelope marked “For rainy days”. It is empty.',
         ),
       ],
       extra: [
@@ -124,8 +124,8 @@ export default {
     'ch1-storm': {
       text: [
         L(
-          'Същата нощ над града се разразява буря. На сутринта Мира намира локва между рафтовете и мокро петно на тавана. Покривът тече. Майсторът казва: 140 € и до обяд е готово.',
-          'That night a storm breaks over the city. In the morning Mira finds a puddle between the shelves and a wet stain on the ceiling. The roof is leaking. The roofer says: 140 € and it will be done by noon.',
+          'Същата нощ над града се разразява буря. На сутринта Нела намира локва между рафтовете и мокро петно на тавана. Покривът тече. Майсторът казва: 140 € и до обяд е готово.',
+          'That night a storm breaks over the city. In the morning Nella finds a puddle between the shelves and a wet stain on the ceiling. The roof is leaking. The roofer says: 140 € and it will be done by noon.',
         ),
       ],
       lesson: 'emergencyFund',
@@ -151,13 +151,13 @@ export default {
           },
         },
         {
-          text: L('Няма пари: продай първото издание на Данев', 'No money: sell the first edition to Danev'),
+          text: L('Няма пари: продай първото издание на Куил', 'No money: sell the first edition to Quill'),
           if: { flag: 'keptBook' },
           ifNot: { flag: 'emergencyFund' },
           to: 'ch1-forced',
           effects: {
             cash: 200,
-            trust: { danev: 2 },
+            trust: { quill: 2 },
             flags: { soldBookCheap: true, keptBook: false },
             ledger: L('Принудителна продажба на първото издание', 'Forced sale of the first edition'),
           },
@@ -181,7 +181,7 @@ export default {
       lesson: 'credit',
       task: {
         id: 'ch1-loan-cost',
-        prompt: L('Колко евро плаща Мира само за това, че е взела парите назаем?', 'How many euros does Mira pay just for borrowing the money?'),
+        prompt: L('Колко евро плаща Нела само за това, че е взела парите назаем?', 'How many euros does Nella pay just for borrowing the money?'),
         answer: 60,
         tolerance: 0,
         unit: '€',
@@ -205,8 +205,8 @@ export default {
     'ch1-soaked': {
       text: [
         L(
-          'Долният рафт е подгизнал. Шест детски книги са за изхвърляне: още 60 € загуба. Мира сяда на пода, а Лихвар се отърква в коляното ѝ. В тефтера, под бурята, тя записва с главни букви: „ПЛИКЪТ НЕ ТРЯБВА ДА Е ПРАЗЕН.“',
-          'The bottom shelf is soaked. Six children’s books have to go: another 60 € lost. Mira sits on the floor and Lihvar rubs against her knee. In the ledger, under the storm, she writes in capitals: “THE ENVELOPE MUST NOT BE EMPTY.”',
+          'Долният рафт е подгизнал. Шест детски книги са за изхвърляне: още 60 € загуба. Нела сяда на пода, а Пенс се отърква в коляното ѝ. В тефтера, под бурята, тя записва с главни букви: „ПЛИКЪТ НЕ ТРЯБВА ДА Е ПРАЗЕН.“',
+          'The bottom shelf is soaked. Six children’s books have to go: another 60 € lost. Nella sits on the floor and Pence rubs against her knee. In the ledger, under the storm, she writes in capitals: “THE ENVELOPE MUST NOT BE EMPTY.”',
         ),
       ],
       choices: [{ text: L('Продължи', 'Continue'), to: 'ch1-end' }],
@@ -215,8 +215,8 @@ export default {
     'ch1-forced': {
       text: [
         L(
-          'Данев оглежда книгата бавно, после покрива. „Вчера давах 300. Днес — 200. Днес вие имате нужда от мен.“ Мира няма избор. Плаща ремонта и в касата остават 80 €.',
-          'Danev examines the book slowly, then the roof. “Yesterday I offered 300. Today — 200. Today you need me.” Mira has no choice. She pays for the repair and 80 € remain in the drawer.',
+          'Куил оглежда книгата бавно, после покрива. „Вчера давах 300. Днес — 200. Днес вие имате нужда от мен.“ Нела няма избор. Плаща ремонта и в касата остават 80 €.',
+          'Quill examines the book slowly, then the roof. “Yesterday I offered 300. Today — 200. Today you need me.” Nella has no choice. She pays for the repair and 80 € remain in the drawer.',
         ),
         L(
           'Тя записва в тефтера: „Без резерв продаваш, когато купувачът определя цената.“',
@@ -235,8 +235,8 @@ export default {
     'ch1-safe': {
       text: [
         L(
-          'До обяд покривът е закърпен, а книгите са сухи. Мира поглежда тефтера: сметката е неприятна, но не е бедствие. За пръв път разбира защо дядо е залепил онзи плик.',
-          'By noon the roof is patched and the books are dry. Mira looks at the ledger: the bill is unpleasant, but not a disaster. For the first time she understands why grandpa glued that envelope in.',
+          'До обяд покривът е закърпен, а книгите са сухи. Нела поглежда тефтера: сметката е неприятна, но не е бедствие. За пръв път разбира защо дядо е залепил онзи плик.',
+          'By noon the roof is patched and the books are dry. Nella looks at the ledger: the bill is unpleasant, but not a disaster. For the first time she understands why grandpa glued that envelope in.',
         ),
       ],
       choices: [{ text: L('Продължи', 'Continue'), to: 'ch1-end' }],
@@ -245,8 +245,8 @@ export default {
     'ch1-end': {
       text: [
         L(
-          'Вечерта Мира обръща страницата. Там дядо е написал само едно изречение, подчертано два пъти: „Първо плати на себе си.“ Под него има стрелка към следващата страница и плик от банка, който досега не е забелязала.',
-          'In the evening Mira turns the page. Grandpa wrote a single sentence there, underlined twice: “Pay yourself first.” Under it there is an arrow to the next page and an envelope from a bank she hadn’t noticed before.',
+          'Вечерта Нела обръща страницата. Там дядо е написал само едно изречение, подчертано два пъти: „Първо плати на себе си.“ Под него има стрелка към следващата страница и плик от банка, който досега не е забелязала.',
+          'In the evening Nella turns the page. Grandpa wrote a single sentence there, underlined twice: “Pay yourself first.” Under it there is an arrow to the next page and an envelope from a bank she hadn’t noticed before.',
         ),
         L(
           'Първият месец свършва. Време е да види какво е изкарала книжарницата и да реши къде да отидат парите.',

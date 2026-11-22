@@ -4,7 +4,7 @@
  * State:
  *   passageId, seed, difficulty ('easy' | 'normal'),
  *   cash, savings, invested, stocks, paper, debt, knowledge,
- *   trust: { vera, bobby, danev, niya },
+ *   trust: { odile, teo, quill, juno },
  *   shop: { customers, basket, stock, reputation, cogsPct, utilities },
  *   month, monthLog: [{ n, revenue, cogs, fixed, debtPaid, profit, eventId }],
  *   flags, ledger: [{ chapterId, text, changes: [{ account, amount }] }],
@@ -12,7 +12,7 @@
  *   lessons, visited, finishedChapters
  */
 export const ACCOUNTS = ['cash', 'savings', 'invested', 'stocks', 'paper', 'debt']
-export const PEOPLE = ['vera', 'bobby', 'danev', 'niya']
+export const PEOPLE = ['odile', 'teo', 'quill', 'juno']
 export const ATTEMPTS = { easy: 5, normal: 3 }
 export const MAX_ATTEMPTS_BEFORE_REVEAL = ATTEMPTS.normal
 
@@ -311,4 +311,43 @@ export function allocate(state, amounts, chapterId) {
 /** Net worth across real accounts, minus debt (the practice account isn't real money). */
 export function netWorth(s) {
   return round2((s.cash || 0) + (s.savings || 0) + (s.invested || 0) + (s.stocks || 0) - (s.debt || 0))
+}
+
+// ── What changed (for the animated change dialog) ─────────────────────────
+const SHOP_KEYS = ['customers', 'basket', 'stock', 'reputation', 'utilities', 'wages', 'cogsPct']
+
+/** The numbers a change dialog compares. */
+export function snapshot(s) {
+  return {
+    ...Object.fromEntries(ACCOUNTS.map((k) => [k, s[k] || 0])),
+    knowledge: s.knowledge || 0,
+    shop: { ...(s.shop || {}) },
+    trust: { ...(s.trust || {}) },
+    ledgerLength: (s.ledger || []).length,
+  }
+}
+
+/**
+ * Describe the difference between two snapshots:
+ * [{ kind: 'account' | 'shop' | 'trust' | 'knowledge', key, from, to, delta }]
+ * plus the ledger lines written in between.
+ */
+export function describeChanges(before, after, state) {
+  const items = []
+  for (const k of ACCOUNTS) {
+    const d = round2((after[k] || 0) - (before[k] || 0))
+    if (Math.abs(d) > 0.004) items.push({ kind: 'account', key: k, from: before[k] || 0, to: after[k] || 0, delta: d })
+  }
+  for (const k of SHOP_KEYS) {
+    const d = round2((after.shop[k] || 0) - (before.shop[k] || 0))
+    if (Math.abs(d) > 0.004) items.push({ kind: 'shop', key: k, from: before.shop[k] || 0, to: after.shop[k] || 0, delta: d })
+  }
+  for (const who of PEOPLE) {
+    const d = (after.trust[who] || 0) - (before.trust[who] || 0)
+    if (d) items.push({ kind: 'trust', key: who, from: before.trust[who] || 0, to: after.trust[who] || 0, delta: d })
+  }
+  const dk = after.knowledge - before.knowledge
+  if (dk) items.push({ kind: 'knowledge', key: 'knowledge', from: before.knowledge, to: after.knowledge, delta: dk })
+  const entries = (state?.ledger || []).slice(before.ledgerLength).map((e) => e.text)
+  return { items, entries }
 }
