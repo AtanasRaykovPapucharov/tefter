@@ -19,8 +19,8 @@ export default {
           'Nella is sixteen. In the cash drawer there are 200 euros and a note in grandpa’s handwriting: “Money is like water. If you don’t know where it comes from and where it flows, it will drown you.”',
         ),
         L(
-          'Братовчед ѝ Леон не дойде на погребението. Поне така мислят всички.',
-          'Her cousin Leon didn’t come to the funeral. At least, that’s what everyone thinks.',
+          'Братовчед ѝ не дойде на погребението. Поне така мислят всички.',
+          'Her cousin didn’t come to the funeral. At least, that’s what everyone thinks.',
         ),
       ],
       choices: [{ text: L('Отвори тефтера', 'Open the ledger'), to: 'ch1-ledger' }],

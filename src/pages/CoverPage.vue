@@ -4,7 +4,7 @@ import { ENDINGS } from 'src/story'
 import { STAMPS } from 'src/story/stamps'
 import Portrait from 'components/Portrait.vue'
 
-const CAST = ['nella', 'leon', 'odile', 'teo', 'quill', 'juno']
+const CAST = ['nella', 'odile', 'teo', 'quill', 'juno']
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useGameStore } from 'src/stores/game'
@@ -237,17 +237,21 @@ function restart() {
 }
 .cast__list {
   list-style: none;
-  margin: 0;
-  padding: 0 0 0.25rem;
+  /* horizontal scrolling also clips vertically: leave room for the brass rings */
+  margin: 0 -6px;
+  padding: 8px 6px 6px;
   display: flex;
+  align-items: flex-start;
   gap: 0.9rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 6px;
 }
 .cast__item {
   flex: 0 0 auto;
   width: 88px;
   display: grid;
+  align-content: start; /* names on one line, whatever the length of the description */
   justify-items: center;
   gap: 0.2rem;
   text-align: center;

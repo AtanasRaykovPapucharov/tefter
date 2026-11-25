@@ -51,11 +51,11 @@ const epilogue = {
     ),
   },
 }
-// Leon, from the prologue, laughs again — this time with her
-epilogue.leon = {
+// The cousin from the prologue laughs again — this time with her
+epilogue.cousin = {
   text: L(
-    'На вратата стои Леон, мокър от дъжда, и се смее. Този път Нела се смее с него.',
-    'Leon stands in the doorway, wet from the rain, laughing. This time Nella laughs with him.',
+    'На вратата стои братовчед ѝ, мокър от дъжда, и се смее. Този път Нела се смее с него.',
+    'Her cousin stands in the doorway, wet from the rain, laughing. This time Nella laughs with him.',
   ),
 }
 // The letter from the end of „Изпращам те с усмивка“ — Nella writes it into the ledger

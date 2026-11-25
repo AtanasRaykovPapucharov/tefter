@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import ChapterArt from 'components/ChapterArt.vue'
-import Portrait from 'components/Portrait.vue'
 
 const router = useRouter()
 const game = useGameStore()
@@ -54,10 +53,6 @@ function readPrologue() {
             class="story__btn"
           />
           <q-btn flat no-caps color="primary" icon="auto_stories" :label="t('about.readPrologue')" @click="readPrologue" />
-        </div>
-        <div class="story__leon">
-          <Portrait who="leon" :size="44" />
-          <span class="serif">{{ t('about.leonQuote') }}</span>
         </div>
       </section>
 
@@ -155,14 +150,6 @@ function readPrologue() {
 .story__btn {
   min-height: 48px;
   font-weight: 700;
-}
-.story__leon {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 1rem;
-  color: var(--paper-dim);
-  font-style: italic;
 }
 .credits {
   margin: 0.5rem 0 0;
