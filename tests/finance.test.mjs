@@ -56,3 +56,20 @@ const sp = samplePrices(7, 150)
 assert.equal(sp.length, 150); assert.deepEqual(sp, samplePrices(7, 150)); assert.ok(sp.every((p) => p >= 5))
 assert.ok(findConsolidations(sp, 8, 6).length >= 1, 'sample prices contain sideways stretches')
 console.log('tools (R-multiple, stop-loss, consolidation, contributions): all checks passed')
+
+// Practice trader
+import { placeOrder, checkStops, equity, emptyWallet, FEE_RATE } from '../src/finance/trader.js'
+let w = emptyWallet()
+let o = placeOrder(w, { coin: 'ORB', side: 'buy', units: 1, price: 3000, stop: 2850, target: 3300 })
+assert.ok(o.wallet); w = o.wallet
+assert.equal(w.usdc, Math.round((10000 - 3000 - 3000 * FEE_RATE) * 100) / 100)
+o = placeOrder(w, { coin: 'ORB', side: 'buy', units: 1, price: 3200 }); w = o.wallet
+assert.equal(w.positions.ORB.avg, 3100) // average entry
+assert.equal(placeOrder(w, { coin: 'ORB', side: 'sell', units: 5, price: 3200 }).error, 'units')
+assert.equal(placeOrder(w, { coin: 'LMN', side: 'buy', units: 1, price: 64000 }).error, 'funds')
+let s = checkStops(w, { ORB: 2800 })
+assert.equal(s.hits[0].reason, 'stop'); assert.ok(!s.wallet.positions.ORB)
+assert.ok(s.hits[0].pnl < 0)
+s = checkStops(w, { ORB: 3400 }); assert.equal(s.hits[0].reason, 'target'); assert.ok(s.hits[0].pnl > 0)
+assert.ok(Math.abs(equity(w, { ORB: 3100 }) - (w.usdc + 2 * 3100)) < 0.01)
+console.log('practice trader (orders, fees, average entry, stop-loss, take-profit): all checks passed')

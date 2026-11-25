@@ -17,11 +17,24 @@ const { t } = useLocalized()
 const castLine = (who, i) => t(`cover.cast.${who}.${i}`)
 
 const canContinue = computed(() => game.started && game.visited.length > 0)
+// Anyone who has played (now or before) already knows the prologue
+const hasPlayed = computed(() => canContinue.value || game.history.length > 0)
 const level = ref(game.difficulty || 'normal')
 
-function start() {
-  game.newGame(level.value)
+function start(skipPrologue = false) {
+  game.newGame(level.value, { skipPrologue })
   router.push('/read')
+}
+function startWithoutPrologue() {
+  if (!canContinue.value) return start(true)
+  // a game in progress would be lost: ask first
+  $q.dialog({
+    title: t('reset.title'),
+    message: t('reset.message'),
+    dark: true,
+    cancel: { label: t('reset.cancel'), flat: true, color: 'secondary' },
+    ok: { label: t('cover.restartNoPrologue'), color: 'negative' },
+  }).onOk(() => start(true))
 }
 function restart() {
   $q.dialog({
@@ -30,7 +43,7 @@ function restart() {
     dark: true,
     cancel: { label: t('reset.cancel'), flat: true, color: 'secondary' },
     ok: { label: t('reset.ok'), color: 'negative' },
-  }).onOk(start)
+  }).onOk(() => start(false))
 }
 </script>
 
@@ -75,6 +88,29 @@ function restart() {
         </fieldset>
 
         <div class="cover__actions">
+          <!-- starting over: one row, above "continue" -->
+          <div v-if="canContinue || hasPlayed" class="cover__restart">
+            <q-btn
+              v-if="canContinue"
+              outline
+              no-caps
+              color="warning"
+              icon="restart_alt"
+              :label="t('cover.restart')"
+              class="cover__restart-btn"
+              @click="restart"
+            />
+            <q-btn
+              v-if="hasPlayed"
+              outline
+              no-caps
+              color="info"
+              icon="skip_next"
+              :label="t('cover.restartNoPrologue')"
+              class="cover__restart-btn cover__skip"
+              @click="startWithoutPrologue"
+            />
+          </div>
           <q-btn
             v-if="canContinue"
             unelevated
@@ -93,9 +129,8 @@ function restart() {
             icon="auto_stories"
             :label="t('cover.start')"
             class="cover__btn"
-            @click="start"
+            @click="start(false)"
           />
-          <q-btn v-if="canContinue" flat no-caps color="secondary" :label="t('cover.restart')" @click="restart" />
         </div>
 
         <p v-if="game.endingsSeen.length" class="cover__endings">
@@ -115,8 +150,6 @@ function restart() {
           </ul>
         </section>
 
-        <q-btn flat no-caps dense color="primary" icon="history_edu" :label="t('cover.about')" to="/about" class="cover__about" />
-
         <section class="cover__how" :aria-labelledby="'how-title'">
           <h2 id="how-title" class="cover__how-title serif">{{ t('cover.howTitle') }}</h2>
           <ul>
@@ -125,6 +158,11 @@ function restart() {
             <li><q-icon name="casino" size="20px" />{{ t('cover.how3') }}</li>
           </ul>
         </section>
+
+        <!-- always the last thing on the page -->
+        <div class="page-foot">
+          <q-btn flat no-caps dense color="primary" icon="history_edu" :label="t('cover.about')" to="/about" class="cover__about" />
+        </div>
       </div>
     </div>
   </q-page>
@@ -179,12 +217,38 @@ function restart() {
 }
 .cover__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 30rem;
   gap: 0.75rem;
   align-items: center;
   margin-top: 1.75rem;
 }
+.cover__restart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.cover__restart-btn {
+  min-height: 44px;
+  font-size: 0.85rem;
+  line-height: 1.15;
+}
+.cover__restart-btn :deep(.q-btn__content) {
+  flex-wrap: nowrap;
+  white-space: normal;
+  text-align: left;
+}
+.page-foot {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(233, 226, 207, 0.1);
+  display: flex;
+  justify-content: center;
+}
 .cover__btn {
+  width: 100%;
   min-height: 48px;
   padding: 0 1.25rem;
   font-weight: 700;

@@ -104,12 +104,13 @@ export const useGameStore = defineStore('game', {
       }
     },
 
-    newGame(difficulty = this.difficulty || 'normal') {
+    /** A new game; `skipPrologue` starts straight at chapter 1 (for readers who know the prologue). */
+    newGame(difficulty = this.difficulty || 'normal', { skipPrologue = false } = {}) {
       const seed = 1 + Math.floor(Math.random() * 2 ** 30)
       this.$patch({ ...freshState(difficulty, seed), started: true, ...persistentLists() })
       this.profile = { ...this.profile, played: (this.profile.played || 0) + 1 }
       this.saveProfile()
-      this.enter(FIRST_PASSAGE)
+      this.enter(skipPrologue ? chapterById('ch1').start : FIRST_PASSAGE)
     },
 
     /** Jump to a chapter from the contents (free reading, no month closes). */

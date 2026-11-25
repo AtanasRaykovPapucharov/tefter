@@ -1,14 +1,57 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useChartJs, axis } from 'src/composables/useChartJs'
+import { C } from 'src/composables/chartTheme'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import { tenYears } from 'src/story/epilogue'
 
 const game = useGameStore()
-const { t, tx, money } = useLocalized()
+const { t, tx, money, lang } = useLocalized()
 const ty = computed(() => tenYears(game.$state))
-const maxBar = computed(() => Math.max(1, ...ty.value.accounts.map((a) => a.later), ...ty.value.lost.map((x) => x.later)))
-const pct = (v) => `${Math.max(2, (v / maxBar.value) * 100)}%`
+// Chart.js: now vs. in ten years, and what the leaked money would have become
+const now = computed(() => (lang.value === 'bg' ? 'Сега' : 'Now'))
+const later = computed(() => (lang.value === 'bg' ? 'След 10 години' : 'In 10 years'))
+const barOptions = () => ({
+  indexAxis: 'y',
+  plugins: {
+    legend: { labels: { boxWidth: 12, color: C.dim } },
+    tooltip: { callbacks: { label: (i) => ` ${i.dataset.label}: ${money(i.raw)}` } },
+  },
+  scales: { x: axis({ ticks: { color: C.dim, maxTicksLimit: 4, callback: (v) => money(v) } }), y: axis({ grid: { display: false }, ticks: { color: C.paper } }) },
+})
+const accCanvas = ref(null)
+useChartJs(
+  accCanvas,
+  () => ({
+    type: 'bar',
+    data: {
+      labels: ty.value.accounts.map((a) => tx(a.label)),
+      datasets: [
+        { label: now.value, data: ty.value.accounts.map((a) => a.now), backgroundColor: 'rgba(201,162,76,.45)', borderRadius: 4 },
+        { label: later.value, data: ty.value.accounts.map((a) => a.later), backgroundColor: C.gain, borderRadius: 4 },
+      ],
+    },
+    options: barOptions(),
+  }),
+  () => [ty.value, lang.value],
+)
+const lostCanvas = ref(null)
+useChartJs(
+  lostCanvas,
+  () => ({
+    type: 'bar',
+    data: {
+      labels: ty.value.lost.map((x) => tx(x.label)),
+      datasets: [
+        { label: now.value, data: ty.value.lost.map((x) => x.amount), backgroundColor: 'rgba(216,112,95,.45)', borderRadius: 4 },
+        { label: later.value, data: ty.value.lost.map((x) => x.later), backgroundColor: C.loss, borderRadius: 4 },
+      ],
+    },
+    options: barOptions(),
+  }),
+  () => [ty.value, lang.value],
+)
 </script>
 
 <template>
@@ -16,13 +59,7 @@ const pct = (v) => `${Math.max(2, (v / maxBar.value) * 100)}%`
     <h3 class="ten__title serif">{{ t('tenYears.title') }}</h3>
     <p class="ten__intro">{{ t('tenYears.intro') }}</p>
 
-    <ul class="bars">
-      <li v-for="a in ty.accounts" :key="a.key" class="bar">
-        <span class="bar__label">{{ tx(a.label) }}</span>
-        <span class="bar__track"><span class="bar__fill" :style="{ width: pct(a.later) }" /></span>
-        <span class="bar__value tabular">{{ money(a.now) }} → <strong>{{ money(a.later) }}</strong></span>
-      </li>
-    </ul>
+    <div class="ten__chart" :style="{ height: `${60 + ty.accounts.length * 44}px` }"><canvas ref="accCanvas" role="img" :aria-label="t('tenYears.total')" /></div>
     <dl class="ten__totals tabular">
       <div><dt>{{ t('tenYears.total') }}</dt><dd>{{ money(ty.totalLater) }}</dd></div>
       <div><dt>{{ t('tenYears.real') }}</dt><dd>{{ money(ty.realLater) }}</dd></div>
@@ -32,13 +69,7 @@ const pct = (v) => `${Math.max(2, (v / maxBar.value) * 100)}%`
     <p v-if="!ty.lost.length" class="ten__none gain">{{ t('tenYears.leaksNone') }}</p>
     <template v-else>
       <p class="ten__intro">{{ t('tenYears.leaksIntro') }}</p>
-      <ul class="bars">
-        <li v-for="x in ty.lost" :key="x.id" class="bar bar--lost">
-          <span class="bar__label">{{ tx(x.label) }}</span>
-          <span class="bar__track"><span class="bar__fill" :style="{ width: pct(x.later) }" /></span>
-          <span class="bar__value tabular">{{ money(x.amount) }} → <strong>{{ money(x.later) }}</strong></span>
-        </li>
-      </ul>
+      <div class="ten__chart" :style="{ height: `${60 + ty.lost.length * 44}px` }"><canvas ref="lostCanvas" role="img" :aria-label="t('tenYears.leaksTitle')" /></div>
     </template>
   </section>
 </template>
@@ -71,43 +102,9 @@ const pct = (v) => `${Math.max(2, (v / maxBar.value) * 100)}%`
   margin: 0.4rem 0 0;
   font-weight: 700;
 }
-.bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-.bar {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.25rem;
-}
-.bar__label {
-  font-size: var(--step--1);
-}
-.bar__track {
-  height: 10px;
-  border-radius: 5px;
-  background: rgba(233, 226, 207, 0.1);
-  overflow: hidden;
-}
-.bar__fill {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-  background: var(--ink-gain);
-  transition: width 1s ease;
-}
-.bar--lost .bar__fill {
-  background: var(--ink-loss);
-}
-.bar__value {
-  font-size: var(--step--1);
-  color: var(--paper-dim);
-}
-.bar__value strong {
-  color: var(--paper);
+.ten__chart {
+  position: relative;
+  margin: 0.5rem 0 0;
 }
 .ten__totals {
   display: grid;

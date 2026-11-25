@@ -3,6 +3,8 @@
 import { computed, ref } from 'vue'
 import { useLocalized } from 'src/composables/useLocalized'
 import { compoundWithContributions } from 'src/finance/formulas'
+import { useChartJs, axis } from 'src/composables/useChartJs'
+import { C } from 'src/composables/chartTheme'
 
 const props = defineProps({ withContributions: { type: Boolean, default: false } })
 
@@ -14,8 +16,8 @@ const fee = ref(0.1)
 const monthly = ref(0)
 
 const T = {
-  bg: { monthly: 'Месечна вноска', title: 'Опитай сам', amount: 'Сума', rate: 'Годишен ръст', years: 'Години', fee: 'Такса', result: 'Със сложна лихва', simple: 'С проста лихва', lost: 'Изядено от таксата' },
-  en: { monthly: 'Monthly contribution', title: 'Try it yourself', amount: 'Amount', rate: 'Yearly growth', years: 'Years', fee: 'Fee', result: 'With compound interest', simple: 'With simple interest', lost: 'Eaten by the fee' },
+  bg: { noFee: 'Без такса', monthly: 'Месечна вноска', title: 'Опитай сам', amount: 'Сума', rate: 'Годишен ръст', years: 'Години', fee: 'Такса', result: 'Със сложна лихва', simple: 'С проста лихва', lost: 'Изядено от таксата' },
+  en: { noFee: 'No fee', monthly: 'Monthly contribution', title: 'Try it yourself', amount: 'Amount', rate: 'Yearly growth', years: 'Years', fee: 'Fee', result: 'With compound interest', simple: 'With simple interest', lost: 'Eaten by the fee' },
 }
 const L = computed(() => T[lang.value] || T.en)
 
@@ -27,14 +29,32 @@ const final = computed(() => grow(rate.value - fee.value, years.value))
 const noFee = computed(() => grow(rate.value, years.value))
 const plain = computed(() => flat(rate.value - fee.value, years.value))
 
-// polyline points for the chart (compound vs simple)
-const W = 300, H = 120
-const points = (fn) => {
-  const max = Math.max(noFee.value, 1)
-  return Array.from({ length: years.value + 1 }, (_, y) => `${(y / Math.max(1, years.value)) * W},${H - (fn(y) / max) * (H - 6)}`).join(' ')
-}
-const compoundLine = computed(() => points((y) => grow(rate.value - fee.value, y)))
-const simpleLine = computed(() => points((y) => flat(rate.value - fee.value, y)))
+// Chart.js: compound vs simple growth, year by year
+const canvas = ref(null)
+const yearsAxis = computed(() => Array.from({ length: years.value + 1 }, (_, y) => y))
+useChartJs(
+  canvas,
+  () => ({
+    type: 'line',
+    data: {
+      labels: yearsAxis.value,
+      datasets: [
+        { label: L.value.result, data: yearsAxis.value.map((y) => Math.round(grow(rate.value - fee.value, y))), borderColor: C.gain, backgroundColor: 'rgba(108,191,148,.15)', fill: true, tension: 0.25, pointRadius: 0, borderWidth: 3 },
+        { label: L.value.simple, data: yearsAxis.value.map((y) => Math.round(flat(rate.value - fee.value, y))), borderColor: C.dim, borderDash: [6, 5], pointRadius: 0, borderWidth: 2 },
+        ...(fee.value > 0 ? [{ label: L.value.noFee, data: yearsAxis.value.map((y) => Math.round(grow(rate.value, y))), borderColor: 'rgba(201,162,76,.6)', borderDash: [2, 4], pointRadius: 0, borderWidth: 1.5 }] : []),
+      ],
+    },
+    options: {
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { boxWidth: 14, boxHeight: 2, color: C.dim } },
+        tooltip: { callbacks: { title: (i) => `${L.value.years}: ${i[0].label}`, label: (i) => ` ${i.dataset.label}: ${money(i.raw)}` } },
+      },
+      scales: { x: axis({ ticks: { color: C.dim, maxTicksLimit: 8 } }), y: axis({ ticks: { color: C.dim, maxTicksLimit: 5, callback: (v) => money(v) } }) },
+    },
+  }),
+  () => [amount.value, rate.value, years.value, fee.value, m.value, lang.value],
+)
 </script>
 
 <template>
@@ -52,10 +72,7 @@ const simpleLine = computed(() => points((y) => flat(rate.value - fee.value, y))
       <div class="play__row"><span :id="`play-fee`">{{ L.fee }}: <strong class="tabular">{{ fee }}%</strong></span>
         <q-slider v-model="fee" :min="0" :max="2" :step="0.1" color="negative" dense :aria-labelledby="`play-fee`" /></div>
     </div>
-    <svg :viewBox="`0 0 ${W} ${H}`" class="play__chart" role="img" :aria-label="`${L.result}: ${money(Math.round(final))}`">
-      <polyline :points="simpleLine" fill="none" stroke="#b7b1a0" stroke-width="2" stroke-dasharray="5 5" />
-      <polyline :points="compoundLine" fill="none" stroke="#6cbf94" stroke-width="3" />
-    </svg>
+    <div class="play__chart"><canvas ref="canvas" role="img" :aria-label="`${L.result}: ${money(Math.round(final))}`" /></div>
     <dl class="play__out tabular">
       <div><dt class="gain">{{ L.result }}</dt><dd>{{ money(Math.round(final)) }}</dd></div>
       <div><dt>{{ L.simple }}</dt><dd>{{ money(Math.round(plain)) }}</dd></div>
@@ -88,10 +105,9 @@ const simpleLine = computed(() => points((y) => flat(rate.value - fee.value, y))
   font-size: var(--step--1);
 }
 .play__chart {
-  width: 100%;
-  height: 120px;
+  position: relative;
+  height: 190px;
   margin: 0.75rem 0;
-  background: repeating-linear-gradient(180deg, transparent 0 23px, rgba(233, 226, 207, 0.06) 23px 24px);
 }
 .play__out {
   display: grid;

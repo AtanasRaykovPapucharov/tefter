@@ -14,6 +14,7 @@ import TaskCard from 'components/TaskCard.vue'
 import DieRoll from 'components/DieRoll.vue'
 import ChoiceList from 'components/ChoiceList.vue'
 import MonthEnd from 'components/MonthEnd.vue'
+import { openTools } from 'src/composables/useToolsWindow'
 import TenYears from 'components/TenYears.vue'
 import StampGrid from 'components/StampGrid.vue'
 
@@ -63,6 +64,10 @@ watch(
       <div id="page-text" class="page__text serif" :class="{ 'page__text--opening': isChapterStart }" tabindex="-1">
         <p v-for="(para, i) in p.text" :key="i" :class="{ verse: para.kind === 'verse' }">{{ st(para, game.passageVars) }}</p>
         <p v-for="(x, i) in extras" :key="`x${i}`" :class="{ verse: x.text.kind === 'verse' }">{{ st(x.text, game.passageVars) }}</p>
+      </div>
+
+      <div v-if="p.tools" class="page__tools">
+        <q-btn v-for="tool in p.tools" :key="tool" outline no-caps color="info" icon="construction" :label="`${t('tools.open')}: ${t(`tools.${tool}`)}`" @click="openTools(tool)" />
       </div>
 
       <LessonNote v-if="p.lesson" :id="p.lesson" />
@@ -175,6 +180,12 @@ watch(
   padding: 0.08em 0.1em 0 0;
   color: var(--brass);
   font-weight: 500;
+}
+.page__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
 }
 .chapter-end {
   margin-top: 2.5rem;

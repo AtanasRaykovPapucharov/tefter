@@ -52,6 +52,7 @@ export default {
       lesson: 'stopLoss',
       task: {
         id: 'ch4-position',
+        tool: 'size',
         prompt: L(
           'Сметка {account} €, риск {risk}%, вход {entry} €, стоп {stop} €. Колко акции да купи Одил?',
           'Account {account} €, risk {risk}%, entry {entry} €, stop {stop} €. How many shares should Odile buy?',
@@ -73,6 +74,7 @@ export default {
     },
 
     'ch4-trade': {
+      tools: ['trader'],
       text: [
         L(
           'Одил ти подава телефона. „Твой ред е. Можеш да следваш плана. Или да направиш като половината интернет: всичко, без стоп, защото „този път е сигурно“.“',

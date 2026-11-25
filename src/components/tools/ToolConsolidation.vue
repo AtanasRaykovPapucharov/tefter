@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useLightweight } from 'src/composables/useLightweight'
+import { C } from 'src/composables/chartTheme'
 import { useLocalized } from 'src/composables/useLocalized'
 import { findConsolidations, samplePrices } from 'src/finance/formulas'
 
@@ -10,25 +12,57 @@ const maxRange = ref(6)
 const prices = computed(() => samplePrices(seed.value, 120))
 const zones = computed(() => findConsolidations(prices.value, window.value, maxRange.value))
 
-const W = 340, H = 180, PAD = 8
-const lo = computed(() => Math.min(...prices.value))
-const hi = computed(() => Math.max(...prices.value))
-const x = (i) => PAD + (i / (prices.value.length - 1)) * (W - 2 * PAD)
-const y = (v) => PAD + (1 - (v - lo.value) / (hi.value - lo.value || 1)) * (H - 2 * PAD)
-const line = computed(() => prices.value.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' '))
+// TradingView lightweight-charts: price line, band lines for each zone, breakout markers
+const chartEl = ref(null)
+const DAY = 86400
+const T0 = Math.floor(Date.UTC(2026, 0, 1) / 1000)
+let priceSeries = null
+let markers = null
+let bands = []
+const { chart } = useLightweight(
+  chartEl,
+  (ch, lib) => {
+    priceSeries = ch.addSeries(lib.LineSeries, { color: C.paper, lineWidth: 2, priceLineVisible: false, lastValueVisible: false })
+    markers = lib.createSeriesMarkers(priceSeries, [])
+    draw(lib)
+  },
+  { timeVisible: false, priceFormatter: (v) => n(v, { maximumFractionDigits: 2 }) },
+)
+let libRef = null
+function draw(lib = libRef) {
+  libRef = lib
+  if (!priceSeries || !lib) return
+  priceSeries.setData(prices.value.map((p, i) => ({ time: T0 + i * DAY, value: p })))
+  bands.forEach((b) => chart.value.removeSeries(b))
+  bands = []
+  const band = (z, value, color) => {
+    const sr = chart.value.addSeries(lib.LineSeries, { color, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false })
+    sr.setData([{ time: T0 + z.start * DAY, value }, { time: T0 + z.end * DAY, value }])
+    bands.push(sr)
+  }
+  for (const z of zones.value) {
+    band(z, z.high, C.brass)
+    band(z, z.low, C.brass)
+  }
+  markers.setMarkers(
+    zones.value
+      .filter((z) => z.breakout && z.end + 1 < prices.value.length)
+      .map((z) => ({
+        time: T0 + (z.end + 1) * DAY,
+        position: z.breakout === 'up' ? 'belowBar' : 'aboveBar',
+        color: z.breakout === 'up' ? C.gain : C.loss,
+        shape: z.breakout === 'up' ? 'arrowUp' : 'arrowDown',
+      })),
+  )
+  chart.value.timeScale().fitContent()
+}
+watch([prices, zones], () => draw())
 </script>
 
 <template>
   <div class="tool">
     <p class="tool__intro">{{ t('tools.rangeIntro') }}</p>
-    <svg :viewBox="`0 0 ${W} ${H}`" class="range-chart" role="img" :aria-label="t('tools.zones', { n: zones.length })">
-      <g v-for="(z, i) in zones" :key="i">
-        <rect :x="x(z.start)" :y="y(z.high)" :width="x(z.end) - x(z.start)" :height="Math.max(2, y(z.low) - y(z.high))" fill="rgba(201,162,76,.18)" stroke="#c9a24c" stroke-dasharray="4 3" />
-        <path v-if="z.breakout === 'up'" :d="`M${x(z.end) + 3},${y(z.high) - 2} l6,-8 l6,8`" stroke="#6cbf94" stroke-width="2" fill="none" />
-        <path v-if="z.breakout === 'down'" :d="`M${x(z.end) + 3},${y(z.low) + 2} l6,8 l6,-8`" stroke="#d8705f" stroke-width="2" fill="none" />
-      </g>
-      <polyline :points="line" fill="none" stroke="#e9e2cf" stroke-width="1.6" />
-    </svg>
+    <div ref="chartEl" class="range-chart" role="img" :aria-label="t('tools.zones', { n: zones.length })" />
     <div class="range-ctrl">
       <div>{{ t('tools.window') }}: <strong class="tabular">{{ window }}</strong>
         <q-slider v-model="window" :min="5" :max="25" :step="1" color="primary" dense :aria-label="t('tools.window')" /></div>
@@ -54,9 +88,10 @@ const line = computed(() => prices.value.map((p, i) => `${x(i).toFixed(1)},${y(p
 <style scoped>
 .range-chart {
   width: 100%;
-  height: auto;
+  height: 220px;
   border-radius: 12px;
-  background: repeating-linear-gradient(180deg, transparent 0 29px, rgba(233, 226, 207, 0.06) 29px 30px), rgba(20, 23, 49, 0.7);
+  background: rgba(20, 23, 49, 0.7);
+  overflow: hidden;
 }
 .range-ctrl {
   display: grid;

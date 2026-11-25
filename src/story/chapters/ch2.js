@@ -40,6 +40,7 @@ export default {
       lesson: 'compound',
       task: {
         id: 'ch2-compound',
+        tool: 'compound',
         prompt: L(
           'Колко евро ще има по депозита след {years} години? Закръгли до стотинки.',
           'How many euros will the deposit hold after {years} years? Round to cents.',

@@ -67,6 +67,7 @@ function readPrologue() {
           <li>{{ t('about.credit1') }}</li>
           <li>{{ t('about.credit2') }}</li>
           <li>{{ t('about.credit3') }}</li>
+          <li>{{ t('about.credit4') }}</li>
         </ul>
       </section>
 

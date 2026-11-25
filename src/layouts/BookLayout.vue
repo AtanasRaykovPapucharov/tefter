@@ -7,6 +7,8 @@ import { useGameStore } from 'src/stores/game'
 import LanguageToggle from 'components/LanguageToggle.vue'
 import LedgerPanel from 'components/LedgerPanel.vue'
 import ChangeDialog from 'components/ChangeDialog.vue'
+import ToolsWindow from 'components/tools/ToolsWindow.vue'
+import { toolsWindow, toggleTools } from 'src/composables/useToolsWindow'
 
 const route = useRoute()
 const $q = useQuasar()
@@ -23,13 +25,15 @@ const showLedger = computed({
 
 // The main places; on phones they live in the bottom bar within thumb reach
 const NAV = computed(() => [
+  { name: 'cover', to: '/', icon: 'home', label: t('nav.home') },
   { name: 'read', to: game.started ? '/read' : '/', icon: 'auto_stories', label: t('nav.read') },
   { name: 'contents', to: '/contents', icon: 'menu_book', label: t('nav.contents') },
-  { name: 'tools', to: '/tools', icon: 'construction', label: t('nav.tools') },
+  { name: 'tools', action: toggleTools, icon: 'construction', label: t('nav.tools') },
   { name: 'glossary', to: '/glossary', icon: 'style', label: t('nav.glossary') },
   { name: 'profile', to: '/profile', icon: 'person', label: t('nav.profile') },
 ])
-const activeNav = computed(() => (route.name === 'cover' ? 'read' : route.name))
+const activeNav = computed(() => route.name)
+const isOn = (item) => (item.action ? toolsWindow.open : activeNav.value === item.name)
 </script>
 
 <template>
@@ -54,8 +58,10 @@ const activeNav = computed(() => (route.name === 'cover' ? 'read' : route.name))
             :to="item.to"
             :icon="item.icon"
             :label="item.label"
-            :color="activeNav === item.name ? 'primary' : 'secondary'"
+            :color="isOn(item) ? 'primary' : 'secondary'"
+            :aria-pressed="item.action ? toolsWindow.open : undefined"
             class="bar__link"
+            @click="item.action && item.action()"
           />
         </nav>
         <q-btn
@@ -91,21 +97,34 @@ const activeNav = computed(() => (route.name === 'cover' ? 'read' : route.name))
     <!-- Phones: bottom navigation -->
     <q-footer v-if="!wide" class="tabbar">
       <nav class="tabbar__inner" :aria-label="t('nav.contents')">
-        <router-link
-          v-for="item in NAV"
-          :key="item.name"
-          :to="item.to"
-          class="tabbar__item"
-          :class="{ 'tabbar__item--on': activeNav === item.name }"
-          :aria-current="activeNav === item.name ? 'page' : undefined"
-        >
-          <q-icon :name="item.icon" size="24px" />
-          <span>{{ item.label }}</span>
-        </router-link>
+        <template v-for="item in NAV" :key="item.name">
+          <button
+            v-if="item.action"
+            type="button"
+            class="tabbar__item"
+            :class="{ 'tabbar__item--on': isOn(item) }"
+            :aria-pressed="toolsWindow.open"
+            @click="item.action()"
+          >
+            <q-icon :name="item.icon" size="24px" />
+            <span>{{ item.label }}</span>
+          </button>
+          <router-link
+            v-else
+            :to="item.to"
+            class="tabbar__item"
+            :class="{ 'tabbar__item--on': isOn(item) }"
+            :aria-current="isOn(item) ? 'page' : undefined"
+          >
+            <q-icon :name="item.icon" size="24px" />
+            <span>{{ item.label }}</span>
+          </router-link>
+        </template>
       </nav>
     </q-footer>
 
     <ChangeDialog />
+    <ToolsWindow />
   </q-layout>
 </template>
 
@@ -149,7 +168,7 @@ const activeNav = computed(() => (route.name === 'cover' ? 'read' : route.name))
 }
 .tabbar__inner {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .tabbar__item {
@@ -164,6 +183,12 @@ const activeNav = computed(() => (route.name === 'cover' ? 'read' : route.name))
   line-height: 1.1;
   text-align: center;
   position: relative;
+}
+button.tabbar__item {
+  border: 0;
+  background: none;
+  font-family: inherit; /* not the `font` shorthand: it would reset the small label size */
+  cursor: pointer;
 }
 .tabbar__item--on {
   color: var(--brass);

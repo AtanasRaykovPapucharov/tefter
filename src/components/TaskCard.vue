@@ -5,6 +5,7 @@ import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import { ATTEMPTS, taskAnswer } from 'src/story/engine'
 import { useStoryText } from 'src/composables/useStoryText'
+import { openTools } from 'src/composables/useToolsWindow'
 
 const props = defineProps({ task: { type: Object, required: true } })
 const game = useGameStore()
@@ -69,6 +70,11 @@ function check() {
       {{ feedback.text }}
       <span v-if="feedback.kind === 'wrong' && triesLeft > 0" class="task__tries">{{ t('task.triesLeft', { n: triesLeft }) }}</span>
     </p>
+
+    <div class="task__tools">
+      <q-btn outline dense no-caps color="primary" icon="calculate" :label="t('tools.calc')" @click="openTools('calc')" />
+      <q-btn v-if="task.tool" outline dense no-caps color="info" icon="construction" :label="t(`tools.${task.tool}`)" @click="openTools(task.tool)" />
+    </div>
 
     <div v-if="!done" class="task__hint">
       <q-btn
@@ -140,6 +146,12 @@ function check() {
   display: block;
   font-weight: 400;
   color: var(--paper-dim);
+}
+.task__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
 }
 .task__hint {
   margin-top: 0.25rem;

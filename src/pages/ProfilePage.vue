@@ -1,6 +1,8 @@
 <script setup>
 /** The reader's profile: name, badge, totals across games and the history. */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useChartJs, axis } from 'src/composables/useChartJs'
+import { C } from 'src/composables/chartTheme'
 import { useQuasar } from 'quasar'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
@@ -23,13 +25,37 @@ const avgKnowledge = computed(() => (history.value.length ? Math.round(history.v
 const avgFirst = computed(() => (history.value.length ? Math.round(history.value.reduce((s, h) => s + h.firstTry, 0) / history.value.length) : 0))
 const date = (iso) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso))
 
-// net worth across games, oldest → newest
-const spark = computed(() => {
-  const vals = [...history.value].reverse().map((h) => h.netWorth)
-  if (vals.length < 2) return null
-  const lo = Math.min(0, ...vals), hi = Math.max(...vals)
-  return vals.map((v, i) => `${(i / (vals.length - 1)) * 300},${70 - ((v - lo) / (hi - lo || 1)) * 62}`).join(' ')
-})
+// Chart.js: net worth across games, oldest → newest, each point coloured by its ending
+const sparkCanvas = ref(null)
+const ordered = computed(() => [...history.value].reverse())
+useChartJs(
+  sparkCanvas,
+  () => ({
+    type: 'line',
+    data: {
+      labels: ordered.value.map((h) => date(h.date)),
+      datasets: [{
+        data: ordered.value.map((h) => h.netWorth),
+        borderColor: C.brass,
+        backgroundColor: 'rgba(201,162,76,.12)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBackgroundColor: ordered.value.map((h) => (GOOD.includes(h.ending) ? C.gain : h.ending === 'close' ? C.loss : C.brass)),
+        pointBorderColor: '#141731',
+      }],
+    },
+    options: {
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (i) => ` ${t(`ending.${ordered.value[i.dataIndex].ending}`)}: ${money(i.raw)}` } },
+      },
+      scales: { x: axis({ ticks: { color: C.dim, maxTicksLimit: 5 } }), y: axis({ ticks: { color: C.dim, maxTicksLimit: 4, callback: (v) => money(v) } }) },
+    },
+  }),
+  () => [history.value, locale.value],
+)
 
 function clearAll() {
   $q.dialog({
@@ -90,13 +116,9 @@ function clearAll() {
         </div>
       </section>
 
-      <q-btn flat no-caps color="primary" icon="history_edu" :label="t('nav.about')" to="/about" class="profile__about" />
-
       <section class="card">
         <h2 class="card__title serif">{{ t('profile.history') }}</h2>
-        <svg v-if="spark" viewBox="0 0 300 72" class="spark" role="img" :aria-label="t('profile.worth')">
-          <polyline :points="spark" fill="none" stroke="#c9a24c" stroke-width="2.5" stroke-linejoin="round" />
-        </svg>
+        <div v-if="history.length > 1" class="spark"><canvas ref="sparkCanvas" role="img" :aria-label="t('profile.worth')" /></div>
         <p v-if="!history.length" class="muted">{{ t('profile.empty') }}</p>
         <ol v-else class="games">
           <li v-for="(h, i) in history" :key="i" class="game" :class="GOOD.includes(h.ending) ? 'game--good' : h.ending === 'close' ? 'game--bad' : ''">
@@ -118,6 +140,10 @@ function clearAll() {
         </ol>
         <q-btn v-if="history.length" flat no-caps color="negative" icon="delete_outline" :label="t('profile.clear')" class="q-mt-sm" @click="clearAll" />
       </section>
+      <!-- always the last thing on the page -->
+      <div class="page-foot">
+        <q-btn flat no-caps dense color="primary" icon="history_edu" :label="t('nav.about')" to="/about" />
+      </div>
     </div>
   </q-page>
 </template>
@@ -221,9 +247,9 @@ function clearAll() {
   font-size: var(--step--1);
 }
 .spark {
-  width: 100%;
-  height: 72px;
-  margin-bottom: 0.5rem;
+  position: relative;
+  height: 160px;
+  margin-bottom: 0.75rem;
 }
 .games {
   list-style: none;
@@ -275,6 +301,13 @@ function clearAll() {
   font-size: 0.72rem;
   background: rgba(233, 226, 207, 0.08);
   color: var(--paper-dim);
+}
+.page-foot {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(233, 226, 207, 0.1);
+  display: flex;
+  justify-content: center;
 }
 .muted {
   color: var(--paper-dim);
