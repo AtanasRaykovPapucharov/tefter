@@ -20,7 +20,7 @@ const entries = computed(() => game.changes?.entries || [])
 const hasMoney = computed(() => items.value.some((i) => i.kind === 'account'))
 
 const ICON = {
-  cash: 'payments', savings: 'savings', invested: 'account_balance', stocks: 'show_chart', paper: 'science', debt: 'credit_card',
+  cash: 'payments', savings: 'savings', invested: 'account_balance', stocks: 'show_chart', crypto: 'currency_bitcoin', paper: 'science', debt: 'credit_card',
   customers: 'groups', basket: 'shopping_basket', stock: 'auto_stories', reputation: 'star', utilities: 'bolt', wages: 'badge', cogsPct: 'percent',
   knowledge: 'school',
 }

@@ -34,6 +34,7 @@ export const STARTING_STATE = {
   savings: 0,
   invested: 0,
   stocks: 0,
+  crypto: 0,
   paper: 0,
   debt: 0,
   knowledge: 0,

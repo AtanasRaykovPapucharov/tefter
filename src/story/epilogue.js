@@ -6,7 +6,8 @@ import { L } from './helpers.js'
 import { compound } from '../finance/formulas.js'
 
 export const YEARS = 10
-export const RATES = { cash: 0, savings: 2, invested: 4, stocks: 7 }
+// crypto: no honest forecast exists, so it is shown at today’s value
+export const RATES = { cash: 0, savings: 2, invested: 4, stocks: 7, crypto: 0 }
 export const INFLATION = 2.5
 
 const ACCOUNT_LABEL = {
@@ -14,6 +15,7 @@ const ACCOUNT_LABEL = {
   savings: L('Авариен фонд (2%)', 'Emergency fund (2%)'),
   invested: L('Депозит (4%)', 'Deposit (4%)'),
   stocks: L('Акции и фондове (7%)', 'Shares and funds (7%)'),
+  crypto: L('Крипто (без прогноза)', 'Crypto (no forecast)'),
 }
 
 /** Money lost to mistakes during the story (only what really happened). */
@@ -28,6 +30,7 @@ export function leaks(state) {
   if (f.phished) out.push({ id: 'phishing', label: L('Фишинг', 'Phishing'), amount: 150 })
   if (f.fastLoan) out.push({ id: 'loan', label: L('Лихва по бързия кредит', 'Quick-loan interest'), amount: 60 })
   if (f.soldBookCheap) out.push({ id: 'book', label: L('Книгата, продадена евтино', 'The book sold cheaply'), amount: 100 })
+  if (f.seedScam) out.push({ id: 'seed', label: L('Думите, дадени на „поддръжката“', 'The words given to “support”'), amount: state.vars?.['ch6-crypto']?.now || 1500 })
   if (v('ch5t-burn') && f.realAccount) out.push({ id: 'stop', label: L('Преместен стоп-лос', 'Moved stop-loss'), amount: 90 })
   return out
 }

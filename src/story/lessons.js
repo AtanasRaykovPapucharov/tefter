@@ -213,6 +213,23 @@ export const LESSONS = {
       'Fake messages pretending to be from a bank, a courier or an institution, to steal your details. A bank never asks for a password or code by text or link. When in doubt, close the message and call the number on your card.',
     ),
   },
+  seedPhrase: {
+    icon: 'key',
+    title: L('Сийд фраза: ключът е твоят', 'Seed phrase: the key is yours'),
+    body: L(
+      'Криптовалутите не стоят в банка, а в портфейл, отключван от 12 или 24 думи. Който има думите, има парите. Никой истински служител, борса или „поддръжка“ няма да ги поиска. Пиши ги на хартия, не ги снимай и не ги пиши в телефона.',
+      'Cryptocurrencies don’t sit in a bank but in a wallet unlocked by 12 or 24 words. Whoever has the words has the money. No real employee, exchange or “support” will ever ask for them. Write them on paper; don’t photograph them or type them into your phone.',
+    ),
+  },
+  cryptoVolatility: {
+    icon: 'ssid_chart',
+    title: L('Волатилност и ребалансиране', 'Volatility and rebalancing'),
+    body: L(
+      'Криптото може да падне със 70–80% и пак да се върне, или никога да не се върне. Затова то е малка част от парите, а не всичко. Ребалансирането значи да продадеш част, когато даден актив стане твърде голям дял от портфейла, и да върнеш дяла му към плана.',
+      'Crypto can fall 70–80% and come back, or never come back. That is why it is a small part of your money, not all of it. Rebalancing means selling part of an asset when it has grown into too big a share of your portfolio, bringing it back to the plan.',
+    ),
+    formula: L('Спад % = (Връх − Дъно) ÷ Връх × 100', 'Drawdown % = (Peak − Bottom) ÷ Peak × 100'),
+  },
 }
 
 export const LESSON_ORDER = Object.keys(LESSONS)

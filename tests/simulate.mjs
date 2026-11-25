@@ -122,6 +122,7 @@ const careful = (route) => ({
     'ch5e-funding': (o) => o.find((x) => x.text.en.startsWith('Pay')) || o.find((x) => x.text.en.startsWith('Take')),
     'ch5e-staff': 0,
     'ch6-choice': 2,
+    'ch6-decide': 1, // sell half, keep half: rebalance
   }),
   answer: () => true,
   eventOption: (e) => (e.id === 'phishing' ? 1 : e.id === 'bookFair' ? 0 : 0),
@@ -156,6 +157,7 @@ const reckless = (route) => ({
     'ch5e-staff': 1,
     'ch6-choice': 1,
     'ch6-bait': 1,
+    'ch6-decide': 3, // sends the 12 words to "support"
   }),
   answer: (task, ans, rand) => rand() < 0.4,
   eventOption: (e) => 0,

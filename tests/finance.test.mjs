@@ -72,4 +72,6 @@ assert.equal(s.hits[0].reason, 'stop'); assert.ok(!s.wallet.positions.ORB)
 assert.ok(s.hits[0].pnl < 0)
 s = checkStops(w, { ORB: 3400 }); assert.equal(s.hits[0].reason, 'target'); assert.ok(s.hits[0].pnl > 0)
 assert.ok(Math.abs(equity(w, { ORB: 3100 }) - (w.usdc + 2 * 3100)) < 0.01)
-console.log('practice trader (orders, fees, average entry, stop-loss, take-profit): all checks passed')
+assert.equal(placeOrder(emptyWallet(), { coin: 'NRVK', side: 'buy', units: 2.5, price: 40 }).error, 'whole') // shares: whole units
+assert.ok(placeOrder(emptyWallet(), { coin: 'NRVK', side: 'buy', units: 25, price: 40 }).wallet.positions.NRVK.units === 25)
+console.log('practice trader (orders, fees, average entry, stop-loss, take-profit, whole shares): all checks passed')

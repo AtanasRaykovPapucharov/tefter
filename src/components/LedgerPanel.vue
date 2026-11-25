@@ -24,6 +24,7 @@ const rows = computed(() => [
   ...(game.stocks || game.ledger.some((e) => e.changes?.some((c) => c.account === 'stocks'))
     ? [{ key: 'stocks', label: t('ledger.stocks'), value: game.stocks }]
     : []),
+  ...(game.crypto ? [{ key: 'crypto', label: t('ledger.crypto'), value: game.crypto }] : []),
   ...(game.debt > 0 ? [{ key: 'debt', label: t('ledger.debt'), value: -game.debt }] : []),
 ])
 const shopRows = computed(() => [

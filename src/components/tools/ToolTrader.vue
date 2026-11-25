@@ -4,7 +4,8 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useLightweight } from 'src/composables/useLightweight'
 import { C } from 'src/composables/chartTheme'
 import { useLocalized } from 'src/composables/useLocalized'
-import { COINS, nextPrice, placeOrder, checkStops, equity, emptyWallet, START_USDC } from 'src/finance/trader'
+import { MARKETS, INSTRUMENTS, nextPrice, placeOrder, checkStops, equity, emptyWallet, START_USDC } from 'src/finance/trader'
+import { toolsWindow } from 'src/composables/useToolsWindow'
 import { sizePosition } from 'src/finance/formulas'
 import NumField from './NumField.vue'
 
@@ -31,23 +32,27 @@ const candle = (time, open, close, vol) => {
   return { time, open, close, high: Math.max(open, close) * wick(), low: Math.min(open, close) / wick() }
 }
 const candles = {}
-const series = reactive(Object.fromEntries(COINS.map((c) => {
+const series = reactive(Object.fromEntries(INSTRUMENTS.map((c) => {
   const closes = [c.price]
   for (let i = 1; i < 60; i++) closes.push(nextPrice(closes[i - 1], c.vol, Math.random))
   candles[c.id] = closes.map((cl, i) => candle(clock + i, i ? closes[i - 1] : cl, cl, c.vol))
   return [c.id, closes]
 })))
 clock += 60
-const prices = computed(() => Object.fromEntries(COINS.map((c) => [c.id, series[c.id].at(-1)])))
-const coin = ref('ORB')
-const info = computed(() => COINS.find((c) => c.id === coin.value))
+const prices = computed(() => Object.fromEntries(INSTRUMENTS.map((c) => [c.id, series[c.id].at(-1)])))
+// two markets: crypto (24/7, fractions) and the story's stocks (whole shares)
+const market = computed({ get: () => toolsWindow.traderMode || 'crypto', set: (v) => (toolsWindow.traderMode = v) })
+const list = computed(() => MARKETS[market.value])
+const coin = ref(market.value === 'stocks' ? 'NRVK' : 'ORB')
+const info = computed(() => INSTRUMENTS.find((c) => c.id === coin.value))
+const whole = computed(() => Boolean(info.value?.whole))
 const price = computed(() => prices.value[coin.value])
 const change = (id) => ((series[id].at(-1) / series[id][0] - 1) * 100)
 let timer
 const note = ref(null)
 function tick() {
   clock += 1
-  for (const c of COINS) {
+  for (const c of INSTRUMENTS) {
     const s = series[c.id]
     const prev = s.at(-1)
     s.push(nextPrice(prev, c.vol, Math.random))
@@ -77,14 +82,15 @@ const riskPct = ref(1)
 const pos = computed(() => wallet.value.positions[coin.value])
 const dec = (p) => (p < 10 ? 4 : 2)
 function sizeByRisk() {
-  const r = sizePosition({ account: equity(wallet.value, prices.value), riskPct: riskPct.value, entry: price.value, stop: stop.value, decimals: 4 })
+  const r = sizePosition({ account: equity(wallet.value, prices.value), riskPct: riskPct.value, entry: price.value, stop: stop.value, decimals: whole.value ? 0 : 4 })
   if (r) units.value = r.units
   else note.value = { kind: 'loss', text: t('trader.needStop') }
 }
 function fraction(f) {
+  const step = whole.value ? 1 : 1e4
   units.value = side.value === 'buy'
-    ? Math.floor(((wallet.value.usdc * f) / (price.value * 1.0001)) * 1e4) / 1e4
-    : Math.floor((pos.value?.units || 0) * f * 1e4) / 1e4
+    ? Math.floor(((wallet.value.usdc * f) / (price.value * 1.0001)) * step) / step
+    : Math.floor((pos.value?.units || 0) * f * step) / step
 }
 function submit() {
   const r = placeOrder(wallet.value, { coin: coin.value, side: side.value, units: units.value, price: price.value, stop: stop.value || null, target: target.value || null })
@@ -128,28 +134,41 @@ function drawLines() {
 }
 function showCoin() {
   if (!priceSeries) return
-  const small = COINS.find((c) => c.id === coin.value).price < 10
+  const small = INSTRUMENTS.find((c) => c.id === coin.value).price < 10
   priceSeries.applyOptions({ priceFormat: { type: 'price', precision: small ? 4 : 2, minMove: small ? 0.0001 : 0.01 } })
   priceSeries.setData(candles[coin.value])
   chart.value?.timeScale().fitContent()
   drawLines()
 }
 watch(coin, showCoin)
+watch(market, (m) => {
+  coin.value = MARKETS[m][m === 'stocks' ? 0 : 1].id
+  units.value = m === 'stocks' ? 10 : 0.5
+})
 watch(() => wallet.value.positions, drawLines, { deep: true })
 const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.value.units : 0))
 </script>
 
 <template>
   <div class="tool trader">
-    <p class="tool__intro">{{ t('trader.intro') }}</p>
+    <q-btn-toggle v-model="market" spread no-caps unelevated toggle-color="primary" toggle-text-color="dark" color="dark" text-color="secondary"
+      :options="[{ label: t('trader.crypto'), value: 'crypto', icon: 'currency_bitcoin' }, { label: t('trader.stocks'), value: 'stocks', icon: 'apartment' }]" class="tool__toggle market" />
+    <p class="tool__intro">{{ market === 'stocks' ? t('trader.introStocks') : t('trader.intro') }}</p>
     <div class="coins">
-      <button v-for="c in COINS" :key="c.id" type="button" class="coin" :class="{ 'coin--on': coin === c.id }" @click="coin = c.id">
+      <button v-for="c in list" :key="c.id" type="button" class="coin" :class="{ 'coin--on': coin === c.id }" @click="coin = c.id">
         <strong>{{ c.id }}</strong>
         <span class="tabular">{{ usd(prices[c.id]) }}</span>
         <small :class="change(c.id) >= 0 ? 'gain' : 'loss'">{{ change(c.id) >= 0 ? '+' : '' }}{{ n(change(c.id), { maximumFractionDigits: 2 }) }}%</small>
       </button>
     </div>
     <div ref="chartEl" class="chart" role="img" :aria-label="`${info.name} ${usd(price)}`" />
+    <div v-if="market === 'stocks'" class="facts">
+      <strong>{{ info.name }}</strong>
+      <span v-if="info.pe" class="tag">P/E {{ info.pe }}</span>
+      <span v-if="info.pe" class="tag">{{ t('trader.dividend') }} {{ n(info.dividend, { maximumFractionDigits: 1 }) }}%</span>
+      <span v-if="info.fee" class="tag">{{ t('trader.fee') }} {{ n(info.fee, { maximumFractionDigits: 1 }) }}%</span>
+      <p>{{ t(`trader.about.${coin}`) }}</p>
+    </div>
     <dl class="results tabular">
       <div><dt>USDC</dt><dd>{{ usd(wallet.usdc) }}</dd></div>
       <div><dt>{{ t('trader.equity') }}</dt><dd :class="equity(wallet, prices) >= START_USDC ? 'gain' : 'loss'">{{ usd(equity(wallet, prices)) }}</dd></div>
@@ -192,6 +211,9 @@ const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.valu
 
 <style scoped>
 .coins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.facts { margin-top: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: rgba(20, 23, 49, 0.55); display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; align-items: center; }
+.facts p { flex-basis: 100%; margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--paper-dim); line-height: 1.45; }
+.tag { padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.75rem; background: var(--brass-soft); color: var(--brass); }
 .coin { display: grid; gap: 1px; padding: 0.45rem; border-radius: 10px; border: 1px solid rgba(233, 226, 207, 0.15); background: var(--cover); color: var(--paper); cursor: pointer; text-align: left; font: inherit; font-size: 0.82rem; }
 .coin--on { border-color: var(--brass); background: var(--brass-soft); }
 .chart { width: 100%; height: 220px; margin-top: 0.6rem; border-radius: 10px; background: rgba(20, 23, 49, 0.7); overflow: hidden; }

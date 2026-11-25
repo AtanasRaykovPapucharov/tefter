@@ -24,7 +24,7 @@ ALT = len(sys.argv) > 4 and sys.argv[4] == 'alt'   # always take the last choice
 ANSWER_KEY = {
     'ch1-ledger': 'result', 'ch2-start': 'result', 'ch2-72': 'years', 'ch3-start': 'pct', 'ch3-real': 'real',
     'ch4-plan': 'units', 'ch5-start': 'pe', 'ch5-basket': 'split', 'ch5-fees': 'gap', 'ch5t-start': 'ev',
-    'ch5e-start': 'cups', 'ch6-start': 'annual', 'ch7-report': 'avg',
+    'ch5e-start': 'cups', 'ch6-start': 'annual', 'ch6-crypto': 'drop', 'ch7-report': 'avg',
 }
 FIXED = {'ch1-loan': 60}
 CORRECT = re.compile(r'Вярно|Correct')

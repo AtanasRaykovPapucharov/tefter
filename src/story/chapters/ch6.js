@@ -164,7 +164,7 @@ export default {
           ),
         },
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed' }],
     },
 
     'ch6-collapse-news': {
@@ -174,7 +174,7 @@ export default {
           'The news says Golden Circle was a Ponzi scheme. Teo has lost everything, including the money of the six friends he brought in. Nella brings him tea and doesn’t say “I told you so”.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end', effects: { trust: { teo: 1 } } }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed', effects: { trust: { teo: 1 } } }],
     },
 
     'ch6-warn': {
@@ -194,7 +194,7 @@ export default {
           ),
         },
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed' }],
     },
 
     'ch6-report': {
@@ -202,6 +202,148 @@ export default {
         L(
           'Нела попълва сигнала на сайта на финансовия регулатор и прилага брошурата. Две седмици по-късно комисията публикува предупреждение за „Златен кръг“. Десетки хора не влагат, а Тео успява да изтегли част от парите си.',
           'Nella fills in the report on the financial regulator’s website and attaches the brochure. Two weeks later the commission publishes a warning about Golden Circle. Dozens of people don’t invest, and Teo manages to withdraw part of his money.',
+        ),
+      ],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed' }],
+    },
+
+    // ── Grandpa's twelve words ────────────────────────────────────────────
+    'ch6-seed': {
+      text: [
+        L(
+          'Вечерта, докато прелиства тефтера, Нела забелязва нещо, което досега е взимала за драсканици. В полетата на една страница, с дребния почерк на дядо Аурел, са изписани дванайсет думи. Под тях: „Лумен, 2013, 50 €. Не казвай на никого думите.“',
+          'That evening, leafing through the ledger, Nella notices something she had taken for doodles. In the margins of one page, in Grandpa Aurel’s tiny handwriting, twelve words are written out. Beneath them: “Lumen, 2013, 50 €. Don’t tell anyone the words.”',
+        ),
+        L(
+          'И още един ред, подчертан: „Змията захапва опашката си. Цената също.“',
+          'And one more line, underlined: “The snake bites its own tail. So does the price.”',
+        ),
+      ],
+      extra: [
+        {
+          if: { flag: 'fomo' },
+          text: L(
+            'Нела си спомня МЕГАМУН. Лумен не е монета от видео с ракети. Дядо я е купил преди единайсет години и просто я е забравил в полетата.',
+            'Nella remembers MEGAMOON. Lumen isn’t a coin from a video full of rockets. Grandpa bought it eleven years ago and simply left it in the margins.',
+          ),
+        },
+      ],
+      lesson: 'seedPhrase',
+      tools: ['trader'],
+      choices: [{ text: L('Провери колко струва Лумен днес', 'Check what Lumen is worth today'), to: 'ch6-crypto' }],
+    },
+
+    'ch6-crypto': {
+      vars: (rand, level) => {
+        const now = level === 'easy' ? pickFrom(rand, [1500, 2000]) : pickFrom(rand, [1400, 1650, 1900, 2100])
+        const peak = level === 'easy' ? 4000 : pickFrom(rand, [3600, 4000, 4500])
+        const drop = level === 'easy' ? 75 : pickFrom(rand, [60, 70, 75, 80])
+        return { now, peak, drop, bottom: Math.round(peak * (1 - drop / 100)), half: Math.round(now / 2) }
+      },
+      text: [
+        L(
+          'Тео, който разбира от приложения повече от всеки, помага да намерят цената, без да въвеждат думите никъде. Днес портфейлът на дядо струва {now} €. Преди две години е стигнал {peak} €. После за няколко месеца е паднал до {bottom} €.',
+          'Teo, who knows apps better than anyone, helps them find the price without typing the words anywhere. Today grandpa’s wallet is worth {now} €. Two years ago it reached {peak} €. Then, within a few months, it fell to {bottom} €.',
+        ),
+      ],
+      lesson: 'cryptoVolatility',
+      task: {
+        id: 'ch6-drawdown',
+        tool: 'calc',
+        prompt: L('С колко процента е паднал портфейлът от върха до дъното?', 'By what percentage did the wallet fall from the peak to the bottom?'),
+        answer: (v) => v.drop,
+        tolerance: 0.5,
+        unit: '%',
+        hint: L('(Връх − Дъно) ÷ Връх × 100: ({peak} − {bottom}) ÷ {peak} × 100', '(Peak − Bottom) ÷ Peak × 100: ({peak} − {bottom}) ÷ {peak} × 100'),
+        explain: L(
+          '({peak} − {bottom}) ÷ {peak} × 100 = {drop}%. Който е купил на върха, е загубил повече от половината, а за да се върне до върха, цената трябва после да се умножи няколко пъти. Затова криптото е малка част от парите, не всичко.',
+          '({peak} − {bottom}) ÷ {peak} × 100 = {drop}%. Anyone who bought at the peak lost more than half, and to get back to the peak the price then has to multiply several times. That is why crypto is a small part of your money, not all of it.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [{ text: L('Реши какво да направиш с наследството', 'Decide what to do with the inheritance'), to: 'ch6-decide', requiresTask: true }],
+    },
+
+    'ch6-decide': {
+      vars: (rand, level, state) => state.vars?.['ch6-crypto'] || {},
+      text: [
+        L(
+          'Телефонът на Нела иззвънява със съобщение от непознат профил: „Здравейте! Аз съм от поддръжката на Лумен. За да защитим портфейла ви, изпратете ни 12-те думи.“ Тео пребледнява. Лелята казва: „Решението е твое. Но първо реши колко от тези пари можеш да загубиш.“',
+          'Nella’s phone buzzes with a message from an unknown account: “Hello! I’m from Lumen support. To protect your wallet, please send us the 12 words.” Teo goes pale. Her aunt says: “It’s your decision. But first decide how much of this money you can afford to lose.”',
+        ),
+      ],
+      tools: ['trader'],
+      choices: [
+        {
+          text: L('Продай всичко и сложи парите в книжарницата', 'Sell everything and put the money into the bookshop'),
+          to: 'ch6-end-crypto',
+          effects: (v) => ({ cash: v.now, flags: { cryptoSold: true }, ledger: L('Продаден Лумен на дядо', 'Sold grandpa’s Lumen') }),
+        },
+        {
+          text: L('Продай половината, задръж половината', 'Sell half, keep half'),
+          to: 'ch6-swing',
+          effects: (v) => ({
+            cash: v.half,
+            crypto: v.now - v.half,
+            trust: { odile: 1 },
+            flags: { cryptoKept: true, rebalanced: true },
+            ledger: L('Половината Лумен продадена', 'Half the Lumen sold'),
+          }),
+        },
+        {
+          text: L('Задръж всичко: дядо го е държал единайсет години', 'Keep it all: grandpa held it for eleven years'),
+          to: 'ch6-swing',
+          effects: (v) => ({ crypto: v.now, flags: { cryptoKept: true }, ledger: L('Лумен на дядо, задържан', 'Grandpa’s Lumen, kept') }),
+        },
+        {
+          text: L('Изпрати думите на „поддръжката“, за всеки случай', 'Send the words to “support”, just in case'),
+          to: 'ch6-seed-scam',
+          effects: { trust: { teo: -1 }, flags: { seedScam: true } },
+        },
+      ],
+    },
+
+    'ch6-swing': {
+      text: [
+        L(
+          'Две седмици Нела не спи добре. Всяка сутрин първото, което гледа, е цената. Лелята ѝ казва, че това е най-скъпата такса на криптото: не тази на борсата, а тази, която плащаш със съня си.',
+          'For two weeks Nella sleeps badly. Every morning the first thing she looks at is the price. Her aunt tells her that this is crypto’s most expensive fee: not the exchange’s, but the one you pay with your sleep.',
+        ),
+      ],
+      tools: ['trader'],
+      choices: [
+        {
+          text: L('Погледни цената', 'Look at the price'),
+          to: 'ch6-end-crypto',
+          roll: {
+            need: 4,
+            label: L('Накъде ще тръгне Лумен?', 'Which way will Lumen go?'),
+            success: { to: 'ch6-end-crypto', effects: (v, s) => ({ crypto: Math.round(s.crypto * 0.4), ledger: L('Лумен +40%', 'Lumen +40%') }) },
+            fail: { to: 'ch6-end-crypto', effects: (v, s) => ({ crypto: -Math.round(s.crypto * 0.45), ledger: L('Лумен −45%', 'Lumen −45%') }) },
+          },
+        },
+      ],
+    },
+
+    'ch6-seed-scam': {
+      text: [
+        L(
+          'Отговорът идва след минута: „Благодаря! Портфейлът ви е защитен.“ След още една портфейлът е празен. Профилът на „поддръжката“ вече не съществува. Единайсет години търпение изчезват за шейсет секунди.',
+          'The reply comes a minute later: “Thank you! Your wallet is protected.” A minute after that, the wallet is empty. The “support” account no longer exists. Eleven years of patience vanish in sixty seconds.',
+        ),
+        L(
+          'Нела дълго гледа дванайсетте думи в полетата. Сега са просто думи. Дядо е написал „не казвай на никого“. Не е имал предвид семейството.',
+          'Nella stares at the twelve words in the margins for a long time. Now they are just words. Grandpa wrote “don’t tell anyone”. He didn’t mean the family.',
+        ),
+      ],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end-crypto' }],
+    },
+
+    'ch6-end-crypto': {
+      text: [
+        L(
+          'Нела отваря тефтера и до дванайсетте думи записва какво е направила и защо. Ако след още единайсет години някой намери тази страница, нека знае не само думите, а и урока.',
+          'Nella opens the ledger and, next to the twelve words, writes down what she did and why. If someone finds this page eleven years from now, let them know not just the words but the lesson.',
         ),
       ],
       choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-end' }],

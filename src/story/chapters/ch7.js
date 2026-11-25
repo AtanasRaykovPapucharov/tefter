@@ -2,10 +2,10 @@ import { L } from '../helpers.js'
 import { cents } from '../../finance/formulas.js'
 
 // Net worth thresholds for the endings (calibrated by tests/story.test.mjs)
-export const THRIVE_FROM = 2500
-export const SURVIVE_FROM = 1750
+export const THRIVE_FROM = 3700
+export const SURVIVE_FROM = 2300
 // A working café counts for a lot: it earns every month from now on
-export const CAFE_FROM = 2200
+export const CAFE_FROM = 3200
 
 const signed = (v, dec) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(0)}`.replace('.', dec)
 
@@ -37,6 +37,13 @@ const epilogue = {
     text: L(
       'Джуно не идва вече. Нела ѝ връща по малко от парите, загубени в „Златен кръг“, всеки месец. Някои дългове не се записват в тефтера.',
       'Juno doesn’t come by anymore. Every month Nella pays back a little of the money lost in Golden Circle. Some debts aren’t written in the ledger.',
+    ),
+  },
+  crypto: {
+    if: { flag: 'cryptoKept' },
+    text: L(
+      'Дванайсетте думи остават в полетата на тефтера, както ги е оставил дядо. Нела не проверява цената всяка сутрин вече. Змията захапва опашката си, а тя се научи да не гледа.',
+      'The twelve words stay in the margins of the ledger, where grandpa left them. Nella no longer checks the price every morning. The snake bites its tail, and she has learned not to watch.',
     ),
   },
   debt: {

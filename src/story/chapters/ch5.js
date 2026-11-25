@@ -13,6 +13,7 @@ export default {
   start: 'ch5-start',
   passages: {
     'ch5-start': {
+      tools: ['stocks'],
       vars: (rand) => {
         const [price, eps] = pickFrom(rand, [[120, 1.5], [90, 1.5], [150, 2], [100, 1]])
         return { price, eps, pe: peRatio(price, eps), danubePe: peRatio(40, 5), epsBg: String(eps).replace('.', ','), epsEn: String(eps) }
@@ -78,6 +79,7 @@ export default {
     },
 
     'ch5-choice': {
+      tools: ['stocks'],
       text: [
         L(
           '„А ако искаш кошница с всички яйца наведнъж, има индексни фондове. Купуваш по малко от стотици компании с една покупка.“ Одил оставя телефона на щанда. „Едно правило: влагай само пари, които няма да ти трябват поне пет години.“',

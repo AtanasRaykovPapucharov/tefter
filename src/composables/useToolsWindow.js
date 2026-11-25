@@ -8,7 +8,7 @@ const KEY = 'tefter:tools-window'
 const MIN_W = 300
 const MIN_H = 320
 
-const state = reactive({ open: false, x: null, y: null, w: null, h: null, tab: 'calc' })
+const state = reactive({ open: false, x: null, y: null, w: null, h: null, tab: 'calc', traderMode: 'crypto' })
 
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null')
@@ -49,6 +49,11 @@ function placeDefault() {
 
 export function openTools(tab) {
   if (state.x == null || state.w == null) placeDefault()
+  // 'stocks' / 'trader' open the trader in that market
+  if (tab === 'stocks' || tab === 'trader') {
+    state.traderMode = tab === 'stocks' ? 'stocks' : 'crypto'
+    tab = 'trader'
+  }
   if (tab) state.tab = tab
   clamp()
   state.open = true

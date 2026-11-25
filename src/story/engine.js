@@ -11,7 +11,7 @@
  *   tasks: { [id]: { solved, attempts, revealed } }, vars: { [passageId]: {...} },
  *   lessons, visited, finishedChapters
  */
-export const ACCOUNTS = ['cash', 'savings', 'invested', 'stocks', 'paper', 'debt']
+export const ACCOUNTS = ['cash', 'savings', 'invested', 'stocks', 'crypto', 'paper', 'debt']
 export const PEOPLE = ['odile', 'teo', 'quill', 'juno']
 export const ATTEMPTS = { easy: 5, normal: 3 }
 export const MAX_ATTEMPTS_BEFORE_REVEAL = ATTEMPTS.normal
@@ -310,7 +310,7 @@ export function allocate(state, amounts, chapterId) {
 
 /** Net worth across real accounts, minus debt (the practice account isn't real money). */
 export function netWorth(s) {
-  return round2((s.cash || 0) + (s.savings || 0) + (s.invested || 0) + (s.stocks || 0) - (s.debt || 0))
+  return round2((s.cash || 0) + (s.savings || 0) + (s.invested || 0) + (s.stocks || 0) + (s.crypto || 0) - (s.debt || 0))
 }
 
 // ── What changed (for the animated change dialog) ─────────────────────────

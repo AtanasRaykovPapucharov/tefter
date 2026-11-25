@@ -12,6 +12,15 @@ export const COINS = [
   { id: 'KST', name: 'Kestrel', price: 1.2, vol: 0.03 },
 ]
 
+// The companies from the story — shares trade in whole units
+export const STOCKS = [
+  { id: 'NRVK', name: 'Norvik Energy', price: 40, vol: 0.006, pe: 8, dividend: 4.5, whole: true },
+  { id: 'LMRA', name: 'Lumora Tech', price: 120, vol: 0.022, pe: 80, dividend: 0, whole: true },
+  { id: 'WRLD', name: 'World Index Fund', price: 100, vol: 0.004, fee: 0.1, whole: true },
+]
+export const MARKETS = { crypto: COINS, stocks: STOCKS }
+export const INSTRUMENTS = [...COINS, ...STOCKS]
+
 const round = (v, d = 8) => Math.round(v * 10 ** d) / 10 ** d
 
 /** Next price: a small random step with a slight, slowly changing drift. */
@@ -26,6 +35,7 @@ export const emptyWallet = () => ({ usdc: START_USDC, positions: {}, history: []
 export function placeOrder(wallet, { coin, side, units, price, stop = null, target = null, reason = 'manual', time = Date.now() }) {
   units = Number(units)
   if (!(units > 0) || !(price > 0)) return { error: 'amount' }
+  if (STOCKS.some((s) => s.id === coin) && !Number.isInteger(units)) return { error: 'whole' }
   const w = { usdc: wallet.usdc, positions: { ...wallet.positions }, history: [...wallet.history] }
   const pos = w.positions[coin] || { units: 0, avg: 0, stop: null, target: null }
   const value = units * price
