@@ -1,6 +1,6 @@
 /** Languages the book supports (same structure as Key App). */
 export const LOCALES = [
-  { code: 'bg-BG', short: 'bg', label: 'Български', abbr: 'BG', quasar: 'bg' },
+  { code: 'bg-BG', short: 'bg', label: 'Български', abbr: 'БГ', quasar: 'bg' },
   { code: 'en-US', short: 'en', label: 'English', abbr: 'EN', quasar: 'en-US' },
 ]
 export const DEFAULT_LOCALE = 'bg-BG'

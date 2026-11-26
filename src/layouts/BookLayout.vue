@@ -28,8 +28,8 @@ const NAV = computed(() => [
   { name: 'cover', to: '/', icon: 'home', label: t('nav.home') },
   { name: 'read', to: game.started ? '/read' : '/', icon: 'auto_stories', label: t('nav.read') },
   { name: 'contents', to: '/contents', icon: 'menu_book', label: t('nav.contents') },
-  { name: 'tools', action: toggleTools, icon: 'construction', label: t('nav.tools') },
   { name: 'glossary', to: '/glossary', icon: 'style', label: t('nav.glossary') },
+  { name: 'tools', action: toggleTools, icon: 'construction', label: t('nav.tools') },
   { name: 'profile', to: '/profile', icon: 'person', label: t('nav.profile') },
 ])
 const activeNav = computed(() => route.name)

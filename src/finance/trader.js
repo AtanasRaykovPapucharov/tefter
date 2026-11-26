@@ -29,14 +29,46 @@ export function nextPrice(price, vol, rand) {
   return Math.max(price * 0.2, round(price * (1 + step), price < 10 ? 5 : 2))
 }
 
-export const emptyWallet = () => ({ usdc: START_USDC, positions: {}, history: [] })
+// Fiat ⇄ stablecoin, as in Key App: the crypto account starts in euros,
+// which are converted to USDC (a dollar stablecoin) before buying crypto.
+export const EUR_USDC = { id: 'EURUSDC', name: 'EUR/USDC', price: 1.08, vol: 0.0006 }
+export const START_EUR = 10000
+
+/** kind 'crypto': 10 000 € and 0 USDC (convert first); 'stocks': 10 000 $ cash. */
+export const emptyWallet = (kind = 'stocks') =>
+  kind === 'crypto' ? { eur: START_EUR, usdc: 0, positions: {}, history: [] } : { usdc: START_USDC, positions: {}, history: [] }
+
+/**
+ * Convert between euros and USDC at `rate` (USDC per 1 EUR), minus the fee.
+ * from 'EUR': spend `amount` € → get USDC;  from 'USDC': spend `amount` USDC → get €.
+ */
+export function convert(wallet, { from, amount, rate, time = Date.now() }) {
+  amount = Number(amount)
+  if (!(amount > 0) || !(rate > 0)) return { error: 'amount' }
+  const w = { ...wallet, eur: wallet.eur || 0, history: [...wallet.history] }
+  if (from === 'EUR') {
+    if (amount > w.eur + 1e-9) return { error: 'funds' }
+    const got = amount * rate * (1 - FEE_RATE)
+    w.eur = round(w.eur - amount, 2)
+    w.usdc = round(w.usdc + got, 2)
+    w.history.unshift({ time, side: 'convert', from: 'EUR', to: 'USDC', units: amount, got: round(got, 2), price: rate })
+  } else {
+    if (amount > w.usdc + 1e-9) return { error: 'funds' }
+    const got = (amount / rate) * (1 - FEE_RATE)
+    w.usdc = round(w.usdc - amount, 2)
+    w.eur = round(w.eur + got, 2)
+    w.history.unshift({ time, side: 'convert', from: 'USDC', to: 'EUR', units: amount, got: round(got, 2), price: rate })
+  }
+  w.history = w.history.slice(0, 50)
+  return { wallet: w }
+}
 
 /** Market order. side 'buy' | 'sell'; returns { wallet } or { error }. */
 export function placeOrder(wallet, { coin, side, units, price, stop = null, target = null, reason = 'manual', time = Date.now() }) {
   units = Number(units)
   if (!(units > 0) || !(price > 0)) return { error: 'amount' }
   if (STOCKS.some((s) => s.id === coin) && !Number.isInteger(units)) return { error: 'whole' }
-  const w = { usdc: wallet.usdc, positions: { ...wallet.positions }, history: [...wallet.history] }
+  const w = { ...wallet, positions: { ...wallet.positions }, history: [...wallet.history] }
   const pos = w.positions[coin] || { units: 0, avg: 0, stop: null, target: null }
   const value = units * price
   const fee = value * FEE_RATE
@@ -76,6 +108,8 @@ export function checkStops(wallet, prices, time = Date.now()) {
   return { wallet: w, hits }
 }
 
+/** Total value in USDC (or $): cash + positions + euros at the current rate. */
 export function equity(wallet, prices) {
-  return round(wallet.usdc + Object.entries(wallet.positions).reduce((s, [c, p]) => s + p.units * (prices[c] || 0), 0), 2)
+  const assets = Object.entries(wallet.positions).reduce((s, [c, p]) => s + p.units * (prices[c] || 0), 0)
+  return round(wallet.usdc + assets + (wallet.eur || 0) * (prices.EURUSDC || EUR_USDC.price), 2)
 }

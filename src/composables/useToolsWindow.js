@@ -8,7 +8,7 @@ const KEY = 'tefter:tools-window'
 const MIN_W = 300
 const MIN_H = 320
 
-const state = reactive({ open: false, x: null, y: null, w: null, h: null, tab: 'calc', traderMode: 'crypto' })
+const state = reactive({ open: false, x: null, y: null, w: null, h: null, tab: 'calc', traderMode: 'crypto', coin: null })
 
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null')

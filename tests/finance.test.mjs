@@ -74,4 +74,16 @@ s = checkStops(w, { ORB: 3400 }); assert.equal(s.hits[0].reason, 'target'); asse
 assert.ok(Math.abs(equity(w, { ORB: 3100 }) - (w.usdc + 2 * 3100)) < 0.01)
 assert.equal(placeOrder(emptyWallet(), { coin: 'NRVK', side: 'buy', units: 2.5, price: 40 }).error, 'whole') // shares: whole units
 assert.ok(placeOrder(emptyWallet(), { coin: 'NRVK', side: 'buy', units: 25, price: 40 }).wallet.positions.NRVK.units === 25)
-console.log('practice trader (orders, fees, average entry, stop-loss, take-profit, whole shares): all checks passed')
+// Fiat ⇄ stablecoin (Key App wallet)
+import { convert, START_EUR } from '../src/finance/trader.js'
+let cw = emptyWallet('crypto')
+assert.equal(cw.eur, START_EUR); assert.equal(cw.usdc, 0)
+assert.equal(placeOrder(cw, { coin: 'ORB', side: 'buy', units: 1, price: 3000 }).error, 'funds') // must convert first
+cw = convert(cw, { from: 'EUR', amount: 1000, rate: 1.08 }).wallet
+assert.equal(cw.eur, 9000); assert.equal(cw.usdc, Math.round(1080 * (1 - FEE_RATE) * 100) / 100)
+assert.equal(convert(cw, { from: 'EUR', amount: 99999, rate: 1.08 }).error, 'funds')
+const back = convert(cw, { from: 'USDC', amount: cw.usdc, rate: 1.08 }).wallet
+assert.ok(back.eur < START_EUR && back.eur > START_EUR - 1) // the round trip costs two small fees
+assert.equal(back.usdc, 0)
+assert.ok(Math.abs(equity(cw, { EURUSDC: 1.08 }) - (9000 * 1.08 + cw.usdc)) < 0.01) // euros count in the total
+console.log('practice trader (orders, fees, average entry, stop-loss, take-profit, whole shares, EUR ⇄ USDC): all checks passed')

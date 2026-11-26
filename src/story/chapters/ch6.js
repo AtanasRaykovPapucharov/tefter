@@ -229,7 +229,7 @@ export default {
         },
       ],
       lesson: 'seedPhrase',
-      tools: ['trader'],
+      tools: ['wallet', 'trader'],
       choices: [{ text: L('Провери колко струва Лумен днес', 'Check what Lumen is worth today'), to: 'ch6-crypto' }],
     },
 

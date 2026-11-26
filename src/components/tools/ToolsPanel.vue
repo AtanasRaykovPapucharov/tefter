@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 // chart-heavy tools load (with lightweight-charts) only when opened
 const ToolTrader = defineAsyncComponent(() => import('./ToolTrader.vue'))
+const ToolWallet = defineAsyncComponent(() => import('./ToolWallet.vue'))
 const ToolConsolidation = defineAsyncComponent(() => import('./ToolConsolidation.vue'))
 import { useLocalized } from 'src/composables/useLocalized'
 import { toolsWindow, setTab } from 'src/composables/useToolsWindow'
@@ -22,6 +23,7 @@ const TABS = [
   { id: 'stop', icon: 'do_not_disturb_on' },
   { id: 'size', icon: 'scale' },
   { id: 'range', icon: 'candlestick_chart' },
+  { id: 'wallet', icon: 'account_balance_wallet' },
   { id: 'trader', icon: 'currency_exchange' },
 ]
 </script>
@@ -39,6 +41,7 @@ const TABS = [
         <ToolStopLoss v-else-if="tab === 'stop'" />
         <ToolPositionSize v-else-if="tab === 'size'" />
         <ToolConsolidation v-else-if="tab === 'range'" />
+        <ToolWallet v-else-if="tab === 'wallet'" />
         <ToolTrader v-else />
       </section>
     </div>
