@@ -168,7 +168,7 @@ const isOn = (item) => (item.action ? toolsWindow.open : activeNav.value === ite
 }
 .tabbar__inner {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .tabbar__item {
@@ -189,6 +189,17 @@ button.tabbar__item {
   background: none;
   font-family: inherit; /* not the `font` shorthand: it would reset the small label size */
   cursor: pointer;
+}
+.tabbar__item span {
+  /* labels follow the screen width, not the system font size, and never spill over */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: min(0.68rem, 3vw);
+}
+.tabbar__item .q-icon {
+  font-size: min(24px, 6.5vw) !important;
 }
 .tabbar__item--on {
   color: var(--brass);

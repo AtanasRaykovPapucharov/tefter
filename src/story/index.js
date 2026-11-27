@@ -27,7 +27,7 @@ export const PASSAGES = Object.fromEntries(
 )
 
 export const FIRST_PASSAGE = CHAPTERS[0].start
-export const ENDINGS = ['cafe', 'thrive', 'survive', 'sold', 'close']
+export const ENDINGS = ['owner', 'cafe', 'thrive', 'survive', 'sold', 'close']
 
 export const STARTING_STATE = {
   cash: 200,

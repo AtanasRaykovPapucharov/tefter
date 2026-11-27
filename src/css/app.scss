@@ -77,6 +77,33 @@ a {
   background: transparent;
 }
 
+/* Safety net for phones and large system fonts: long words wrap instead of
+   pushing the page sideways; media never exceeds its container */
+html,
+body {
+  overflow-x: clip;
+}
+p,
+li,
+dd,
+dt,
+td,
+th,
+h1,
+h2,
+h3,
+h4,
+label,
+small {
+  overflow-wrap: break-word;
+}
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
 .serif {
   font-family: var(--serif);
 }

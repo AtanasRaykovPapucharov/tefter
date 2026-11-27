@@ -4,6 +4,7 @@ import { useLocalized } from 'src/composables/useLocalized'
 import { LESSONS, LESSON_ORDER } from 'src/story/lessons'
 import { STAMPS } from 'src/story/stamps'
 import StampGrid from 'components/StampGrid.vue'
+import LessonReview from 'components/LessonReview.vue'
 import CompoundPlayground from 'components/CompoundPlayground.vue'
 
 const game = useGameStore()
@@ -34,6 +35,8 @@ const unlocked = (id) => game.lessons.includes(id)
           </template>
         </li>
       </ul>
+
+      <LessonReview />
 
       <h2 class="glossary__title glossary__title--stamps serif">{{ t('stamps.title') }}</h2>
       <p class="glossary__count">{{ t('stamps.count', { n: game.stampsEarned.length, total: STAMPS.length }) }}</p>

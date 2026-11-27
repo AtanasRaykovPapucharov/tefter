@@ -6,7 +6,8 @@ import { useLightweight } from 'src/composables/useLightweight'
 import { C } from 'src/composables/chartTheme'
 import { useLocalized } from 'src/composables/useLocalized'
 import { MARKETS, INSTRUMENTS, placeOrder, checkStops, equity, START_USDC, START_EUR, EUR_USDC } from 'src/finance/trader'
-import { useMarket } from 'src/composables/useMarket'
+import { useMarket, candlesFor, liveBar } from 'src/composables/useMarket'
+import { TIMEFRAMES } from 'src/finance/history'
 import { wallets, saveAccount, resetAccount } from 'src/composables/useAccounts'
 import { toolsWindow, setTab } from 'src/composables/useToolsWindow'
 import { sizePosition } from 'src/finance/formulas'
@@ -19,7 +20,10 @@ const $q = useQuasar()
 const usd = (v, { sign = false } = {}) =>
   `${sign && v > 0 ? '+' : v < 0 ? '−' : ''}${n(Math.abs(v), { maximumFractionDigits: Math.abs(v) < 10 ? 4 : 2, minimumFractionDigits: Math.abs(v) < 10 ? 2 : 2 })} $`
 // shared with the Wallet: two practice accounts and one simulated market
-const { series, candles, prices, change } = useMarket(onTick)
+const { prices, change } = useMarket(onTick)
+// candle size: from quarterly to one-minute candles, ten years back
+const tf = computed({ get: () => toolsWindow.tf || '1D', set: (v) => (toolsWindow.tf = v) })
+let lastBar = null
 // two markets: crypto (24/7, fractions) and the story's stocks (whole shares)
 const market = computed({ get: () => toolsWindow.traderMode || 'crypto', set: (v) => (toolsWindow.traderMode = v) })
 const list = computed(() => MARKETS[market.value])
@@ -39,7 +43,11 @@ function toWallet() {
 const price = computed(() => prices.value[coin.value])
 const note = ref(null)
 function onTick(fresh) {
-  if (fresh[coin.value]) priceSeries?.update(fresh[coin.value])
+  if (priceSeries && lastBar) {
+    lastBar = liveBar(coin.value, tf.value, lastBar)
+    priceSeries.update(lastBar)
+  }
+  checkAlerts()
   for (const m of ['crypto', 'stocks']) {
     const r = checkStops(wallets[m].value, prices.value)
     if (r.hits.length) {
@@ -70,11 +78,39 @@ function fraction(f) {
     ? Math.floor(((wallet.value.usdc * f) / (price.value * 1.0001)) * step) / step
     : Math.floor((pos.value?.units || 0) * f * step) / step
 }
+// Price alerts (Key App's watchers): tell me when the price crosses a level
+const ALERTS_KEY = 'tefter:alerts'
+const alerts = ref((() => { try { return JSON.parse(localStorage.getItem(ALERTS_KEY)) || [] } catch { return [] } })())
+const alertPrice = ref(0)
+const saveAlerts = () => localStorage.setItem(ALERTS_KEY, JSON.stringify(alerts.value))
+function addAlert() {
+  if (!(alertPrice.value > 0)) return
+  alerts.value.push({ coin: coin.value, price: alertPrice.value, dir: alertPrice.value >= price.value ? 'up' : 'down' })
+  saveAlerts()
+  alertPrice.value = 0
+}
+function removeAlert(i) {
+  alerts.value.splice(i, 1)
+  saveAlerts()
+}
+function checkAlerts() {
+  const hit = alerts.value.findIndex((a) => (a.dir === 'up' ? prices.value[a.coin] >= a.price : prices.value[a.coin] <= a.price))
+  if (hit < 0) return
+  const a = alerts.value[hit]
+  $q.notify({ type: 'info', icon: 'notifications_active', message: t('trader.alertHit', { coin: a.coin, price: usd(a.price) }), timeout: 6000 })
+  removeAlert(hit)
+}
+const coinAlerts = computed(() => alerts.value.map((a, i) => ({ ...a, i })).filter((a) => a.coin === coin.value))
+
+// The journal (Key App's notes): why this trade? Shown later in the profile
+const why = ref('')
+
 function submit() {
-  const r = placeOrder(wallet.value, { coin: coin.value, side: side.value, units: units.value, price: price.value, stop: stop.value || null, target: target.value || null })
+  const r = placeOrder(wallet.value, { coin: coin.value, side: side.value, units: units.value, price: price.value, stop: stop.value || null, target: target.value || null, why: why.value })
   if (r.error) return (note.value = { kind: 'loss', text: t(`trader.err.${r.error}`) })
   wallet.value = r.wallet
   save()
+  why.value = ''
   const h = r.wallet.history[0]
   note.value = { kind: side.value === 'buy' ? 'gain' : h.pnl >= 0 ? 'gain' : 'loss', text: t(`trader.done.${side.value}`, { units: n(h.units, { maximumFractionDigits: 4 }), coin: coin.value, price: usd(h.price) }) }
 }
@@ -122,11 +158,18 @@ function showCoin() {
   if (!priceSeries) return
   const small = INSTRUMENTS.find((c) => c.id === coin.value).price < 10
   priceSeries.applyOptions({ priceFormat: { type: 'price', precision: small ? 4 : 2, minMove: small ? 0.0001 : 0.01 } })
-  priceSeries.setData(candles[coin.value])
-  chart.value?.timeScale().fitContent()
+  const data = candlesFor(coin.value, tf.value)
+  lastBar = data.at(-1)
+  priceSeries.setData(data)
+  const intraday = ['1H', '15m', '1m'].includes(tf.value)
+  chart.value?.applyOptions({ timeScale: { timeVisible: intraday, secondsVisible: false } })
+  // show a sensible slice: the last ~120 bars, scrollable back to ten years
+  const ts = chart.value?.timeScale()
+  if (ts) data.length > 120 ? ts.setVisibleLogicalRange({ from: data.length - 120, to: data.length + 2 }) : ts.fitContent()
   drawLines()
 }
 watch(coin, showCoin)
+watch(tf, showCoin)
 watch(market, (m) => {
   coin.value = MARKETS[m][m === 'stocks' ? 0 : 1].id
   units.value = m === 'stocks' ? 10 : 0.5
@@ -147,7 +190,22 @@ const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.valu
         <small :class="change(c.id) >= 0 ? 'gain' : 'loss'">{{ change(c.id) >= 0 ? '+' : '' }}{{ n(change(c.id), { maximumFractionDigits: 2 }) }}%</small>
       </button>
     </div>
+    <div class="tfs" role="radiogroup" :aria-label="t('trader.timeframe')">
+      <button
+        v-for="x in TIMEFRAMES"
+        :key="x"
+        type="button"
+        role="radio"
+        :aria-checked="tf === x"
+        class="tf"
+        :class="{ 'tf--on': tf === x }"
+        @click="tf = x"
+      >
+        {{ t(`trader.tf.${x}`) }}
+      </button>
+    </div>
     <div ref="chartEl" class="chart" role="img" :aria-label="`${info.name} ${usd(price)}`" />
+    <p class="hist-note">{{ t('trader.history') }}</p>
     <div v-if="market === 'stocks'" class="facts">
       <strong>{{ info.name }}</strong>
       <span v-if="info.pe" class="tag">P/E {{ info.pe }}</span>
@@ -190,6 +248,7 @@ const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.valu
         <q-btn outline no-caps color="info" icon="balance" :label="t('trader.sizeByRisk')" @click="sizeByRisk" />
       </template>
     </div>
+    <q-input v-model="why" dense filled dark maxlength="140" :label="t('trader.why')" class="q-mt-sm" />
     <div v-if="needsUsdc" class="need-usdc">
       <q-icon name="info" size="18px" />
       <span>{{ t('trader.needUsdc') }}</span>
@@ -199,11 +258,26 @@ const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.valu
       :label="`${side === 'buy' ? t('trader.buy') : t('trader.sell')} ${n(units || 0, { maximumFractionDigits: 4 })} ${coin} ≈ ${usd((units || 0) * price)}`" @click="submit" />
     <p v-if="note" class="trader__note" :class="note.kind" role="status">{{ note.text }}</p>
 
+    <div class="alerts">
+      <div class="alerts__row">
+        <NumField v-model="alertPrice" :label="t('trader.alertAt', { coin })" suffix="$" />
+        <q-btn outline no-caps color="info" icon="add_alert" :label="t('trader.addAlert')" @click="addAlert" />
+      </div>
+      <ul v-if="coinAlerts.length" class="alerts__list tabular">
+        <li v-for="a in coinAlerts" :key="a.i">
+          <q-icon :name="a.dir === 'up' ? 'north' : 'south'" size="16px" :class="a.dir === 'up' ? 'gain' : 'loss'" />
+          {{ a.coin }} {{ a.dir === 'up' ? '≥' : '≤' }} {{ usd(a.price) }}
+          <q-btn flat round dense size="sm" icon="close" :aria-label="t('nav.close')" @click="removeAlert(a.i)" />
+        </li>
+      </ul>
+    </div>
+
     <ul v-if="wallet.history.length" class="hist tabular">
       <li v-for="(h, i) in wallet.history.slice(0, 8)" :key="i">
         <span :class="h.side === 'buy' ? 'gain' : 'loss'">{{ t(`trader.${h.side}`) }}</span>
         <span>{{ n(h.units, { maximumFractionDigits: 4 }) }} {{ h.coin }} @ {{ usd(h.price) }}</span>
         <span v-if="h.pnl != null" :class="h.pnl >= 0 ? 'gain' : 'loss'">{{ usd(h.pnl, { sign: true }) }}</span>
+        <small v-if="h.why" class="hist__why">„{{ h.why }}“</small>
       </li>
     </ul>
     <div class="reset">
@@ -215,6 +289,10 @@ const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.valu
 </template>
 
 <style scoped>
+.hist-note { margin: 0.35rem 0 0; font-size: 0.72rem; line-height: 1.4; color: var(--paper-dim); }
+.tfs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.6rem; } /* all nine always visible: wrap, don't hide */
+.tf { flex: 1 0 auto; min-width: 38px; min-height: 32px; padding: 0 0.45rem; border-radius: 8px; border: 1px solid rgba(233, 226, 207, 0.15); background: transparent; color: var(--paper-dim); font: 700 0.78rem var(--sans); cursor: pointer; }
+.tf--on { border-color: var(--brass); background: var(--brass-soft); color: var(--brass); }
 .coins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
 .facts { margin-top: 0.6rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: rgba(20, 23, 49, 0.55); display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; align-items: center; }
 .facts p { flex-basis: 100%; margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--paper-dim); line-height: 1.45; }
@@ -228,8 +306,13 @@ const pnl = computed(() => (pos.value ? (price.value - pos.value.avg) * pos.valu
 .trader__note { margin: 0.6rem 0 0; font-weight: 700; }
 .conv-span { grid-column: 1 / -1; }
 .need-usdc { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; margin-top: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 10px; background: rgba(143, 179, 232, 0.12); color: var(--info, #8fb3e8); font-size: 0.85rem; }
+.alerts { margin-top: 0.9rem; padding-top: 0.6rem; border-top: 1px dashed rgba(233, 226, 207, 0.12); }
+.alerts__row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; }
+.alerts__list { list-style: none; margin: 0.4rem 0 0; padding: 0; font-size: 0.85rem; }
+.alerts__list li { display: flex; align-items: center; gap: 0.4rem; }
 .reset { display: grid; justify-items: start; gap: 0.1rem; margin-top: 0.6rem; }
 .reset small { color: var(--paper-dim); font-size: 0.78rem; line-height: 1.35; }
 .hist { list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.82rem; }
-.hist li { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px dashed rgba(233, 226, 207, 0.12); }
+.hist__why { flex-basis: 100%; color: var(--paper-dim); font-style: italic; }
+.hist li { flex-wrap: wrap; display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px dashed rgba(233, 226, 207, 0.12); }
 </style>

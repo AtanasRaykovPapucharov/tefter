@@ -79,7 +79,7 @@ if (routesSeen.size !== 3) fail(`not all three routes were played: ${[...routesS
 for (const e of EVENTS) if (!eventsSeen.has(e.id)) fail(`event '${e.id}' never happened`)
 
 // ── Endings match the way you play, on every route ─────────────────────────
-const GOOD = ['thrive', 'cafe'], BAD = ['close', 'sold']
+const GOOD = ['owner', 'thrive', 'cafe'], BAD = ['close', 'sold']
 for (const route of ROUTES) {
   let careFine = 0
   for (let seed = 1; seed <= 300; seed++) {

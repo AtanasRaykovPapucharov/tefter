@@ -87,3 +87,69 @@ assert.ok(back.eur < START_EUR && back.eur > START_EUR - 1) // the round trip co
 assert.equal(back.usdc, 0)
 assert.ok(Math.abs(equity(cw, { EURUSDC: 1.08 }) - (9000 * 1.08 + cw.usdc)) < 0.01) // euros count in the total
 console.log('practice trader (orders, fees, average entry, stop-loss, take-profit, whole shares, EUR ⇄ USDC): all checks passed')
+
+// Company analysis (statements, checklist, DCF)
+import { COMPANIES, metrics, checklist, dcf, marginOfSafety } from '../src/finance/companies.js'
+const nm = metrics(COMPANIES.NRVK, 40), lm = metrics(COMPANIES.LMRA, 120)
+assert.equal(nm.pe, 8); assert.equal(lm.pe, 80)
+assert.equal(nm.dividendYield, 4.5)
+assert.ok(nm.debtToEquity < 1 && lm.debtToEquity > 1)
+assert.deepEqual(checklist(COMPANIES.NRVK, 40).map((x) => x.pass), [true, true, true, true, true, true])
+assert.deepEqual(checklist(COMPANIES.LMRA, 120).map((x) => x.pass), [true, true, false, false, false, null])
+// DCF: no growth, no terminal growth → a perpetuity worth fcf / r
+assert.ok(Math.abs(dcf({ fcfPerShare: 9, growth: 0, terminal: 0, discount: 9, years: 10 }) - 100) < 1e-9)
+assert.equal(dcf({ fcfPerShare: -1, growth: 10 }), null) // burning cash: DCF can't value it
+assert.equal(dcf({ fcfPerShare: 5, growth: 5, terminal: 9, discount: 9 }), null)
+const nv = dcf({ fcfPerShare: nm.fcfPerShare, growth: 3, netDebtPerShare: nm.netDebt / 100 })
+assert.ok(nv > 40, 'Norvik looks cheap at $40'); assert.ok(marginOfSafety(nv, 40) > 0)
+console.log('company analysis (ratios, checklist, DCF): all checks passed')
+
+// Bonds, saving goals, mortgages, strategy backtest
+import { bondPrice, monthlySaving, mortgagePayment, backtest } from '../src/finance/formulas.js'
+assert.ok(Math.abs(bondPrice(1000, 4, 3, 4) - 1000) < 1e-9) // coupon = market rate → at par
+assert.ok(bondPrice(1000, 4, 3, 6) < 1000 && bondPrice(1000, 4, 3, 2) > 1000) // rates up → price down
+assert.equal(Math.round(bondPrice(1000, 4, 3, 6)), 947)
+assert.equal(Math.round(monthlySaving(24000, 0, 5)), 400)
+assert.equal(Math.round(monthlySaving(24000, 4, 5)), 362)
+assert.equal(Math.round(mortgagePayment(96000, 5, 20)), 634)
+const level = Array(12).fill(10)
+assert.equal(backtest(level, 'lump').final, 1200); assert.equal(backtest(level, 'dca').final, 1200)
+const vee = [10, 8, 6, 5, 6, 8, 10]
+assert.ok(backtest(vee, 'dca').final > backtest(vee, 'lump').final, 'DCA wins when the price dips first')
+const up = [5, 6, 7, 8, 9, 10]
+assert.ok(backtest(up, 'lump').final > backtest(up, 'dca').final, 'lump sum wins in a steady rise')
+console.log('bonds, saving goals, mortgages, strategy backtest: all checks passed')
+
+// Ten years of mocked history (shapes of BTC, ETH, ADA, NVDA, XOM, S&P 500)
+import { MODELS, TIMEFRAMES, candles, daily, monthlyCloses, lastClose } from '../src/finance/history.js'
+for (const id of Object.keys(MODELS)) {
+  const d = daily(id)
+  const days = (d.at(-1).time - d[0].time) / 86400
+  assert.ok(days > 3600 && days < 3700, `${id}: ten years (${days} days)`)
+  assert.ok(Math.abs(lastClose(id) / MODELS[id].price - 1) < 1e-9, `${id}: ends at the game price`)
+  for (const tf of TIMEFRAMES) {
+    const cs = candles(id, tf)
+    assert.ok(cs.length > 3, `${id} ${tf}: has candles`)
+    for (let i = 0; i < cs.length; i++) {
+      const b = cs[i]
+      assert.ok(b.low <= Math.min(b.open, b.close) + 1e-9 && b.high >= Math.max(b.open, b.close) - 1e-9, `${id} ${tf}: OHLC consistent`)
+      if (i) assert.ok(b.time > cs[i - 1].time, `${id} ${tf}: times rise`)
+    }
+  }
+  assert.deepEqual(candles(id, '1D').slice(-3), daily(id).slice(-3)) // cached and stable
+}
+// The real shapes survive the scaling
+const growth = (id) => daily(id).at(-1).close / daily(id)[0].close
+const drawdown = (id) => { let peak = 0, dd = 0; for (const b of daily(id)) { peak = Math.max(peak, b.close); dd = Math.max(dd, 1 - b.close / peak) } return dd }
+assert.ok(growth('LMRA') > 40, 'NVDA-like: huge growth')
+assert.ok(growth('WRLD') > 2 && growth('WRLD') < 5, 'S&P-like: steady growth')
+assert.ok(drawdown('LMN') > 0.6, 'BTC-like: a deep crash')
+assert.ok(drawdown('KST') > 0.85, 'ADA-like: an even deeper one')
+assert.ok(drawdown('WRLD') < 0.45, 'the index never falls like crypto')
+assert.equal(candles('WRLD', '1M').length, 121) // 10 years of months (+ the current one)
+assert.equal(monthlyCloses('NRVK', 60).length, 60)
+// The weekend: shares don't trade, crypto does
+const dow = (t) => new Date(t * 1000).getUTCDay()
+assert.ok(daily('WRLD').every((b) => dow(b.time) !== 0 && dow(b.time) !== 6))
+assert.ok(daily('LMN').some((b) => dow(b.time) === 0))
+console.log('ten-year history (7 assets × 9 timeframes, real shapes): all checks passed')

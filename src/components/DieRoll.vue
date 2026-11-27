@@ -15,6 +15,8 @@ const chance = computed(() => (roll.value ? successChance(roll.value, game.$stat
 const hasBonus = computed(() => (result.value?.bonus || 0) > 0 || (roll.value?.bonus?.knowledge != null && game.knowledge >= roll.value.bonus.knowledge))
 
 const phase = ref('ready') // ready → rolling → shown
+// A mindset card before the roll (Key App's Mindset module)
+const tip = computed(() => `mindset.tip${1 + ((game.passageId || '').length % 6)}`)
 const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 function throwDie() {
@@ -35,6 +37,7 @@ const face = computed(() => (phase.value === 'shown' ? result.value.die : 6))
   <section v-if="pending && roll" class="die-box" :aria-label="t('roll.title')">
     <h3 class="die-box__title">{{ t('roll.title') }}</h3>
     <p class="die-box__question serif">{{ tx(roll.label) }}</p>
+    <p v-if="phase === 'ready'" class="die-box__mind"><q-icon name="psychology" size="18px" /> {{ t(tip) }}</p>
 
     <div class="die" :class="{ 'die--rolling': phase === 'rolling' }" aria-hidden="true">
       <span v-for="cell in 9" :key="cell" class="die__cell">
@@ -87,6 +90,7 @@ const face = computed(() => (phase.value === 'shown' ? result.value.die : 6))
   margin: 0.25rem 0 1rem;
   font-size: var(--step-1);
 }
+.die-box__mind { display: flex; gap: 0.4rem; align-items: flex-start; justify-content: center; margin: -0.4rem auto 1rem; max-width: 28rem; font-size: 0.85rem; color: var(--info, #8fb3e8); line-height: 1.45; text-align: left; }
 .die {
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);

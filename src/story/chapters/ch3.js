@@ -1,5 +1,5 @@
 import { L } from '../helpers.js'
-import { realReturn } from '../../finance/formulas.js'
+import { realReturn, bondPrice } from '../../finance/formulas.js'
 import { pickFrom } from '../engine.js'
 
 
@@ -77,7 +77,57 @@ export default {
         ),
         reward: { knowledge: 2 },
       },
-      choices: [{ text: L('Какво да прави книжарницата?', 'What should the shop do?'), to: 'ch3-prices', requiresTask: true }],
+      choices: [{ text: L('Обърни страницата', 'Turn the page'), to: 'ch3-bonds', requiresTask: true }],
+    },
+
+    // ── Grandpa's bonds: when rates rise, bond prices fall ─────────────────
+    'ch3-bonds': {
+      vars: (rand, level) => {
+        const face = level === 'easy' ? 1000 : pickFrom(rand, [800, 1000, 1200])
+        const coupon = level === 'easy' ? 4 : pickFrom(rand, [3, 4])
+        const market = coupon + 2
+        const price = Math.round(bondPrice(face, coupon, 3, market))
+        return { face, coupon, market, price, income: (face * coupon) / 100, loss: face - price }
+      },
+      tools: ['bonds'],
+      text: [
+        L(
+          'Между страниците за инфлацията е пъхнат зелен плик с герб: държавни облигации за {face} €, купени от дядо в годината, когато Нела се е родила. Всяка година носят {coupon}% лихва, т.нар. купон, а след три години държавата връща всичките {face} €.',
+          'Tucked between the pages on inflation is a green envelope with a coat of arms: government bonds worth {face} €, bought by grandpa the year Nella was born. Every year they pay {coupon}% interest, the coupon, and in three years the state pays back the full {face} €.',
+        ),
+        L(
+          'Банката обаче казва, че днес новите облигации носят {market}%. Затова някой, който иска да купи дядовите сега, ще даде за тях само {price} €.',
+          'The bank says, though, that new bonds now pay {market}%. So anyone buying grandpa’s bonds today would pay only {price} € for them.',
+        ),
+      ],
+      lesson: 'bonds',
+      task: {
+        id: 'ch3-coupon',
+        prompt: L('Колко евро купон носят облигациите на година?', 'How many euros of coupon do the bonds pay a year?'),
+        answer: (v) => v.income,
+        tolerance: 0,
+        unit: '€',
+        hint: L('{coupon}% от {face} €', '{coupon}% of {face} €'),
+        explain: L(
+          '{face} × {coupon}% = {income} € на година. Цената пада, защото новите облигации носят {market}%: никой няма да плати пълна цена за {coupon}%. Но ако ги задържиш до падежа, получаваш всички купони и пълните {face} €.',
+          '{face} × {coupon}% = {income} € a year. The price falls because new bonds pay {market}%: nobody pays full price for {coupon}%. But if you hold them to maturity, you get every coupon and the full {face} €.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        {
+          text: L('Задръж ги до падежа', 'Hold them to maturity'),
+          to: 'ch3-prices',
+          requiresTask: true,
+          effects: (v) => ({ invested: v.face, cash: v.income, flags: { bondsHeld: true }, ledger: L('Облигациите на дядо (до падежа) + купон', 'Grandpa’s bonds (to maturity) + coupon') }),
+        },
+        {
+          text: L('Продай ги сега на пазара', 'Sell them now on the market'),
+          to: 'ch3-prices',
+          requiresTask: true,
+          effects: (v) => ({ cash: v.price, flags: { bondsSold: true }, ledger: L('Облигациите на дядо, продадени под номинала', 'Grandpa’s bonds, sold below face value') }),
+        },
+      ],
     },
 
     'ch3-prices': {

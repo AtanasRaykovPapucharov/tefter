@@ -1,46 +1,55 @@
 import { computed, onBeforeUnmount, onMounted, reactive } from 'vue'
-import { INSTRUMENTS, EUR_USDC, nextPrice } from 'src/finance/trader'
+import { MODELS, candles as historyCandles, lastClose, dayAgo, BAR_SECONDS } from 'src/finance/history'
 
 /**
- * One shared, simulated market for the Trader and the Wallet: prices tick once
- * a second while any of them is on screen. No server — invented data.
+ * One shared market for the Trader, the Wallet and the Analysis: ten years of
+ * mocked history (real shapes), then live prices that keep moving every second.
+ * No server.
  */
-const ALL = [...INSTRUMENTS, EUR_USDC]
-let clock = Math.floor(Date.now() / 1000) - 60
-const candle = (time, open, close, vol) => {
-  const wick = () => 1 + Math.random() * vol * 0.6
-  return { time, open, close, high: Math.max(open, close) * wick(), low: Math.min(open, close) / wick() }
-}
-const candles = {}
-const series = reactive(Object.fromEntries(ALL.map((c) => {
-  const closes = [c.price]
-  for (let i = 1; i < 60; i++) closes.push(nextPrice(closes[i - 1], c.vol, Math.random))
-  candles[c.id] = closes.map((cl, i) => candle(clock + i, i ? closes[i - 1] : cl, cl, c.vol))
-  return [c.id, closes]
-})))
-clock += 60
-
-const prices = computed(() => Object.fromEntries(ALL.map((c) => [c.id, series[c.id].at(-1)])))
+const IDS = Object.keys(MODELS)
+const prices = reactive(Object.fromEntries(IDS.map((id) => [id, lastClose(id)])))
 const listeners = new Set()
 let users = 0
 let timer = null
 
+// a gentle random step per second (a small slice of the daily volatility)
+function step(id) {
+  const v = MODELS[id].vol * 0.04
+  const r = (Math.random() - 0.5) * 2 * v
+  prices[id] = Math.max(lastClose(id) * 0.2, prices[id] * (1 + r))
+}
 function tick() {
-  clock += 1
-  const fresh = {}
-  for (const c of ALL) {
-    const s = series[c.id]
-    const prev = s.at(-1)
-    s.push(nextPrice(prev, c.vol, Math.random))
-    if (s.length > 60) s.shift()
-    fresh[c.id] = candle(clock, prev, s.at(-1), c.vol)
-    candles[c.id].push(fresh[c.id])
-    if (candles[c.id].length > 300) candles[c.id].shift()
-  }
-  listeners.forEach((fn) => fn(fresh))
+  IDS.forEach(step)
+  listeners.forEach((fn) => fn(prices))
 }
 
-/** Use the market in a component; `onTick(newCandles)` runs every second. */
+/** History candles for a timeframe, with the live price folded into the last bar. */
+export function candlesFor(id, tf) {
+  const base = historyCandles(id, tf)
+  if (!base.length) return base
+  const out = base.slice()
+  const last = out.at(-1)
+  const p = prices[id]
+  out[out.length - 1] = { ...last, close: p, high: Math.max(last.high, p), low: Math.min(last.low, p) }
+  return out
+}
+
+/**
+ * The bar to show for the live price on a timeframe: a new bar when the
+ * current one has run out (minutes, hours…), otherwise the last bar updated.
+ */
+export function liveBar(id, tf, last) {
+  const p = prices[id]
+  const len = BAR_SECONDS[tf]
+  const now = Math.floor(Date.now() / 1000)
+  if (len && len <= 3600 && now >= last.time + len) {
+    const time = last.time + Math.floor((now - last.time) / len) * len
+    return { time, open: last.close, high: Math.max(last.close, p), low: Math.min(last.close, p), close: p }
+  }
+  return { ...last, close: p, high: Math.max(last.high, p), low: Math.min(last.low, p) }
+}
+
+/** Use the market in a component; `onTick(prices)` runs every second. */
 export function useMarket(onTick) {
   onMounted(() => {
     if (onTick) listeners.add(onTick)
@@ -50,6 +59,7 @@ export function useMarket(onTick) {
     if (onTick) listeners.delete(onTick)
     if (--users === 0) clearInterval(timer)
   })
-  const change = (id) => (series[id].at(-1) / series[id][0] - 1) * 100
-  return { series, candles, prices, change }
+  const change = (id) => (prices[id] / dayAgo(id) - 1) * 100
+  // a real computed ref, so templates unwrap it (prices[id]) and scripts use prices.value[id]
+  return { prices: computed(() => prices), change }
 }

@@ -3,6 +3,9 @@ import { computed, defineAsyncComponent } from 'vue'
 // chart-heavy tools load (with lightweight-charts) only when opened
 const ToolTrader = defineAsyncComponent(() => import('./ToolTrader.vue'))
 const ToolWallet = defineAsyncComponent(() => import('./ToolWallet.vue'))
+const ToolAnalysis = defineAsyncComponent(() => import('./ToolAnalysis.vue'))
+const ToolBonds = defineAsyncComponent(() => import('./ToolBonds.vue'))
+const ToolStrategy = defineAsyncComponent(() => import('./ToolStrategy.vue'))
 const ToolConsolidation = defineAsyncComponent(() => import('./ToolConsolidation.vue'))
 import { useLocalized } from 'src/composables/useLocalized'
 import { toolsWindow, setTab } from 'src/composables/useToolsWindow'
@@ -23,6 +26,9 @@ const TABS = [
   { id: 'stop', icon: 'do_not_disturb_on' },
   { id: 'size', icon: 'scale' },
   { id: 'range', icon: 'candlestick_chart' },
+  { id: 'analysis', icon: 'fact_check' },
+  { id: 'bonds', icon: 'receipt' },
+  { id: 'strategy', icon: 'route' },
   { id: 'wallet', icon: 'account_balance_wallet' },
   { id: 'trader', icon: 'currency_exchange' },
 ]
@@ -42,6 +48,9 @@ const TABS = [
         <ToolPositionSize v-else-if="tab === 'size'" />
         <ToolConsolidation v-else-if="tab === 'range'" />
         <ToolWallet v-else-if="tab === 'wallet'" />
+        <ToolAnalysis v-else-if="tab === 'analysis'" />
+        <ToolBonds v-else-if="tab === 'bonds'" />
+        <ToolStrategy v-else-if="tab === 'strategy'" />
         <ToolTrader v-else />
       </section>
     </div>

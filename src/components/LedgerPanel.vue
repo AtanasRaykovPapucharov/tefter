@@ -162,18 +162,25 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
 }
 .ledger__balance {
   width: 100%;
+  table-layout: fixed; /* the table never grows wider than the panel */
   border-collapse: collapse;
   font-size: var(--step-0);
 }
 .ledger__balance th,
 .ledger__balance td {
-  height: var(--line);
+  height: var(--line); /* a minimum in tables: rows grow if a label wraps */
   padding: 0;
   font-weight: 400;
   text-align: left;
 }
+.ledger__balance th {
+  width: 58%;
+  padding-right: 0.4rem;
+  overflow-wrap: anywhere;
+}
 .ledger__balance td {
   text-align: right;
+  white-space: nowrap;
 }
 .ledger__total th,
 .ledger__total td {
@@ -195,7 +202,7 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
 }
 .ledger__knowledge {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(2rem, 1fr) auto;
   align-items: center;
   gap: 0.6rem;
   height: calc(var(--line) * 2);
@@ -219,7 +226,7 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
 }
 .ledger__shop li {
   display: grid;
-  grid-template-columns: 1fr 4.5rem auto;
+  grid-template-columns: minmax(0, 1fr) minmax(2rem, 4.5rem) auto;
   gap: 0.5rem;
   align-items: center;
   min-height: var(--line);

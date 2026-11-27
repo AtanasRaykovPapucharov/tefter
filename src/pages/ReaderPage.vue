@@ -18,7 +18,7 @@ import { openTools } from 'src/composables/useToolsWindow'
 import TenYears from 'components/TenYears.vue'
 import StampGrid from 'components/StampGrid.vue'
 
-const ENDING_ICON = { cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
+const ENDING_ICON = { owner: 'key', cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
 
 const game = useGameStore()
 const router = useRouter()
@@ -139,19 +139,30 @@ watch(
   margin: 0 auto;
 }
 .page__chapter {
+  /* "Chapter 3": a small label, like in a printed book */
   margin: 0;
-  color: var(--brass);
-  font-size: var(--step--1);
+  color: var(--paper-dim);
+  font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 .page__title {
-  margin: 0.25rem 0 1.5rem;
-  font-size: var(--step-3);
+  /* the chapter title: smaller than before and in brass, so the text leads */
+  margin: 0.3rem 0 1.25rem;
+  font-size: var(--step-2);
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.15;
+  color: var(--brass);
+  text-wrap: balance;
 }
 .page__title--small {
-  font-size: var(--step-1);
+  /* later pages: a quiet running head */
+  margin-bottom: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(201, 162, 76, 0.2);
+  font-size: var(--step-0);
+  font-style: italic;
   color: var(--paper-dim);
   margin-bottom: 1.25rem;
 }
@@ -238,6 +249,7 @@ watch(
   line-height: 1.1;
 }
 .chapter-end--thrive .ending__title,
+.chapter-end--owner .ending__title,
 .chapter-end--cafe .ending__title {
   color: var(--ink-gain);
 }

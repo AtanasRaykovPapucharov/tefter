@@ -144,3 +144,65 @@ export function samplePrices(seed = 1, length = 120, start = 100) {
   }
   return out.map((p) => Math.round(p * 100) / 100)
 }
+
+// ── Bonds ────────────────────────────────────────────────────────────────
+/** Bond price: coupons + face value, discounted at the market rate (yearly coupons). */
+export function bondPrice(face, couponPct, years, marketPct) {
+  const c = (face * couponPct) / 100, y = marketPct / 100
+  let p = 0
+  for (let t = 1; t <= years; t++) p += c / (1 + y) ** t
+  return p + face / (1 + y) ** years
+}
+
+// ── Saving for a goal, mortgages ─────────────────────────────────────────
+/** Monthly saving that grows to `goal` in `years` at `ratePct` a year (monthly compounding). */
+export function monthlySaving(goal, ratePct, years) {
+  const r = ratePct / 100 / 12, n = years * 12
+  return r === 0 ? goal / n : (goal * r) / ((1 + r) ** n - 1)
+}
+/** Monthly mortgage payment (annuity). */
+export function mortgagePayment(principal, ratePct, years) {
+  const r = ratePct / 100 / 12, n = years * 12
+  return r === 0 ? principal / n : (principal * r) / (1 - (1 + r) ** -n)
+}
+
+// ── Strategy backtest (Key App's StrategyBuilder idea) ───────────────────
+/**
+ * Invest `monthly` × months into a price series (one price per month):
+ *   lump — everything on day one;  dca — the same amount every month;
+ *   grid — buy a slice each time the price falls `step`% below the last
+ *          trade, sell a slice each time it rises `step`% above it.
+ * Returns { final, invested, curve: value after each month }.
+ */
+export function backtest(prices, strategy, monthly = 100, step = 5) {
+  const total = monthly * prices.length
+  let cash = 0, units = 0
+  const curve = []
+  if (strategy === 'lump') {
+    units = total / prices[0]
+    prices.forEach((p) => curve.push(units * p))
+  } else if (strategy === 'dca') {
+    prices.forEach((p) => {
+      units += monthly / p
+      curve.push(units * p)
+    })
+  } else {
+    cash = total / 2
+    units = total / 2 / prices[0]
+    let ref = prices[0]
+    const slice = total / 20
+    prices.forEach((p) => {
+      if (p <= ref * (1 - step / 100) && cash >= slice) {
+        units += slice / p
+        cash -= slice
+        ref = p
+      } else if (p >= ref * (1 + step / 100) && units * p >= slice) {
+        units -= slice / p
+        cash += slice
+        ref = p
+      }
+      curve.push(cash + units * p)
+    })
+  }
+  return { final: curve.at(-1), invested: total, curve }
+}

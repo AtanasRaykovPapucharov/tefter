@@ -64,7 +64,7 @@ export function convert(wallet, { from, amount, rate, time = Date.now() }) {
 }
 
 /** Market order. side 'buy' | 'sell'; returns { wallet } or { error }. */
-export function placeOrder(wallet, { coin, side, units, price, stop = null, target = null, reason = 'manual', time = Date.now() }) {
+export function placeOrder(wallet, { coin, side, units, price, stop = null, target = null, reason = 'manual', why = '', time = Date.now() }) {
   units = Number(units)
   if (!(units > 0) || !(price > 0)) return { error: 'amount' }
   if (STOCKS.some((s) => s.id === coin) && !Number.isInteger(units)) return { error: 'whole' }
@@ -85,7 +85,7 @@ export function placeOrder(wallet, { coin, side, units, price, stop = null, targ
     else delete w.positions[coin]
   }
   const pnl = side === 'sell' ? round((price - pos.avg) * units - fee, 2) : null
-  w.history.unshift({ time, coin, side, units, price, fee: round(fee, 4), pnl, reason })
+  w.history.unshift({ time, coin, side, units, price, fee: round(fee, 4), pnl, reason, why: String(why || '').slice(0, 140) })
   w.history = w.history.slice(0, 50)
   return { wallet: w }
 }

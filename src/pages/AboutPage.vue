@@ -21,6 +21,9 @@ const TOOLS = [
   { id: 'stop', icon: 'do_not_disturb_on' },
   { id: 'size', icon: 'scale' },
   { id: 'range', icon: 'candlestick_chart' },
+  { id: 'analysis', icon: 'fact_check' },
+  { id: 'bonds', icon: 'receipt' },
+  { id: 'strategy', icon: 'route' },
   { id: 'wallet', icon: 'account_balance_wallet' },
   { id: 'trader', icon: 'currency_exchange' },
 ]
@@ -110,8 +113,10 @@ function readPrologue() {
 
 <style scoped>
 .about { padding: 1.25rem 1rem 6rem; }
-.about__inner { max-width: 42rem; margin: 0 auto; display: grid; gap: 1rem; }
-.hero { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: center; }
+.about__inner { max-width: 42rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+/* long button labels wrap instead of stretching the page (large system fonts) */
+.about :deep(.q-btn__content) { flex-wrap: nowrap; white-space: normal; text-align: left; }
+.hero { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; }
 .hero__book { width: 72px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4)); }
 .kicker { margin: 0; color: var(--brass); font-size: var(--step--1); font-weight: 700; }
 .about__title { margin: 0.1rem 0 0; font-size: var(--step-3); font-weight: 500; line-height: 1.1; }

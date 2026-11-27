@@ -74,7 +74,10 @@ function restart() {
       </svg>
 
       <div class="cover__text">
-        <h1 class="cover__title serif">{{ t('app.title') }}</h1>
+        <div class="cover__head">
+          <h1 class="cover__title serif">{{ t('app.title') }}</h1>
+          <q-btn flat dense no-caps color="primary" icon="history_edu" :label="t('cover.about')" to="/about" class="cover__about" />
+        </div>
         <p class="cover__subtitle">{{ t('app.subtitle') }}</p>
         <p class="cover__tagline serif">{{ t('cover.tagline') }}</p>
 
@@ -159,10 +162,6 @@ function restart() {
           </ul>
         </section>
 
-        <!-- always the last thing on the page -->
-        <div class="page-foot">
-          <q-btn flat no-caps dense color="primary" icon="history_edu" :label="t('cover.about')" to="/about" class="cover__about" />
-        </div>
       </div>
     </div>
   </q-page>
@@ -194,6 +193,18 @@ function restart() {
 @keyframes settle {
   from { transform: translateY(-60px) rotate(-30deg); opacity: 0; }
   to { transform: none; opacity: 1; }
+}
+.cover__head {
+  display: flex;
+  flex-wrap: wrap; /* with large system fonts the link moves below instead of pushing the page sideways */
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+.cover__about {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
 }
 .cover__title {
   margin: 0;
@@ -239,13 +250,6 @@ function restart() {
   flex-wrap: nowrap;
   white-space: normal;
   text-align: left;
-}
-.page-foot {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(233, 226, 207, 0.1);
-  display: flex;
-  justify-content: center;
 }
 .cover__btn {
   width: 100%;

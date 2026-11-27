@@ -9,14 +9,15 @@ import { useLocalized } from 'src/composables/useLocalized'
 import { ENDINGS } from 'src/story'
 import { STAMPS } from 'src/story/stamps'
 import Portrait from 'components/Portrait.vue'
+import { wallets } from 'src/composables/useAccounts'
 
 const game = useGameStore()
 const $q = useQuasar()
-const { t, tx, money, locale } = useLocalized()
+const { t, tx, n, money, locale } = useLocalized()
 
 const AVATARS = ['auto_stories', 'savings', 'rocket_launch', 'psychology', 'local_florist', 'sailing', 'nightlight', 'coffee']
-const ENDING_ICON = { cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
-const GOOD = ['cafe', 'thrive']
+const ENDING_ICON = { owner: 'key', cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
+const GOOD = ['owner', 'cafe', 'thrive']
 
 const name = computed({ get: () => game.profile.name, set: (v) => game.saveProfile({ name: String(v || '').slice(0, 30) }) })
 const history = computed(() => game.history)
@@ -55,6 +56,46 @@ useChartJs(
     },
   }),
   () => [history.value, locale.value],
+)
+
+// Practice trading (Key App's DailyPNL idea): results across both accounts
+const trades = computed(() =>
+  [...wallets.crypto.value.history, ...wallets.stocks.value.history].filter((h) => h.side === 'sell' && h.pnl != null).sort((a, b) => a.time - b.time),
+)
+const tradeStats = computed(() => {
+  const list = trades.value
+  const wins = list.filter((h) => h.pnl > 0).length
+  return {
+    count: list.length,
+    winRate: list.length ? Math.round((wins / list.length) * 100) : 0,
+    total: list.reduce((s, h) => s + h.pnl, 0),
+    best: list.length ? Math.max(...list.map((h) => h.pnl)) : 0,
+    worst: list.length ? Math.min(...list.map((h) => h.pnl)) : 0,
+  }
+})
+const journal = computed(() =>
+  [...wallets.crypto.value.history, ...wallets.stocks.value.history].filter((h) => h.why).sort((a, b) => b.time - a.time).slice(0, 5),
+)
+const usd = (v) => `${v < 0 ? '−' : ''}${n(Math.abs(v), { maximumFractionDigits: 2, minimumFractionDigits: 2 })} $`
+const pnlCanvas = ref(null)
+useChartJs(
+  pnlCanvas,
+  () => {
+    let sum = 0
+    const pts = trades.value.map((h) => (sum += h.pnl))
+    return {
+      type: 'line',
+      data: {
+        labels: pts.map((_, i) => i + 1),
+        datasets: [{ data: pts.map((v) => Math.round(v * 100) / 100), borderColor: sum >= 0 ? C.gain : C.loss, backgroundColor: sum >= 0 ? 'rgba(108,191,148,.12)' : 'rgba(216,112,95,.12)', fill: true, tension: 0.25, pointRadius: 3 }],
+      },
+      options: {
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (i) => `${t('profile.trade')} ${i[0].label}`, label: (i) => ` ${usd(i.raw)}` } } },
+        scales: { x: axis({ ticks: { color: C.dim, maxTicksLimit: 6 } }), y: axis({ ticks: { color: C.dim, maxTicksLimit: 4, callback: (v) => usd(v) } }) },
+      },
+    }
+  },
+  () => [trades.value.length],
 )
 
 function clearAll() {
@@ -102,6 +143,9 @@ function clearAll() {
         <div><dt>{{ t('profile.firstTry') }}</dt><dd>{{ avgFirst }}%</dd></div>
         <div><dt>{{ t('ending.found', { n: game.endingsSeen.length, total: ENDINGS.length }).split(':')[0] }}</dt><dd>{{ game.endingsSeen.length }} / {{ ENDINGS.length }}</dd></div>
         <div><dt>{{ t('stamps.title') }}</dt><dd>{{ game.stampsEarned.length }} / {{ STAMPS.length }}</dd></div>
+        <div class="stats__about">
+          <q-btn flat dense no-caps color="primary" icon="history_edu" :label="t('nav.about')" to="/about" class="stats__link" />
+        </div>
       </dl>
 
       <section v-if="game.started && !game.ending" class="card current">
@@ -114,6 +158,30 @@ function clearAll() {
             <p class="current__meta">{{ t(`level.${game.difficulty}`) }}</p>
           </div>
         </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title serif">{{ t('profile.trading') }}</h2>
+        <p v-if="!tradeStats.count" class="muted">{{ t('profile.noTrades') }}</p>
+        <template v-else>
+          <dl class="stats tabular">
+            <div><dt>{{ t('profile.trades') }}</dt><dd>{{ tradeStats.count }}</dd></div>
+            <div><dt>{{ t('profile.winRate') }}</dt><dd>{{ tradeStats.winRate }}%</dd></div>
+            <div><dt>{{ t('profile.totalPnl') }}</dt><dd :class="tradeStats.total >= 0 ? 'gain' : 'loss'">{{ usd(tradeStats.total) }}</dd></div>
+            <div><dt>{{ t('profile.bestWorst') }}</dt><dd class="small-dd"><span class="gain">{{ usd(tradeStats.best) }}</span> / <span class="loss">{{ usd(tradeStats.worst) }}</span></dd></div>
+          </dl>
+          <div class="spark"><canvas ref="pnlCanvas" role="img" :aria-label="t('profile.totalPnl')" /></div>
+        </template>
+        <template v-if="journal.length">
+          <h3 class="card__sub serif">{{ t('profile.journal') }}</h3>
+          <ul class="journal">
+            <li v-for="(j, i) in journal" :key="i">
+              <span class="tag">{{ t(`trader.${j.side}`) }} {{ j.coin }}</span>
+              <em>„{{ j.why }}“</em>
+              <small v-if="j.pnl != null" :class="j.pnl >= 0 ? 'gain' : 'loss'">{{ usd(j.pnl) }}</small>
+            </li>
+          </ul>
+        </template>
       </section>
 
       <section class="card">
@@ -140,10 +208,6 @@ function clearAll() {
         </ol>
         <q-btn v-if="history.length" flat no-caps color="negative" icon="delete_outline" :label="t('profile.clear')" class="q-mt-sm" @click="clearAll" />
       </section>
-      <!-- always the last thing on the page -->
-      <div class="page-foot">
-        <q-btn flat no-caps dense color="primary" icon="history_edu" :label="t('nav.about')" to="/about" />
-      </div>
     </div>
   </q-page>
 </template>
@@ -233,6 +297,13 @@ function clearAll() {
   font-weight: 700;
   color: var(--brass);
 }
+.stats .stats__about {
+  /* just the link (icon + label), not a tile */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
 .current__row {
   display: flex;
   gap: 0.75rem;
@@ -302,13 +373,11 @@ function clearAll() {
   background: rgba(233, 226, 207, 0.08);
   color: var(--paper-dim);
 }
-.page-foot {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid rgba(233, 226, 207, 0.1);
-  display: flex;
-  justify-content: center;
-}
+.card__sub { margin: 1rem 0 0.4rem; font-size: var(--step-0); font-weight: 500; color: var(--paper-dim); }
+.small-dd { font-size: 0.85rem !important; }
+.journal { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.85rem; }
+.journal li { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }
+.journal em { color: var(--paper); }
 .muted {
   color: var(--paper-dim);
 }

@@ -230,6 +230,48 @@ export const LESSONS = {
     ),
     formula: L('Спад % = (Връх − Дъно) ÷ Връх × 100', 'Drawdown % = (Peak − Bottom) ÷ Peak × 100'),
   },
+  bonds: {
+    icon: 'receipt',
+    title: L('Облигации', 'Bonds'),
+    body: L(
+      'Облигацията е заем, който даваш на държава или компания. Всяка година получаваш лихва (купон), а на падежа ти връщат номиналната сума. Когато лихвите на пазара растат, старите облигации поевтиняват, защото новите плащат повече. Ако държиш до падежа, получаваш обещаното.',
+      'A bond is a loan you give to a state or a company. Every year you get interest (the coupon), and at maturity you get the face value back. When market rates rise, old bonds get cheaper, because new ones pay more. If you hold to maturity, you get what was promised.',
+    ),
+    formula: L('Купон = Номинал × Купонна лихва', 'Coupon = Face value × Coupon rate'),
+  },
+  rentVsBuy: {
+    icon: 'home_work',
+    title: L('Под наем или собственост', 'Rent or own'),
+    body: L(
+      'Наемът е гъвкав и не изисква спестявания, но парите изчезват. Собствеността изисква първоначална вноска и дълг за години, но вноските постепенно стават твое имущество. Решението зависи от това колко дълго ще останеш, колко е вноската спрямо наема и дали имаш резерв, когато нещо се счупи.',
+      'Renting is flexible and needs no savings, but the money is gone. Owning needs a down payment and years of debt, but the payments slowly become yours. The choice depends on how long you will stay, the payment compared with the rent, and whether you have a reserve for when something breaks.',
+    ),
+  },
+  savingsGoal: {
+    icon: 'flag',
+    title: L('Спестовна цел', 'Savings goal'),
+    body: L(
+      'Целта без сума и дата е мечта. Със сума и дата тя става месечна вноска. Отделна сметка за целта пази парите от ежедневните разходи, а лихвата по пътя намалява нужната вноска.',
+      'A goal without an amount and a date is a dream. With an amount and a date it becomes a monthly saving. A separate account for the goal keeps the money away from everyday spending, and interest along the way lowers the amount you need.',
+    ),
+    formula: L('Месечна вноска = Цел × r ÷ ((1 + r)^n − 1)', 'Monthly saving = Goal × r ÷ ((1 + r)^n − 1)'),
+  },
+  tokenUnlock: {
+    icon: 'lock_open',
+    title: L('Отключване на токени', 'Token unlocks'),
+    body: L(
+      'Много крипто проекти пускат нови монети по график: на създателите, на ранните инвеститори. Когато голямо количество се отключи наведнъж, предлагането расте и цената често пада. Графикът е публичен; струва си да го погледнеш, преди да купиш.',
+      'Many crypto projects release new coins on a schedule: to the founders, to early investors. When a large amount unlocks at once, supply grows and the price often falls. The schedule is public; it’s worth checking before you buy.',
+    ),
+  },
+  companyAnalysis: {
+    icon: 'fact_check',
+    title: L('Как се чете компания', 'How to read a company'),
+    body: L(
+      'Преди да купиш акция, погледни шест неща: печели ли, растат ли приходите, остават ли пари в брой (свободен паричен поток), голям ли е дългът, разумна ли е цената (P/E) и покрит ли е дивидентът. DCF оценката пресмята колко струват бъдещите пари на компанията днес.',
+      'Before you buy a share, look at six things: is it profitable, are sales growing, is cash left over (free cash flow), is the debt large, is the price reasonable (P/E), and is the dividend covered. A DCF valuation works out what the company’s future cash is worth today.',
+    ),
+  },
 }
 
 export const LESSON_ORDER = Object.keys(LESSONS)

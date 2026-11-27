@@ -147,6 +147,19 @@ export const EVENTS = [
     effects: { shop: { customers: 18, reputation: 10 } },
   },
   {
+    id: 'tokenUnlock',
+    icon: 'lock_open',
+    lesson: 'tokenUnlock',
+    title: L('Отключване на токени', 'A token unlock'),
+    text: L(
+      'Създателите на Лумен отключват по график огромно количество нови монети. Предлагането се увеличава за ден и цената пада.',
+      'Lumen’s creators unlock a huge batch of new coins, on schedule. Supply jumps in a day and the price falls.',
+    ),
+    if: { flag: 'cryptoKept' },
+    weight: 3,
+    effects: (v, s) => ({ crypto: -Math.round((s.crypto || 0) * 0.2), ledger: L('Лумен −20% (отключване)', 'Lumen −20% (unlock)') }),
+  },
+  {
     id: 'quiet',
     icon: 'nights_stay',
     title: L('Тих месец', 'A quiet month'),

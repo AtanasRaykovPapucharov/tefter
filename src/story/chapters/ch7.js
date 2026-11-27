@@ -1,11 +1,14 @@
 import { L } from '../helpers.js'
-import { cents } from '../../finance/formulas.js'
+import { cents, monthlySaving, mortgagePayment } from '../../finance/formulas.js'
+import { pickFrom } from '../engine.js'
 
 // Net worth thresholds for the endings (calibrated by tests/story.test.mjs)
-export const THRIVE_FROM = 3700
-export const SURVIVE_FROM = 2300
+export const THRIVE_FROM = 4300
+export const SURVIVE_FROM = 3000
 // A working café counts for a lot: it earns every month from now on
-export const CAFE_FROM = 3200
+export const CAFE_FROM = 3800
+// Owning needs more than thriving: a plan and real strength
+export const OWNER_FROM = 5200
 
 const signed = (v, dec) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(0)}`.replace('.', dec)
 
@@ -57,6 +60,10 @@ const epilogue = {
       'Aunt Odile leaves a card on the counter: “When you finish school, come and intern with me. People who think like you are rare.”',
     ),
   },
+}
+epilogue.partner = {
+  if: { flag: 'partnerTeo' },
+  text: L('Тео внася своята част всеки месец, точно на първо число. Сам си е направил тефтер.', 'Teo pays in his share every month, right on the first. He has made himself a ledger.'),
 }
 // The cousin from the prologue laughs again — this time with her
 epilogue.cousin = {
@@ -143,10 +150,79 @@ export default {
         ),
         reward: { knowledge: 2 },
       },
-      choices: [{ text: L('Затвори тефтера и чакай понеделника', 'Close the ledger and wait for Monday'), to: 'ch7-monday', requiresTask: true }],
+      choices: [{ text: L('Отвори писмото от господин Орин', 'Open the letter from Mr. Orrin'), to: 'ch7-offer', requiresTask: true }],
+    },
+
+    // ── Rent or own? ─────────────────────────────────────────────────────────
+    'ch7-offer': {
+      vars: (rand, level) => {
+        const price = level === 'easy' ? 120000 : pickFrom(rand, [100000, 120000, 140000])
+        const down = price * 0.2
+        return {
+          price, down, years: 5, rate: 4,
+          saving: Math.round(monthlySaving(down, 4, 5)),
+          plain: Math.round(down / 60),
+          mortgage: Math.round(mortgagePayment(price - down, 5, 20)),
+          rent: 900,
+        }
+      },
+      tools: ['compound'],
+      text: [
+        L(
+          'Под вратата е пъхнат плик с почерка на господин Орин: „Остарявам. След пет години ще продам помещението за {price} €. Ако тогава имате 20% първоначална вноска — {down} € — то е ваше. Банката ще даде остатъка.“',
+          'An envelope in Mr. Orrin’s handwriting has been slipped under the door: “I’m getting old. In five years I’ll sell the premises for {price} €. If by then you have a 20% down payment — {down} € — it’s yours. The bank will lend the rest.”',
+        ),
+        L(
+          'Нела смята в тефтера. Сега плаща {rent} € наем всеки месец, завинаги. Ипотеката за остатъка би струвала около {mortgage} € на месец за 20 години, но после помещението е нейно. Дядо е бил наемател цял живот.',
+          'Nella works it out in the ledger. Right now she pays {rent} € rent every month, forever. A mortgage on the rest would cost about {mortgage} € a month for 20 years, but then the premises are hers. Grandpa was a tenant all his life.',
+        ),
+      ],
+      lesson: 'rentVsBuy',
+      task: {
+        id: 'ch7-saving',
+        tool: 'compound',
+        prompt: L(
+          'Колко евро на месец трябва да спестява Нела, за да събере {down} € за 5 години при 4% годишна лихва?',
+          'How many euros a month does Nella need to save to reach {down} € in 5 years at 4% a year?',
+        ),
+        answer: (v) => v.saving,
+        tolerance: 3,
+        unit: '€',
+        hint: L(
+          'Без лихва биха били {down} ÷ 60 = {plain} € на месец. Лихвата помага малко: отговорът е по-нисък.',
+          'Without interest it would be {down} ÷ 60 = {plain} € a month. Interest helps a little: the answer is lower.',
+        ),
+        explain: L(
+          'Около {saving} € на месец. Без лихва щяха да са {plain} €: разликата е работата на сложната лихва за пет години. Целта с дата и сума се превръща в месечна вноска, а месечната вноска е нещо, което човек може да направи.',
+          'About {saving} € a month. Without interest it would be {plain} €: the difference is five years of compound interest at work. A goal with a date and an amount turns into a monthly saving, and a monthly saving is something a person can actually do.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        {
+          text: L('Приеми: отваря отделна сметка „Помещение“ още днес', 'Accept: open a separate “Premises” account today'),
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: { flags: { ownerPlan: true }, trust: { odile: 1 } },
+        },
+        {
+          text: L('Предложи на Тео да стане съдружник и да спестяват заедно', 'Ask Teo to become a partner and save together'),
+          to: 'ch7-monday',
+          requiresTask: true,
+          if: { minTrust: { teo: 2 } },
+          effects: { flags: { ownerPlan: true, partnerTeo: true }, trust: { teo: 1 } },
+        },
+        {
+          text: L('Остани под наем: парите да работят в книжарницата', 'Stay a tenant: let the money work in the shop'),
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: { flags: { renter: true } },
+        },
+      ],
     },
 
     'ch7-monday': {
+      lesson: 'savingsGoal',
       text: [
         L(
           'Господин Орин е точен. Сяда, слага очилата си и прелиства тефтера страница по страница, без да бърза. Пенс го наблюдава от рафта. Накрая той вдига поглед към сметките: каса, резерви, вложения, дългове.',
@@ -154,13 +230,31 @@ export default {
         ),
       ],
       choices: [
-        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { minNetWorth: CAFE_FROM, flag: 'cafe' }, to: 'ch7-cafe' },
-        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { minNetWorth: THRIVE_FROM, notFlag: 'cafe' }, to: 'ch7-thrive' },
-        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { minNetWorth: SURVIVE_FROM, maxNetWorth: THRIVE_FROM, notFlag: 'cafe' }, to: 'ch7-survive' },
-        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { minNetWorth: SURVIVE_FROM, maxNetWorth: CAFE_FROM, flag: 'cafe' }, to: 'ch7-survive' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { flag: 'ownerPlan', minNetWorth: OWNER_FROM }, to: 'ch7-owner' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { flag: 'cafe', notFlag: 'ownerPlan', minNetWorth: CAFE_FROM }, to: 'ch7-cafe' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { flag: ['cafe', 'ownerPlan'], minNetWorth: CAFE_FROM, maxNetWorth: OWNER_FROM }, to: 'ch7-cafe' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { notFlag: ['cafe', 'ownerPlan'], minNetWorth: THRIVE_FROM }, to: 'ch7-thrive' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { flag: 'ownerPlan', notFlag: 'cafe', minNetWorth: THRIVE_FROM, maxNetWorth: OWNER_FROM }, to: 'ch7-thrive' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { notFlag: 'cafe', minNetWorth: SURVIVE_FROM, maxNetWorth: THRIVE_FROM }, to: 'ch7-survive' },
+        { text: L('Чакай присъдата', 'Wait for the verdict'), if: { flag: 'cafe', minNetWorth: SURVIVE_FROM, maxNetWorth: CAFE_FROM }, to: 'ch7-survive' },
         { text: L('Чакай присъдата', 'Wait for the verdict'), if: { maxNetWorth: SURVIVE_FROM, minTrust: { quill: 1 } }, to: 'ch7-sold' },
         { text: L('Чакай присъдата', 'Wait for the verdict'), if: { maxNetWorth: SURVIVE_FROM, maxTrust: { quill: 1 } }, to: 'ch7-close' },
       ],
+    },
+
+    'ch7-owner': {
+      text: [
+        L(
+          '„Печелите всеки месец, имате резерв и вече спестявате за помещението“, казва Орин и сваля очилата си. „Тогава да не чакаме пет години. Ще ви го продам на изплащане: вноските ще са колкото наема, а след двайсет години то е ваше.“',
+          '“You make a profit every month, you have a reserve and you’re already saving for the premises,” says Orrin, taking off his glasses. “Then let’s not wait five years. I’ll sell it to you in instalments: the payments will be the same as the rent, and in twenty years it’s yours.”',
+        ),
+        L(
+          'Вечерта Нела пише на първата празна страница на тефтера: „Собственичка на „Бялата сова“. Вноска 1 от 240.“ Дядо е бил наемател цял живот. Тя няма да бъде.',
+          'That evening Nella writes on the first blank page of the ledger: “Owner of the White Owl. Instalment 1 of 240.” Grandpa was a tenant all his life. She won’t be.',
+        ),
+      ],
+      extra: allExtras,
+      end: { next: null, ending: 'owner' },
     },
 
     'ch7-cafe': {
