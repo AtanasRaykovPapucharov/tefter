@@ -4,7 +4,7 @@ import { defineConfig } from '@quasar/app-vite'
 import { fileURLToPath } from 'node:url'
 
 export default defineConfig((ctx) => ({
-  boot: ['fonts', 'i18n'],
+  boot: ['gbh', 'fonts', 'i18n'],
   css: ['app.scss'],
   extras: ['material-icons'],
 
