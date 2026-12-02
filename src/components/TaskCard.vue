@@ -1,6 +1,6 @@
 <script setup>
 /** A calculation from the story. After 3 wrong tries the solution is shown. */
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import { ATTEMPTS, taskAnswer } from 'src/story/engine'
@@ -22,6 +22,14 @@ const done = computed(() => state.value.solved || state.value.revealed)
 const triesLeft = computed(() => Math.max(0, (ATTEMPTS[game.difficulty] || ATTEMPTS.normal) - state.value.attempts))
 const unit = computed(() => tx(props.task.unit))
 const formattedAnswer = computed(() => n(taskAnswer(props.task, vars.value, game.$state), { maximumFractionDigits: 2 }))
+
+// once solved (or shown), bring the explanation and the way on into view
+const explainEl = ref(null)
+watch(done, async (d) => {
+  if (!d) return
+  await nextTick()
+  explainEl.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+})
 
 function check() {
   const res = game.answer(props.task, value.value)
@@ -71,25 +79,19 @@ function check() {
       <span v-if="feedback.kind === 'wrong' && triesLeft > 0" class="task__tries">{{ t('task.triesLeft', { n: triesLeft }) }}</span>
     </p>
 
-    <div class="task__tools">
-      <q-btn outline dense no-caps color="primary" icon="calculate" :label="t('tools.calc')" @click="openTools('calc')" />
-      <q-btn v-if="task.tool" outline dense no-caps color="info" icon="construction" :label="t(`tools.${task.tool}`)" @click="openTools(task.tool)" />
+    <!-- help, in one quiet row: calculator, the matching tool, a hint -->
+    <div class="task__help">
+      <button type="button" class="chip" @click="openTools('calc')"><q-icon name="calculate" size="16px" /> {{ t('tools.calc') }}</button>
+      <button v-if="task.tool" type="button" class="chip" @click="openTools(task.tool)"><q-icon name="construction" size="16px" /> {{ t(`tools.${task.tool}`) }}</button>
+      <button v-if="!done" type="button" class="chip chip--hint" :aria-expanded="showHint" @click="showHint = !showHint">
+        <q-icon :name="showHint ? 'expand_less' : 'lightbulb'" size="16px" /> {{ showHint ? t('task.hideHint') : t('task.hint') }}
+      </button>
     </div>
+    <Transition name="unfold">
+      <p v-if="showHint && !done" class="task__hint-text">{{ st(task.hint, vars) }}</p>
+    </Transition>
 
-    <div v-if="!done" class="task__hint">
-      <q-btn
-        flat
-        dense
-        no-caps
-        color="primary"
-        :icon="showHint ? 'expand_less' : 'lightbulb'"
-        :label="showHint ? t('task.hideHint') : t('task.hint')"
-        @click="showHint = !showHint"
-      />
-      <p v-if="showHint" class="task__hint-text">{{ st(task.hint, vars) }}</p>
-    </div>
-
-    <div v-if="done" class="task__explain">
+    <div v-if="done" ref="explainEl" class="task__explain">
       <p v-if="state.revealed && !state.solved" class="task__kicker">
         {{ t('task.revealed') }}: <strong class="tabular">{{ formattedAnswer }} {{ unit }}</strong>
       </p>
@@ -100,16 +102,16 @@ function check() {
 
 <style scoped>
 .task {
-  margin: 1.75rem 0;
-  padding: 0.75rem 1rem 1rem calc(2.25rem + 0.75rem);
-  border-radius: 10px;
+  margin: 2rem 0;
+  padding: 1.25rem 1.35rem 1.35rem;
+  border-radius: var(--radius-m);
 }
 .task__title {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin: 0;
-  font: 700 var(--step-0) / var(--line) var(--sans);
+  font: 700 var(--step--1) / 1.4 var(--sans);
   color: var(--brass);
 }
 .task__badge {
@@ -120,49 +122,100 @@ function check() {
   font-size: var(--step--1);
 }
 .task__prompt {
-  margin: 0.25rem 0 0.75rem;
+  margin: 0.5rem 0 1rem;
   font-size: var(--step-1);
-  line-height: var(--line);
+  line-height: 1.5;
 }
 .task__form {
   display: flex;
   gap: 0.5rem;
-  align-items: flex-start;
+  align-items: stretch;
   flex-wrap: wrap;
 }
 .task__input {
   flex: 1 1 10rem;
   font-variant-numeric: tabular-nums;
 }
+.task__input :deep(.q-field__control) {
+  border-radius: var(--radius-s);
+}
 .task__check {
-  min-height: 40px;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-s);
   font-weight: 700;
 }
 .task__feedback {
-  margin: 0.6rem 0 0;
+  margin: 0.75rem 0 0;
   font-weight: 700;
+  animation: pop 0.25s var(--ease);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 .task__tries {
   display: block;
   font-weight: 400;
   color: var(--paper-dim);
 }
-.task__tools {
+.task__help {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.6rem;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
 }
-.task__hint {
-  margin-top: 0.25rem;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(169, 185, 236, 0.1);
+  color: var(--moon);
+  font: 500 0.88rem var(--sans);
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.chip:hover {
+  background: rgba(169, 185, 236, 0.18);
+}
+.chip--hint {
+  background: rgba(201, 162, 76, 0.1);
+  color: var(--brass);
+}
+.chip--hint:hover {
+  background: rgba(201, 162, 76, 0.18);
 }
 .task__hint-text {
-  margin: 0.25rem 0 0;
-  color: var(--paper-dim);
+  margin: 0.7rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-s);
+  background: rgba(201, 162, 76, 0.07);
+  color: var(--paper);
+  line-height: 1.5;
+}
+.unfold-enter-active,
+.unfold-leave-active {
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.unfold-enter-from,
+.unfold-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.task__explain {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
 }
 .task__explain p {
-  margin: 0.5rem 0 0;
-  line-height: 1.6;
+  margin: 0.4rem 0 0;
+  line-height: 1.65;
 }
 .task__kicker {
   color: var(--paper-dim);

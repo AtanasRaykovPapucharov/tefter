@@ -313,6 +313,14 @@ export function allocate(state, amounts, chapterId) {
   return { ...s, flags: { ...used, everSaved: used.everSaved || a.savings > 0, everRestocked: used.everRestocked || a.restock > 0 } }
 }
 
+/** 0–100 for the hub's certificate: tasks solved on the first try count fully, later ones half, shown ones not at all. */
+export function gameScore(tasks) {
+  const list = Object.values(tasks || {})
+  if (!list.length) return 0
+  const points = list.reduce((sum, t) => sum + (t.solved ? (t.attempts === 1 ? 1 : 0.5) : 0), 0)
+  return Math.round((points / list.length) * 100)
+}
+
 /** Net worth across real accounts, minus debt (the practice account isn't real money). */
 export function netWorth(s) {
   return round2((s.cash || 0) + (s.savings || 0) + (s.invested || 0) + (s.stocks || 0) + (s.crypto || 0) - (s.debt || 0))

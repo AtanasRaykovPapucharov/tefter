@@ -73,14 +73,14 @@ const done = computed(() => started.value && i.value >= qs.value.length)
 </template>
 
 <style scoped>
-.review { margin-top: 1.5rem; padding: 0.75rem 1rem 1rem calc(2.25rem + 0.75rem); border-radius: 12px; }
+.review { margin-top: 1.5rem; padding: 1.1rem 1.25rem 1.25rem; border-radius: 12px; }
 .review__title { display: flex; gap: 0.4rem; align-items: center; margin: 0; font-size: var(--step-1); font-weight: 500; color: var(--brass); line-height: calc(var(--line) * 1.4); }
 .review__muted { color: var(--paper-dim); margin: 0.3rem 0 0.6rem; }
 .review__score { font-size: var(--step-1); font-weight: 700; margin: 0.3rem 0 0.6rem; }
 .review__count { margin: 0.2rem 0 0; color: var(--paper-dim); font-size: 0.8rem; }
 .review__q { margin: 0.3rem 0 0.7rem; font-size: var(--step-0); line-height: 1.55; }
 .review__opts { display: grid; gap: 0.4rem; }
-.opt { min-height: 44px; padding: 0.5rem 0.75rem; text-align: left; border-radius: 10px; border: 1px solid rgba(233, 226, 207, 0.18); background: var(--cover); color: var(--paper); font: 500 0.95rem var(--sans); cursor: pointer; }
+.opt { min-height: 44px; padding: 0.5rem 0.75rem; text-align: left; border-radius: 10px; border: 1px solid rgba(233, 226, 207, 0.18); background: var(--surface); color: var(--paper); font: 500 0.95rem var(--sans); cursor: pointer; }
 .opt--ok { border-color: var(--ink-gain); background: rgba(108, 191, 148, 0.15); }
 .opt--no { border-color: var(--ink-loss); background: rgba(216, 112, 95, 0.15); }
 </style>

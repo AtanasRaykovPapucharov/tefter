@@ -24,12 +24,11 @@ const lesson = LESSONS[props.id]
 .lesson {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.75rem;
-  margin: 1.75rem 0;
-  padding: 1rem 1.1rem;
-  border-left: 3px solid var(--brass);
-  background: rgba(201, 162, 76, 0.07);
-  border-radius: 0 10px 10px 0;
+  gap: 0.85rem;
+  /* a margin note: no box, just a thin brass line, like a pencil mark */
+  margin: 2.25rem 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  border-left: 2px solid rgba(201, 162, 76, 0.55);
 }
 .lesson__icon {
   color: var(--brass);
@@ -54,8 +53,8 @@ const lesson = LESSONS[props.id]
 .lesson__formula {
   margin: 0.6rem 0 0;
   padding: 0.4rem 0.6rem;
-  background: rgba(20, 23, 49, 0.6);
-  border-radius: 6px;
+  background: var(--surface);
+  border-radius: var(--radius-s);
   font-weight: 500;
   color: var(--brass);
 }

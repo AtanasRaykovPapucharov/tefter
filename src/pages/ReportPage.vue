@@ -7,6 +7,7 @@ import { useLocalized } from 'src/composables/useLocalized'
 import { useStoryText } from 'src/composables/useStoryText'
 import { PASSAGES, CHAPTERS } from 'src/story'
 import { LESSONS, LESSON_ORDER } from 'src/story/lessons'
+import { QUIZ } from 'src/story/quiz'
 
 const game = useGameStore()
 const $q = useQuasar()
@@ -37,10 +38,16 @@ function asText() {
     `${t('report.tasks')}: ${counts.value.firstTry} ${t('report.firstTry')}, ${counts.value.later} ${t('report.later')}, ${counts.value.revealed} ${t('report.revealed')}`,
     ...tasks.value.map((x) => `  - ${x.prompt} (${t('report.attempts')}: ${x.attempts}, ${t(`report.${x.result}`)})`),
     `${t('report.lessons')}: ${game.lessons.length}/${LESSON_ORDER.length} — ${game.lessons.map((l) => tx(LESSONS[l].title)).join(', ')}`,
+    ...(game.quiz?.pre || game.quiz?.post ? [`${t('quiz.report')}: ${quizLine.value}`] : []),
     `${t('report.endingLabel')}: ${game.ending ? t(`ending.${game.ending}`) : t('report.noEnding')} (${money(game.netWorth)})`,
   ]
   return lines.join('\n')
 }
+const quizLine = computed(() => {
+  const q = game.quiz || {}
+  const f = (x) => (x ? `${x.score} / ${QUIZ.length}` : '—')
+  return `${t('quiz.beforeLabel')} ${f(q.pre)}, ${t('quiz.afterLabel')} ${f(q.post)}`
+})
 const print = () => window.print()
 
 async function copy() {
@@ -68,6 +75,10 @@ async function copy() {
         <div><dt>{{ t('report.endingLabel') }}</dt><dd>{{ game.ending ? t(`ending.${game.ending}`) : t('report.noEnding') }}</dd></div>
         <div><dt>{{ t('ending.finalWorth') }}</dt><dd class="tabular">{{ money(game.netWorth) }}</dd></div>
         <div><dt>{{ t('report.lessons') }}</dt><dd class="tabular">{{ game.lessons.length }} / {{ LESSON_ORDER.length }}</dd></div>
+        <div v-if="game.quiz?.pre || game.quiz?.post">
+          <dt>{{ t('quiz.report') }}</dt>
+          <dd class="tabular">{{ quizLine }}</dd>
+        </div>
       </dl>
 
       <h2 class="report__sub serif">{{ t('report.chapters') }}</h2>
@@ -127,7 +138,7 @@ async function copy() {
 .report__facts div {
   padding: 0.75rem;
   border-radius: 10px;
-  background: var(--cover);
+  background: var(--surface);
 }
 .report__facts dt {
   font-size: var(--step--1);

@@ -1,8 +1,25 @@
+import { quizScore } from 'src/story/quiz'
 import { defineStore } from 'pinia'
 import { PASSAGES, FIRST_PASSAGE, STARTING_STATE, chapterById } from 'src/story'
 import { EVENTS } from 'src/story/events'
 import { earnedStamps } from 'src/story/stamps'
 import * as engine from 'src/story/engine'
+import { gbh } from 'src/gbh'
+
+/**
+ * Game Book Hub: what the parent's report, the endings collection and the
+ * certificate are made of. Without a subscription these calls do nothing;
+ * a broken hub must never break the book.
+ */
+const hub = (fn) => {
+  try {
+    const r = fn()
+    if (r && typeof r.catch === 'function') r.catch(() => {})
+  } catch {
+    /* the book goes on */
+  }
+}
+
 
 const SAVE_KEY = 'tefter:save:v2'
 // Kept across games
@@ -54,6 +71,7 @@ const freshState = (difficulty = 'normal', seed = 1) => ({
   pendingMonth: null, // { nextChapterId, report, eventId, step, optionIndex }
   changes: null, // { title, items, entries } shown in the animated change dialog
   ending: null,
+  quiz: { pre: null, post: null }, // the seven money questions: { score, answers } before and after the book
   // Re-reading a finished chapter: the real game is kept here and comes back unchanged
   reread: null, // { chapterId, returnTo, saved }
 })
@@ -198,8 +216,10 @@ export const useGameStore = defineStore('game', {
     enter(passageId) {
       const p = PASSAGES[passageId]
       if (!p) return
+      const firstTime = !this.visited.includes(passageId)
       this.$patch(engine.enterPassage(this.$state, p))
       this.passageId = passageId
+      if (firstTime && !this.reread && chapterById(p.chapterId)?.start === passageId) hub(() => gbh.chapter(p.chapterId))
       if (!this.visited.includes(passageId)) this.visited.push(passageId)
       if (!this.pagesSeen.includes(passageId)) {
         this.pagesSeen.push(passageId)
@@ -267,15 +287,34 @@ export const useGameStore = defineStore('game', {
     },
 
     answer(task, raw) {
+      const cleared = (t) => Boolean(t && (t.solved || t.revealed))
+      // a value, not the object: $patch updates the task's object in place
+      const wasCleared = cleared(this.tasks[task.id])
       const res = engine.attemptTask(this.$state, task, raw, this.passage?.chapterId, this.passageVars)
       this.$patch(res.state)
+      if (!this.reread && !wasCleared && cleared(this.tasks[task.id])) hub(() => gbh.task(task.id, this.tasks[task.id].solved))
       this.save()
       return res
+    },
+
+    /** The money questions before or after the book. After it, the score also goes into the history. */
+    takeQuiz(kind, answers) {
+      if (this.reread || !['pre', 'post'].includes(kind)) return
+      this.quiz = { pre: null, post: null, ...this.quiz, [kind]: { score: quizScore(answers), answers: [...answers] } }
+      const h = this.history.find((x) => x.seed === this.seed)
+      if (kind === 'post' && h) {
+        h.quizPre = this.quiz.pre?.score ?? null
+        h.quizPost = this.quiz.post.score
+        writeList(HISTORY_KEY, this.history)
+      }
+      this.save()
     },
 
     /** One line in the reader's history, written once per finished game. */
     recordGame(ending) {
       if (this.history.some((h) => h.seed === this.seed && h.ending === ending)) return
+      hub(() => gbh.ending(ending))
+      hub(() => gbh.complete(engine.gameScore(this.tasks)))
       const tasks = Object.values(this.tasks)
       const route = ['routeTrader', 'routeInvestor', 'routeEntrepreneur'].find((r) => this.flags[r]) || null
       this.history.unshift({

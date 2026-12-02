@@ -115,7 +115,7 @@ export default {
         {
           text: L('Не сега: парите ще трябват за есенните книги', 'Not now: the money will be needed for autumn books'),
           to: 'ch5-skip',
-          effects: { knowledge: 1 },
+          effects: { knowledge: 1, flags: { skippedFund: true } },
         },
       ],
     },

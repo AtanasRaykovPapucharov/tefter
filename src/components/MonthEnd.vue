@@ -215,7 +215,7 @@ function confirm() {
   font-weight: 700;
 }
 .statement {
-  padding: 0.5rem 1rem 0.75rem calc(2.25rem + 0.75rem);
+  padding: 0.5rem 1rem 0.75rem 1.25rem;
   border-radius: 10px;
 }
 .statement__title {
@@ -256,10 +256,10 @@ function confirm() {
   grid-template-columns: auto 1fr;
   gap: 0.75rem;
   margin-top: 1.5rem;
-  padding: 1rem;
-  border: 1px solid rgba(201, 162, 76, 0.35);
-  border-radius: 12px;
-  background: rgba(31, 35, 80, 0.6);
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-m);
+  /* the month's news, lit a little warmer than the rest */
+  background: linear-gradient(160deg, rgba(201, 162, 76, 0.1), rgba(126, 138, 230, 0.06));
 }
 .event__icon {
   color: var(--brass);
@@ -283,12 +283,16 @@ function confirm() {
   min-height: 48px;
   text-align: left;
   color: var(--paper);
-  background: var(--cover);
-  border: 1px solid rgba(233, 226, 207, 0.15);
-  border-left: 3px solid var(--brass);
-  border-radius: 4px 10px 10px 4px;
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-s);
   font: 1rem/1.35 var(--serif);
   cursor: pointer;
+  transition: background 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.event__option:hover {
+  background: var(--surface-2);
+  transform: translateX(3px);
 }
 .event__option span {
   color: var(--brass);
@@ -337,7 +341,7 @@ function confirm() {
   gap: 0.6rem;
   align-items: center;
   padding: 0.6rem 0.75rem;
-  background: var(--cover);
+  background: var(--surface);
   border-radius: 10px;
 }
 .envelope__icon {

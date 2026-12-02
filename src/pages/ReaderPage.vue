@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
@@ -17,6 +17,8 @@ import MonthEnd from 'components/MonthEnd.vue'
 import { openTools } from 'src/composables/useToolsWindow'
 import TenYears from 'components/TenYears.vue'
 import StampGrid from 'components/StampGrid.vue'
+import MoneyQuiz from 'components/MoneyQuiz.vue'
+import { QUIZ } from 'src/story/quiz'
 
 const ENDING_ICON = { owner: 'key', cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
 
@@ -35,6 +37,7 @@ const nextChapter = computed(() => (p.value?.end ? chapterById(nextChapterId(gam
 const ending = computed(() => p.value?.end?.ending || null)
 const stampsThisGame = computed(() => (ending.value ? earnedStamps(game.$state) : []))
 const totalPages = Object.keys(PASSAGES).length
+const quizOpen = ref(false)
 
 function backToGame() {
   game.endReread()
@@ -53,8 +56,10 @@ watch(
 
 <template>
   <q-page class="reader">
+    <!-- A gentle page turn between passages (instant with reduced motion) -->
+    <Transition name="turn" mode="out-in">
     <!-- End of month: statement, event, envelopes -->
-    <article v-if="game.pendingMonth" class="page">
+    <article v-if="game.pendingMonth" key="month" class="page">
       <MonthEnd />
     </article>
 
@@ -78,7 +83,10 @@ watch(
       </div>
 
       <div v-if="p.tools" class="page__tools">
-        <q-btn v-for="tool in p.tools" :key="tool" outline no-caps color="info" icon="construction" :label="`${t('tools.open')}: ${t(`tools.${tool}`)}`" @click="openTools(tool)" />
+        <button v-for="tool in p.tools" :key="tool" type="button" class="tool-chip" @click="openTools(tool)">
+          <q-icon name="construction" size="16px" />
+          {{ t('tools.open') }}: {{ t(`tools.${tool}`) }}
+        </button>
       </div>
 
       <LessonNote v-if="p.lesson" :id="p.lesson" />
@@ -110,6 +118,22 @@ watch(
             <div><dt>{{ t('ledger.knowledge') }}</dt><dd>{{ game.knowledge }}</dd></div>
             <div><dt>{{ t('ending.pages') }}</dt><dd>{{ game.lessons.length }} / {{ LESSON_ORDER.length }}</dd></div>
           </dl>
+
+          <!-- the same seven questions as before the book -->
+          <div class="ending__quiz">
+            <template v-if="game.quiz?.post">
+              <q-icon name="quiz" size="22px" />
+              <p>
+                {{ game.quiz.pre ? t('quiz.compare', { a: game.quiz.pre.score, b: game.quiz.post.score, total: QUIZ.length }) : t('quiz.result', { b: game.quiz.post.score, total: QUIZ.length }) }}
+              </p>
+            </template>
+            <template v-else>
+              <q-icon name="quiz" size="22px" />
+              <p>{{ game.quiz?.pre ? t('quiz.afterPre', { a: game.quiz.pre.score, total: QUIZ.length }) : t('quiz.after') }}</p>
+              <q-btn unelevated no-caps color="primary" text-color="dark" :label="t('quiz.start')" @click="quizOpen = true" />
+            </template>
+            <MoneyQuiz v-model="quizOpen" kind="post" :before="game.quiz?.pre?.score ?? null" @done="(a) => game.takeQuiz('post', a)" />
+          </div>
 
           <TenYears />
 
@@ -148,25 +172,38 @@ watch(
         </template>
       </section>
     </article>
+    </Transition>
   </q-page>
 </template>
 
 <style scoped>
 .reader {
-  padding: 1.5rem 1.25rem calc(3rem + env(safe-area-inset-bottom, 0px));
+  padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+/* page turn */
+.turn-enter-active,
+.turn-leave-active {
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.turn-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.turn-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 .page {
   max-width: 38rem;
   margin: 0 auto;
 }
 .page__chapter {
-  /* "Chapter 3": a small label, like in a printed book */
+  /* "Chapter 3": a small label in sentence case, like in a printed book */
   margin: 0;
-  color: var(--paper-dim);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: var(--brass);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .page__title {
   /* the chapter title: smaller than before and in brass, so the text leads */
@@ -179,22 +216,19 @@ watch(
 }
 .page__title--small {
   /* later pages: a quiet running head */
-  margin-bottom: 1rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid rgba(201, 162, 76, 0.2);
+  margin: 0.15rem 0 1.75rem;
   font-size: var(--step-0);
   font-style: italic;
   color: var(--paper-dim);
-  margin-bottom: 1.25rem;
 }
 .page__text {
-  font-size: 1.2rem;
-  line-height: 1.75;
-  color: var(--paper);
+  font-size: var(--read);
+  line-height: 1.8;
+  color: #efe9da;
   outline: none;
 }
 .page__text p {
-  margin: 0 0 1.1em;
+  margin: 0 0 1.2em;
   text-wrap: pretty;
 }
 /* verses and the letter: italic, line by line, set in from the margin */
@@ -202,7 +236,7 @@ watch(
   white-space: pre-line;
   font-style: italic;
   padding-left: 1.25rem;
-  border-left: 2px solid rgba(201, 162, 76, 0.4);
+  border-left: 1px solid rgba(201, 162, 76, 0.35);
   color: var(--paper);
 }
 .page__text--opening p:first-child::first-letter {
@@ -217,7 +251,24 @@ watch(
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0 0 1rem;
+  margin: 0.25rem 0 1.5rem;
+}
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(169, 185, 236, 0.1);
+  color: var(--moon);
+  font: 500 0.92rem var(--sans);
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.tool-chip:hover {
+  background: rgba(169, 185, 236, 0.18);
 }
 .reread {
   display: flex;
@@ -263,7 +314,7 @@ watch(
 }
 .chapter-end__stats div {
   padding: 0.75rem;
-  background: var(--cover);
+  background: var(--surface);
   border-radius: 10px;
 }
 .chapter-end__stats dt {
@@ -331,5 +382,27 @@ watch(
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+}
+.ending__quiz {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1.25rem 0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  text-align: left;
+}
+.ending__quiz .q-icon {
+  color: var(--brass);
+}
+.ending__quiz p {
+  margin: 0;
+  line-height: 1.45;
+}
+.ending__quiz .q-btn {
+  grid-column: 1 / -1;
+  min-height: 44px;
 }
 </style>

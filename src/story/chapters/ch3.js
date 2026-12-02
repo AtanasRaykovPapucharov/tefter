@@ -117,7 +117,7 @@ export default {
       choices: [
         {
           text: L('Задръж ги до падежа', 'Hold them to maturity'),
-          to: 'ch3-prices',
+          to: 'ch3-vat',
           requiresTask: true,
           // counted at today's market price; it climbs back to the face value by maturity
           effects: (v) => ({
@@ -129,11 +129,41 @@ export default {
         },
         {
           text: L('Продай ги сега на пазара', 'Sell them now on the market'),
-          to: 'ch3-prices',
+          to: 'ch3-vat',
           requiresTask: true,
           effects: (v) => ({ cash: v.price, flags: { bondsSold: true }, ledger: L('Облигациите на дядо, продадени под номинала', 'Grandpa’s bonds, sold below face value') }),
         },
       ],
+    },
+
+    // ── VAT: what part of the price belongs to the state ────────────────────
+    'ch3-vat': {
+      vars: (rand, level) => {
+        const price = level === 'easy' ? pickFrom(rand, [12, 24]) : pickFrom(rand, [18, 24, 30, 36])
+        return { price, net: price / 1.2, vat: price / 6, wrong: Math.round(price * 20) / 100 }
+      },
+      text: [
+        L(
+          'До касата Нела продава и тефтери, като този на дядо. Един струва {price} €, с включен ДДС от 20%. Куриерът, който чака подпис, подхвърля: „ДДС-то значи е 20% от цената, нали?“',
+          'Next to the till Nella also sells notebooks like grandpa’s. One costs {price} €, including 20% VAT. The courier waiting for a signature remarks: “So the VAT is 20% of the price, right?”',
+        ),
+      ],
+      lesson: 'vat',
+      task: {
+        id: 'ch3-vat',
+        tool: 'calc',
+        prompt: L('Колко евро от цената на един тефтер са ДДС?', 'How many euros of a notebook’s price are VAT?'),
+        answer: (v) => v.vat,
+        tolerance: 0.05,
+        unit: '€',
+        hint: L('ДДС е 20% от цената без ДДС. Цената без ДДС е {price} ÷ 1,2.', 'VAT is 20% of the price before VAT. The price before VAT is {price} ÷ 1.2.'),
+        explain: L(
+          '{price} ÷ 1,2 = {net} € е цената без ДДС, а ДДС е {vat} €. Не {wrong} €: двайсетте процента са от цената преди данъка, не от крайната. Тези пари не са на книжарницата. Тя само ги събира за държавата.',
+          '{price} ÷ 1.2 = {net} € is the price before VAT, and the VAT is {vat} €. Not {wrong} €: the twenty percent is of the price before tax, not of the final one. That money isn’t the shop’s. It only collects it for the state.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [{ text: L('Обърни страницата', 'Turn the page'), to: 'ch3-prices', requiresTask: true }],
     },
 
     'ch3-prices': {

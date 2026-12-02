@@ -2,13 +2,14 @@ import { L } from '../helpers.js'
 import { cents, monthlySaving, mortgagePayment } from '../../finance/formulas.js'
 import { pickFrom } from '../engine.js'
 
-// Net worth thresholds for the endings (calibrated by tests/story.test.mjs)
-export const THRIVE_FROM = 4300
-export const SURVIVE_FROM = 3000
+// Net worth thresholds for the endings (calibrated by tests/story.test.mjs;
+// lowered by 300 € when the profit tax, about 313 € on average, came in)
+export const THRIVE_FROM = 4000
+export const SURVIVE_FROM = 2700
 // A working café counts for a lot: it earns every month from now on
-export const CAFE_FROM = 3800
+export const CAFE_FROM = 3500
 // Owning needs more than thriving: a plan and real strength
-export const OWNER_FROM = 5200
+export const OWNER_FROM = 4900
 
 /** The reader's average monthly profit (what Orrin reads in the ledger). */
 const avgProfit = (state) => {
@@ -73,6 +74,30 @@ const epilogue = {
 epilogue.partner = {
   if: { flag: 'partnerTeo' },
   text: L('Тео внася своята част всеки месец, точно на първо число. Сам си е направил тефтер.', 'Teo pays in his share every month, right on the first. He has made himself a ledger.'),
+}
+epilogue.closedTrading = {
+  if: { flag: 'closedTrading' },
+  text: L('Дневникът на търговеца стои до тефтера на дядо. Сметката е затворена, но Нела още записва сделките, които би направила. Тренировката е безплатна.', 'The trader’s journal sits next to grandpa’s ledger. The account is closed, but Nella still writes down the trades she would have made. Practice is free.'),
+}
+epilogue.keepTrading = {
+  if: { flag: 'keepTrading' },
+  text: L('Нела търгува по малко, всеки път със стоп. Веднъж в месеца Одил преглежда дневника ѝ, без да казва нищо.', 'Nella trades a little, always with a stop. Once a month Odile reads her journal without saying a word.'),
+}
+epilogue.reinvested = {
+  if: { flag: 'reinvested' },
+  text: L('Изплащанията от фонда се връщат обратно в него. Сложната лихва от глава 2 вече работи сама.', 'The fund’s payments go back into it. The compound interest from chapter 2 now works on its own.'),
+}
+epilogue.monthlyPlan = {
+  if: { flag: 'monthlyPlan' },
+  text: L('На първата страница на новия тефтер пише само: „50 € всеки месец“.', 'The first page of the new ledger says only: “50 € every month”.'),
+}
+epilogue.bundle = {
+  if: { flag: 'bundle' },
+  text: L('В събота комплектът „книга и кафе“ свършва до обяд.', 'On Saturdays the “book and coffee” deal sells out by noon.'),
+}
+epilogue.hostedScam = {
+  if: { flag: 'hostedScam' },
+  text: L('Понякога някой клиент още пита дали „Бялата сова“ има нещо общо със „Златен кръг“.', 'Now and then a customer still asks whether the White Owl had anything to do with Golden Circle.'),
 }
 // The cousin from the prologue laughs again — this time with her
 epilogue.cousin = {
@@ -159,7 +184,45 @@ export default {
         ),
         reward: { knowledge: 2 },
       },
-      choices: [{ text: L('Отвори писмото от господин Орин', 'Open the letter from Mr. Orrin'), to: 'ch7-offer', requiresTask: true }],
+      choices: [{ text: L('Отвори писмото от господин Орин', 'Open the letter from Mr. Orrin'), to: 'ch7-tax', requiresTask: true }],
+    },
+
+    // ── Tax on the profit ────────────────────────────────────────────────────
+    'ch7-tax': {
+      vars: (rand, level, state) => {
+        const total = (state.monthLog || []).reduce((sum, m) => sum + m.profit, 0)
+        const base = Math.max(0, total)
+        return { total, base, tax: Math.round(base * 10) / 100 }
+      },
+      text: [
+        L(
+          'Под отчета дядо е оставил още един ред, подчертан с червено: „Данъкът — преди всичко друго.“ Книжарницата е изкарала {base} € печалба за половин година. Данъкът върху печалбата е 10%.',
+          'Under the report grandpa left one more line, underlined in red: “Tax — before anything else.” The shop made {base} € profit in half a year. The tax on profit is 10%.',
+        ),
+      ],
+      lesson: 'profitTax',
+      task: {
+        id: 'ch7-profit-tax',
+        tool: 'calc',
+        prompt: L('Колко евро данък върху печалбата трябва да плати книжарницата?', 'How many euros of profit tax does the shop owe?'),
+        answer: (v) => v.tax,
+        tolerance: 0.5,
+        unit: '€',
+        hint: L('10% от {base} €', '10% of {base} €'),
+        explain: L(
+          '{base} × 10% = {tax} €. Данъкът се плаща от печалбата, не от продажбите: ако книжарницата беше на загуба, нямаше да дължи нищо. Затова разходите се записват грижливо, всеки един.',
+          '{base} × 10% = {tax} €. The tax is on profit, not on sales: if the shop had made a loss, it would owe nothing. That’s why every expense is written down carefully.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        {
+          text: L('Плати данъка', 'Pay the tax'),
+          to: 'ch7-offer',
+          requiresTask: true,
+          effects: (v) => (v.tax > 0 ? { cash: -v.tax, flags: { paidTax: true }, ledger: L('Данък върху печалбата', 'Profit tax') } : { flags: { paidTax: true } }),
+        },
+      ],
     },
 
     // ── Rent or own? ─────────────────────────────────────────────────────────
@@ -210,24 +273,190 @@ export default {
       choices: [
         {
           text: L('Приеми: отваря отделна сметка „Помещение“ още днес', 'Accept: open a separate “Premises” account today'),
-          to: 'ch7-monday',
+          to: 'ch7-own',
           requiresTask: true,
           effects: { flags: { ownerPlan: true }, trust: { odile: 1 } },
         },
         {
           text: L('Предложи на Тео да стане съдружник и да спестяват заедно', 'Ask Teo to become a partner and save together'),
-          to: 'ch7-monday',
+          to: 'ch7-own',
           requiresTask: true,
           if: { minTrust: { teo: 2 } },
           effects: { flags: { ownerPlan: true, partnerTeo: true }, trust: { teo: 1 } },
         },
         {
           text: L('Остани под наем: парите да работят в книжарницата', 'Stay a tenant: let the money work in the shop'),
-          to: 'ch7-monday',
+          to: 'ch7-own',
           requiresTask: true,
           effects: { flags: { renter: true } },
         },
       ],
+    },
+
+    // ── The reader's own page: the path chosen in chapter 4 comes back ────
+    'ch7-own': {
+      text: [
+        L(
+          'Преди да заспи, Нела отваря тефтера на своята страница, онази, която избра, когато беше прочетена половината книга. Утре Орин ще я пита и за нея.',
+          'Before going to sleep, Nella opens the ledger at her own page, the one she chose halfway through the book. Tomorrow Orrin will ask about it too.',
+        ),
+      ],
+      choices: [
+        { text: L('Прегледай дневника на търговеца', 'Review the trader’s journal'), if: { flag: 'routeTrader' }, to: 'ch7-journal' },
+        { text: L('Погледни кошницата', 'Look at the basket'), if: { flag: 'routeInvestor', notFlag: 'panicSold', anyFlag: ['indexFund'] }, to: 'ch7-basket' },
+        { text: L('Погледни кошницата', 'Look at the basket'), if: { flag: 'routeInvestor', anyFlag: ['panicSold', 'lunaTech', 'skippedFund'] }, to: 'ch7-basket-empty' },
+        { text: L('Пресметни кафенето', 'Work out the café'), if: { flag: ['routeEntrepreneur', 'cafe'] }, to: 'ch7-counter' },
+        { text: L('Погледни ъгъла на дядо', 'Look at grandpa’s corner'), if: { flag: 'routeEntrepreneur', notFlag: 'cafe' }, to: 'ch7-corner' },
+      ],
+    },
+
+    'ch7-journal': {
+      // the real account if there is one, otherwise the practice account
+      vars: (rand, level, state) => {
+        const real = Boolean(state.flags?.realAccount)
+        const start = real ? 300 : state.vars?.['ch4-plan']?.account ?? 2000
+        const now = Math.round(real ? state.stocks || 0 : state.paper || 0)
+        return { start, now, ret: Math.round(((now - start) / start) * 1000) / 10, kind: real ? L('Истинската', 'real') : L('Тренировъчната', 'practice') }
+      },
+      text: [
+        L(
+          'Дневникът на търговеца е изписан до последната страница. {kind} сметка започна с {start} €. Днес в нея има {now} €.',
+          'The trader’s journal is filled to the last page. The {kind} account started with {start} €. Today it holds {now} €.',
+        ),
+      ],
+      task: {
+        id: 'ch7-return',
+        tool: 'calc',
+        prompt: L('Каква е доходността на сметката в проценти? (Може да е отрицателна.)', 'What is the account’s return in percent? (It can be negative.)'),
+        answer: (v) => v.ret,
+        tolerance: 0.5, // a whole percent is fine
+        unit: '%',
+        hint: L('(Сега − Начало) ÷ Начало × 100: ({now} − {start}) ÷ {start} × 100', '(Now − Start) ÷ Start × 100: ({now} − {start}) ÷ {start} × 100'),
+        explain: L(
+          '({now} − {start}) ÷ {start} × 100 = {ret}%. За сравнение: световният индексен фонд носи средно около 3,5% за половин година, без нито една безсънна нощ. Търговията трябва да бие това, за да си струва времето.',
+          '({now} − {start}) ÷ {start} × 100 = {ret}%. For comparison: the world index fund returns about 3.5% in half a year on average, without a single sleepless night. Trading has to beat that to be worth the time.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        {
+          text: L('Затвори истинската сметка и прехвърли парите в аварийния фонд', 'Close the real account and move the money into the emergency fund'),
+          if: { flag: 'realAccount' },
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: (v, s) => ({ stocks: -(s.stocks || 0), savings: s.stocks || 0, trust: { odile: 1 }, flags: { closedTrading: true }, ledger: L('Сметката за търговия → авариен фонд', 'Trading account → emergency fund') }),
+        },
+        {
+          text: L('Продължи да търгуваш, по същите правила', 'Keep trading, by the same rules'),
+          if: { flag: 'realAccount' },
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: { flags: { keepTrading: true } },
+        },
+        {
+          text: L('Остани на тренировъчната сметка, докато не завършиш училище', 'Stay on the practice account until you finish school'),
+          ifNot: { flag: 'realAccount' },
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: { knowledge: 1, flags: { patientTrader: true } },
+        },
+      ],
+    },
+
+    'ch7-basket': {
+      vars: (rand, level, state) => {
+        const value = Math.round(state.stocks || 0)
+        return { value, pay: Math.round(value * 0.01) }
+      },
+      text: [
+        L(
+          'Индексният фонд струва {value} €. В плика от брокера пише, че фондът изплаща два пъти в годината по 1% от стойността си.',
+          'The index fund is worth {value} €. A letter from the broker says the fund pays out 1% of its value twice a year.',
+        ),
+      ],
+      lesson: 'dividends',
+      task: {
+        id: 'ch7-dividend',
+        tool: 'calc',
+        prompt: L('Колко евро е изплащането този път?', 'How many euros is this payment?'),
+        answer: (v) => v.pay,
+        tolerance: 0.5,
+        unit: '€',
+        hint: L('1% от {value} €', '1% of {value} €'),
+        explain: L(
+          '{value} × 1% = {pay} €. Малко е. Но ако се връща във фонда, следващото изплащане е върху повече пари, и така десетилетия наред.',
+          '{value} × 1% = {pay} €. It’s small. But if it goes back into the fund, the next payment is on more money, and so on for decades.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        {
+          text: L('Вложи го обратно във фонда', 'Put it back into the fund'),
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: (v) => ({ stocks: v.pay, flags: { reinvested: true }, ledger: L('Дивидент, вложен обратно', 'Dividend reinvested') }),
+        },
+        {
+          text: L('Вземи го в брой', 'Take it in cash'),
+          to: 'ch7-monday',
+          requiresTask: true,
+          effects: (v) => ({ cash: v.pay, ledger: L('Дивидент от фонда', 'Fund dividend') }),
+        },
+      ],
+    },
+
+    'ch7-basket-empty': {
+      text: [
+        L(
+          'Кошницата на дядо е празна. Одил не я коментира. Само оставя на страницата едно число: 50. „Петдесет евро всеки месец, от първата заплата нататък. Без да гледаш графиките. След десет години ще ми благодариш.“',
+          'Grandpa’s basket is empty. Odile doesn’t comment. She just leaves one number on the page: 50. “Fifty euros every month, from your first pay onwards. Without watching the charts. In ten years you’ll thank me.”',
+        ),
+      ],
+      choices: [{ text: L('Запиши числото', 'Write down the number'), to: 'ch7-monday', effects: { knowledge: 1, flags: { monthlyPlan: true } } }],
+    },
+
+    'ch7-counter': {
+      vars: (rand, level, state) => {
+        const cafe = state.vars?.['ch5e-start'] || { cost: 800, margin: 2 }
+        const cups = pickFrom(rand, [140, 160, 180])
+        const profit = Math.round(cups * cafe.margin * 100) / 100
+        return { cups, margin: cafe.margin, cost: cafe.cost, profit, months: Math.ceil(cafe.cost / profit) }
+      },
+      text: [
+        L(
+          'На отделна страница Нела води кафенето. Този месец е продала {cups} кафета. Всяко ѝ носи {margin} € отгоре.',
+          'Nella keeps the café on a separate page. This month she sold {cups} coffees. Each one brings her {margin} € over its cost.',
+        ),
+      ],
+      task: {
+        id: 'ch7-cafe',
+        tool: 'calc',
+        prompt: L('Колко евро е спечелило кафенето този месец (преди заплати)?', 'How many euros did the café make this month (before wages)?'),
+        answer: (v) => v.profit,
+        tolerance: 0.5,
+        unit: '€',
+        hint: L('{cups} × {margin}', '{cups} × {margin}'),
+        explain: L(
+          '{cups} × {margin} = {profit} €. При това темпо машината за {cost} € се изплаща за около {months} месеца. След това кафенето печели всеки месец.',
+          '{cups} × {margin} = {profit} €. At this pace the {cost} € machine pays for itself in about {months} months. After that the café earns every month.',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [
+        { text: L('Направи съботен комплект „книга и кафе“', 'Start a Saturday “book and coffee” deal'), to: 'ch7-monday', requiresTask: true, effects: { flags: { bundle: true } } },
+        { text: L('Остави всичко както е', 'Leave everything as it is'), to: 'ch7-monday', requiresTask: true },
+      ],
+    },
+
+    'ch7-corner': {
+      text: [
+        L(
+          'Ъгълът, който дядо пазеше „за нещо хубаво“, още чака. Нела не съжалява, че не е бързала. Записва в тефтера: „Кафене: когато има резерв за машината и за лош месец.“',
+          'The corner grandpa kept “for something nice” is still waiting. Nella doesn’t regret not rushing. She writes in the ledger: “Café: when there’s a reserve for the machine and for a bad month.”',
+        ),
+      ],
+      extra: [{ if: { flag: 'teaCorner' }, text: L('Чайникът на щанда вече има своите редовни клиенти.', 'The kettle on the counter already has its regulars.') }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch7-monday', effects: { flags: { cafeLater: true } } }],
     },
 
     'ch7-monday': {

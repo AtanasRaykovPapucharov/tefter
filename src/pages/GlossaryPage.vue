@@ -75,7 +75,7 @@ const unlocked = (id) => game.lessons.includes(id)
   gap: 1rem;
 }
 .sheet {
-  padding: 0.5rem 1rem 1rem calc(2.25rem + 0.75rem);
+  padding: 0.5rem 1rem 1rem 1.25rem;
   border-radius: 6px 12px 12px 6px;
 }
 .sheet__title {

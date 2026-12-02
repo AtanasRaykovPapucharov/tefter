@@ -100,9 +100,13 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   width: min(100vw, 560px);
   max-height: 85vh;
   overflow: auto;
-  padding: 0.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px)) calc(2.25rem + 0.75rem);
-  border-radius: 18px 18px 0 0;
-  box-shadow: 0 -20px 40px rgba(0, 0, 0, 0.45);
+  padding: 0.5rem 1.35rem calc(1.35rem + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  /* a sheet of the ledger, lit by the lamp (opaque: the page under it stays quiet) */
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(232, 190, 100, 0.12), transparent 70%),
+    #1d2150;
+  box-shadow: 0 -24px 60px rgba(4, 6, 20, 0.55);
 }
 .sheet__grip {
   width: 44px;
@@ -169,9 +173,9 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
   align-items: center;
   min-height: 44px;
   padding: 0.35rem 0.6rem;
-  border-radius: 10px;
-  background: rgba(20, 23, 49, 0.55);
-  animation: row-in 0.45s ease both;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  animation: row-in 0.45s var(--ease) both;
 }
 @keyframes row-in {
   from { opacity: 0; transform: translateX(18px); }

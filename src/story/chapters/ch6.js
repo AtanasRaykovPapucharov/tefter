@@ -38,6 +38,27 @@ export default {
       ],
       extra: [
         {
+          if: { flag: 'routeTrader' },
+          text: L(
+            'Нела мисли за дневника на Одил. Най-добрият търговец, когото познава, печели в по-малко от половината сделки. „Гарантирано всеки месец“ не съществува в нито един истински дневник.',
+            'Nella thinks of Odile’s journal. The best trader she knows wins fewer than half her trades. “Guaranteed every month” doesn’t exist in any real journal.',
+          ),
+        },
+        {
+          if: { flag: 'routeInvestor' },
+          text: L(
+            'Нела сравнява наум. Световният индексен фонд расте средно с около 7% на година, и то с години на спадове. Тук обещават {pct}% всеки месец.',
+            'Nella compares in her head. The world index fund grows by about 7% a year on average, with down years along the way. Here they promise {pct}% every month.',
+          ),
+        },
+        {
+          if: { flag: 'routeEntrepreneur' },
+          text: L(
+            'Нела знае колко кафета трябват, за да се изплати една машина. А тук никой не може да каже какво изобщо продава фирмата.',
+            'Nella knows how many coffees it takes to pay off one machine. Here nobody can even say what the company sells.',
+          ),
+        },
+        {
           if: { flag: 'fomo' },
           text: L(
             'Нела си спомня МЕГАМУН и как Тео тогава също казваше, че „този път е различно“.',
@@ -89,7 +110,59 @@ export default {
           to: 'ch6-report',
           effects: { knowledge: 2, trust: { teo: 1 }, shop: { reputation: 10 }, flags: { reported: true } },
         },
+        // only the trader asks for a track record
+        {
+          text: L('Поискай им дневника: всяка сделка, с дата и резултат', 'Ask for their journal: every trade, with a date and a result'),
+          if: { flag: 'routeTrader' },
+          to: 'ch6-journal',
+          effects: { knowledge: 1 },
+        },
+        // only a shop with a café has a room to rent out
+        {
+          text: L('Дай им кафенето за вечерна презентация срещу 200 € наем', 'Rent them the café for an evening presentation, for 200 €'),
+          if: { anyFlag: ['cafe', 'teaCorner'] },
+          to: 'ch6-venue',
+          effects: { cash: 200, flags: { hostedScam: true }, ledger: L('Наем за презентацията на „Златен кръг“', 'Rent for the “Golden Circle” presentation') },
+        },
       ],
+    },
+
+    'ch6-journal': {
+      text: [
+        L(
+          'Тео пита в чата на „Златен кръг“. Отговорът идва веднага: „Стратегията е тайна. Ето отзиви от доволни клиенти.“ Следват снимки на екрани с огромни печалби. Нито една загуба.',
+          'Teo asks in the Golden Circle chat. The answer comes at once: “The strategy is secret. Here are reviews from happy clients.” Then screenshots of huge profits. Not a single loss.',
+        ),
+        L(
+          'Нела отваря собствения си дневник. Половината редове в него са червени. „Истинският дневник винаги има загуби, Тео. Дневник без загуби е реклама.“',
+          'Nella opens her own journal. Half its lines are red. “A real journal always has losses, Teo. A journal without losses is an advert.”',
+        ),
+      ],
+      lesson: 'trackRecord',
+      choices: [
+        { text: L('Покажи на Тео сметката и откажи', 'Show Teo the calculation and refuse'), to: 'ch6-warn', effects: { trust: { teo: 1 }, flags: { skeptic: true } } },
+        {
+          text: L('Подай сигнал до финансовия регулатор', 'Report it to the financial regulator'),
+          to: 'ch6-report',
+          effects: { knowledge: 2, trust: { teo: 1 }, shop: { reputation: 10 }, flags: { reported: true } },
+        },
+      ],
+    },
+
+    'ch6-venue': {
+      text: [
+        L(
+          'Вечерта книжарницата е пълна с хора със златни значки. Говорителят обещава яхти. Нела брои 200-те евро и си казва, че тя само дава стаята под наем.',
+          'That evening the shop is full of people with golden badges. The speaker promises yachts. Nella counts the 200 euros and tells herself she is only renting out a room.',
+        ),
+        L(
+          'Две седмици по-късно „Златен кръг“ се срива. В новините снимката е от нейното кафене, с табелата на „Бялата сова“ зад говорителя. Хората не помнят кой ги е измамил. Помнят къде.',
+          'Two weeks later Golden Circle collapses. In the news, the photo is from her café, with the White Owl sign behind the speaker. People don’t remember who cheated them. They remember where.',
+        ),
+      ],
+      onEnter: { shop: { reputation: -25, customers: -20 } },
+      lesson: 'reputation',
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-payslip' }],
     },
 
     'ch6-bait': {
@@ -168,7 +241,7 @@ export default {
           ),
         },
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-payslip' }],
     },
 
     'ch6-collapse-news': {
@@ -178,7 +251,7 @@ export default {
           'The news says Golden Circle was a Ponzi scheme. Teo has lost everything, including the money of the six friends he brought in. Nella brings him tea and doesn’t say “I told you so”.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed', effects: { trust: { teo: 1 } } }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-payslip', effects: { trust: { teo: 1 } } }],
     },
 
     'ch6-warn': {
@@ -198,7 +271,7 @@ export default {
           ),
         },
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-payslip' }],
     },
 
     'ch6-report': {
@@ -208,7 +281,47 @@ export default {
           'Nella fills in the report on the financial regulator’s website and attaches the brochure. Two weeks later the commission publishes a warning about Golden Circle. Dozens of people don’t invest, and Teo manages to withdraw part of his money.',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-seed' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch6-payslip' }],
+    },
+
+    // ── Honest money: gross and net ─────────────────────────────────────────
+    'ch6-payslip': {
+      vars: (rand, level) => {
+        const gross = level === 'easy' ? pickFrom(rand, [400, 500]) : pickFrom(rand, [400, 450, 520, 600])
+        const ins = level === 'easy' ? 14 : 13.78 // the worker's social insurance, %
+        const contributions = Math.round(gross * ins) / 100
+        const tax = Math.round((gross - contributions) * 10) / 100 // 10% of what is left
+        return { gross, ins, contributions, tax, net: Math.round((gross - contributions - tax) * 100) / 100 }
+      },
+      text: [
+        L(
+          'След „Златен кръг“ Тео си намира работа в склад през съботите и неделите. Седмица по-късно влиза с първия си фиш за заплата. „Пише {gross} €, а получих по-малко! Крадат ли ме?“',
+          'After Golden Circle, Teo finds a weekend job at a warehouse. A week later he comes in with his first payslip. “It says {gross} €, but I got less! Are they robbing me?”',
+        ),
+        L(
+          'Нела чете фиша. Брутна заплата {gross} €. От нея се удържат {ins}% осигуровки за пенсия и здраве, а от остатъка 10% данък.',
+          'Nella reads the payslip. Gross pay {gross} €. {ins}% is taken for pension and health insurance, and 10% tax from what is left.',
+        ),
+      ],
+      lesson: 'payslip',
+      task: {
+        id: 'ch6-net',
+        tool: 'calc',
+        prompt: L('Колко евро получава Тео на ръка (нетна заплата)?', 'How many euros does Teo take home (net pay)?'),
+        answer: (v) => v.net,
+        tolerance: 0.5,
+        unit: '€',
+        hint: L(
+          'Първо осигуровките: {ins}% от {gross} €. После 10% данък от остатъка. Каквото остане, е нетното.',
+          'First the insurance: {ins}% of {gross} €. Then 10% tax on what is left. Whatever remains is the net pay.',
+        ),
+        explain: L(
+          'Осигуровки {contributions} €, данък {tax} €, на ръка {net} €. Никой не краде Тео: осигуровките са бъдещата му пенсия и лекарят, когато се разболее. Затова при обява за работа винаги питай: „Бруто или нето?“',
+          'Insurance {contributions} €, tax {tax} €, take-home {net} €. Nobody is robbing Teo: the insurance is his future pension and the doctor when he’s ill. That’s why with any job offer you ask: “Gross or net?”',
+        ),
+        reward: { knowledge: 2 },
+      },
+      choices: [{ text: L('Обясни му фиша', 'Explain the payslip to him'), to: 'ch6-seed', requiresTask: true, effects: { trust: { teo: 1 } } }],
     },
 
     // ── Grandpa's twelve words ────────────────────────────────────────────

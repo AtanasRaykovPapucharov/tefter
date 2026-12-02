@@ -272,6 +272,58 @@ export const LESSONS = {
       'Before you buy a share, look at six things: is it profitable, are sales growing, is cash left over (free cash flow), is the debt large, is the price reasonable (P/E), and is the dividend covered. A DCF valuation works out what the company’s future cash is worth today.',
     ),
   },
+  trackRecord: {
+    icon: 'history_edu',
+    title: L('Проверима история на резултатите', 'A track record you can check'),
+    body: L(
+      'Честният търговец или фонд показва всички резултати, с печалбите и със загубите, за години назад. Отзиви и снимки на печалби не са история на резултатите. Ако някой крие загубите си или казва, че стратегията е тайна, пред теб има реклама, не доказателство.',
+      'An honest trader or fund shows every result, gains and losses, for years back. Reviews and screenshots of profits are not a track record. If someone hides their losses or says the strategy is secret, you are looking at an advert, not evidence.',
+    ),
+  },
+  reputation: {
+    icon: 'storefront',
+    title: L('Репутацията е актив', 'Reputation is an asset'),
+    body: L(
+      'Репутацията не стои в баланса, но носи пари всеки месец: клиентите идват, защото ти вярват. Строи се с години и се губи за една вечер. Затова лесните пари от съмнителен клиент често излизат най-скъпи.',
+      'Reputation isn’t on the balance sheet, but it earns every month: customers come because they trust you. It takes years to build and one evening to lose. That’s why easy money from a doubtful client often turns out the most expensive.',
+    ),
+  },
+  dividends: {
+    icon: 'payments',
+    title: L('Дивиденти и реинвестиране', 'Dividends and reinvesting'),
+    body: L(
+      'Някои фондове и компании изплащат част от печалбата си на притежателите: дивидент. Ако го вложиш обратно, следващото изплащане е върху по-голяма сума. Това е сложната лихва от глава 2, само че с акции.',
+      'Some funds and companies pay part of their profit to their owners: a dividend. If you put it back in, the next payment is on a bigger sum. It’s the compound interest from chapter 2, only with shares.',
+    ),
+    formula: L('Изплащане = Стойност × Процент', 'Payment = Value × Rate'),
+  },
+  vat: {
+    icon: 'receipt_long',
+    title: L('ДДС: данъкът в цената', 'VAT: the tax inside the price'),
+    body: L(
+      'Данъкът върху добавената стойност се плаща от купувача, но се събира от магазина и отива при държавата. В цената на рафта той вече е вътре. При ставка 20% цената без ДДС е цената, разделена на 1,2, а ДДС е една шеста от крайната цена.',
+      'Value added tax is paid by the buyer, but collected by the shop and handed to the state. The shelf price already includes it. At a 20% rate, the price before VAT is the price divided by 1.2, and the VAT is one sixth of the final price.',
+    ),
+    formula: L('ДДС = Цена ÷ 1,2 × 20% = Цена ÷ 6', 'VAT = Price ÷ 1.2 × 20% = Price ÷ 6'),
+  },
+  payslip: {
+    icon: 'badge',
+    title: L('Бруто и нето', 'Gross and net'),
+    body: L(
+      'Брутната заплата е договорената. Нетната е тази, която получаваш на ръка, след осигуровките (за пенсия, здраве и безработица) и данъка върху доходите. Работодателят плаща и свои осигуровки отгоре, затова служителят му струва повече от брутото.',
+      'Gross pay is the agreed amount. Net pay is what you take home, after social insurance (pension, health, unemployment) and income tax. The employer also pays its own insurance on top, so an employee costs more than the gross.',
+    ),
+    formula: L('Нето = Бруто − Осигуровки − Данък', 'Net = Gross − Insurance − Tax'),
+  },
+  profitTax: {
+    icon: 'account_balance',
+    title: L('Данък върху печалбата', 'Tax on profit'),
+    body: L(
+      'Фирмите плащат данък не върху продажбите, а върху печалбата: приходите минус разходите. Затова всеки разход се записва с документ. Скриването на приходи е закононарушение и обикновено излиза по-скъпо от данъка.',
+      'Companies pay tax not on sales but on profit: income minus expenses. That’s why every expense is recorded with a receipt. Hiding income is against the law and usually costs more than the tax.',
+    ),
+    formula: L('Данък = Печалба × Ставка', 'Tax = Profit × Rate'),
+  },
 }
 
 export const LESSON_ORDER = Object.keys(LESSONS)

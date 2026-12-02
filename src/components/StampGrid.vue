@@ -39,7 +39,7 @@ const has = (id) => game.stampsEarned.includes(id)
   align-items: center;
   padding: 0.6rem 0.75rem;
   border-radius: 12px;
-  background: var(--cover);
+  background: var(--surface);
   opacity: 0.55;
 }
 .stamp--on {

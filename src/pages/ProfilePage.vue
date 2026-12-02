@@ -225,7 +225,7 @@ function clearAll() {
 .card {
   padding: 1rem;
   border-radius: 16px;
-  background: var(--cover);
+  background: var(--surface);
 }
 .card__title {
   margin: 0 0 0.6rem;
@@ -285,7 +285,7 @@ function clearAll() {
 .stats div {
   padding: 0.7rem 0.8rem;
   border-radius: 12px;
-  background: var(--cover);
+  background: var(--surface);
 }
 .stats dt {
   font-size: var(--step--1);

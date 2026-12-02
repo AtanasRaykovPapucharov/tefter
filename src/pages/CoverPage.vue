@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { ENDINGS } from 'src/story'
 import { STAMPS } from 'src/story/stamps'
+import MoneyQuiz from 'components/MoneyQuiz.vue'
 import Portrait from 'components/Portrait.vue'
 
 const CAST = ['nella', 'odile', 'teo', 'quill', 'juno']
@@ -13,13 +14,29 @@ import { useLocalized } from 'src/composables/useLocalized'
 const game = useGameStore()
 const router = useRouter()
 const $q = useQuasar()
-const { t } = useLocalized()
+const { t, tx } = useLocalized()
 const castLine = (who, i) => t(`cover.cast.${who}.${i}`)
 
 const canContinue = computed(() => game.started && game.visited.length > 0)
+const where = computed(() => {
+  const c = game.chapter
+  if (!c || game.ending) return ''
+  const label = c.number === 0 ? t('chapter.prologue') : t('chapter.label', { n: c.number })
+  return t('cover.where', { chapter: `${label}: ${tx(c.title)}`, month: Math.min(6, (game.month || 0) + 1) })
+})
 // Anyone who has played (now or before) already knows the prologue
 const hasPlayed = computed(() => canContinue.value || game.history.length > 0)
 const level = ref(game.difficulty || 'normal')
+
+// The seven money questions: before a new game, or early in the one being read
+const quizOpen = ref(false)
+const canQuiz = computed(() => !canContinue.value || (!game.quiz?.pre && !game.finishedChapters.some((c) => c !== 'ch0')))
+function quizDone(answers) {
+  if (canContinue.value) return game.takeQuiz('pre', answers)
+  game.newGame(level.value)
+  game.takeQuiz('pre', answers)
+  router.push('/read')
+}
 
 function start(skipPrologue = false) {
   game.newGame(level.value, { skipPrologue })
@@ -134,6 +151,12 @@ function restart() {
             class="cover__btn"
             @click="start(false)"
           />
+          <!-- where the game waits -->
+          <p v-if="canContinue && where" class="cover__where">{{ where }}</p>
+          <button v-if="canQuiz" type="button" class="cover__quiz" @click="quizOpen = true">
+            <q-icon name="quiz" size="18px" />{{ t('quiz.offer') }}
+          </button>
+          <MoneyQuiz v-model="quizOpen" kind="pre" @done="quizDone" />
         </div>
 
         <p v-if="game.endingsSeen.length" class="cover__endings">
@@ -235,6 +258,28 @@ function restart() {
   align-items: center;
   margin-top: 1.75rem;
 }
+.cover__quiz {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--moon);
+  font: 600 var(--step--1) var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cover__where {
+  margin: -0.25rem 0 0;
+  font-size: var(--step--1);
+  color: var(--paper-dim);
+  text-align: center;
+}
 .cover__restart {
   display: grid;
   grid-auto-flow: column;
@@ -275,14 +320,19 @@ function restart() {
 .level__opt {
   display: grid;
   gap: 0.1rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid rgba(233, 226, 207, 0.18);
-  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px transparent;
   cursor: pointer;
+  transition: background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.level__opt:hover {
+  background: var(--surface-2);
 }
 .level__opt--on {
-  border-color: var(--brass);
   background: var(--brass-soft);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 76, 0.6);
 }
 .level__opt small {
   color: var(--paper-dim);

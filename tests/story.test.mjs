@@ -145,6 +145,9 @@ for (const route of ROUTES) {
   // phishing never takes more than there is (no overdraft from a thief)
   const phishing = EVENTS.find((e) => e.id === 'phishing')
   const after = E.applyEvent(st({ cash: 40, savings: 30, monthLog: [{}] , lessons: [] }), phishing, 0, 'ch3')
+  // the hub's certificate score: first try 1, later ½, shown 0
+  const score = E.gameScore({ a: { solved: true, attempts: 1 }, b: { solved: true, attempts: 3 }, c: { solved: false, revealed: true, attempts: 3 }, d: { solved: true, attempts: 1 } })
+  if (score !== 63 || E.gameScore({}) !== 0) fail(`gameScore is wrong: ${score}`)
   if (after.debt !== 0 || after.cash !== 0 || after.savings !== 0 || after.flags.phishedAmount !== 70) fail(`phishing took the wrong amount: ${JSON.stringify({ cash: after.cash, savings: after.savings, debt: after.debt })}`)
 }
 
@@ -155,3 +158,20 @@ console.log(`story: ${Object.keys(PASSAGES).length} passages, ${taskIds.size} ta
 console.log(`${N} random games (both levels): no dead ends, 6 months each, all 3 routes and all ${EVENTS.length} events seen`)
 console.log('endings:', ENDINGS.map((e) => `${e} ${((counts[e] / N) * 100).toFixed(1)}%`).join(', '))
 console.log('careful readers never lose the shop and usually thrive; reckless readers never thrive — on all three routes')
+
+// ── The money questions before and after the book ─────────────────────────
+{
+  const { QUIZ, quizScore } = await import('../src/story/quiz.js')
+  const { LESSONS } = await import('../src/story/lessons.js')
+  const ids = new Set()
+  for (const q of QUIZ) {
+    if (ids.has(q.id)) throw new Error(`quiz: duplicate ${q.id}`)
+    ids.add(q.id)
+    for (const x of [q.q, q.why, ...q.options]) if (!x.bg?.trim() || !x.en?.trim()) throw new Error(`quiz ${q.id}: missing text`)
+    if (!(q.correct >= 0 && q.correct < q.options.length)) throw new Error(`quiz ${q.id}: no right answer`)
+    if (!LESSONS[q.lesson]) throw new Error(`quiz ${q.id}: no lesson ${q.lesson}`)
+  }
+  if (quizScore(QUIZ.map((q) => q.correct)) !== QUIZ.length || quizScore([]) !== 0) throw new Error('quiz: score')
+  if (new Set(QUIZ.map((q) => q.correct)).size < 2) throw new Error('quiz: the right answer is always in the same place')
+  console.log(`quiz: ${QUIZ.length} questions, each with a right answer and a lesson in the book`)
+}

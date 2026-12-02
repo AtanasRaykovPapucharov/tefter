@@ -121,7 +121,7 @@ function readPrologue() {
 .hero__book { width: 72px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4)); }
 .kicker { margin: 0; color: var(--brass); font-size: var(--step--1); font-weight: 700; }
 .about__title { margin: 0.1rem 0 0; font-size: var(--step-3); font-weight: 500; line-height: 1.1; }
-.card { padding: 1.1rem; border-radius: 16px; background: var(--cover); }
+.card { padding: 1.1rem; border-radius: 16px; background: var(--surface); }
 .card__title { margin: 0 0 0.5rem; font-size: var(--step-1); font-weight: 500; }
 .card__text { margin: 0.4rem 0 0; line-height: 1.6; }
 .facts { list-style: none; margin: 0.8rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }

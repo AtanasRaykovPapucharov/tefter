@@ -29,7 +29,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844})
-        await ctx.add_init_script("localStorage.setItem('tefter:locale','bg-BG')")
+        await ctx.add_init_script("localStorage.setItem('tefter:locale','bg-BG'); localStorage.setItem('tefter:onboarded','1')")
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: problems.append(f'page error: {e}'))
         get = lambda: pg.evaluate("JSON.parse(localStorage.getItem('tefter:save:v2'))")
@@ -98,6 +98,57 @@ async def main():
         print(f'3. envelopes after a −150 € event: month closed {s["pendingMonth"] is None}, savings {s["savings"]}, cash {s["cash"]}')
         if s['pendingMonth'] is not None or s['cash'] < 0:
             problems.append('the month could not be closed with remembered envelopes')
+
+        # 4. First steps: a brand-new reader sees three notes once; the thing each points at glows
+        fresh = await b.new_context(viewport={'width': 390, 'height': 844})
+        await fresh.add_init_script("localStorage.setItem('tefter:locale','bg-BG')")
+        np = await fresh.new_page()
+        np.on('pageerror', lambda e: problems.append(f'page error: {e}'))
+        await np.goto(BASE + '/', wait_until='networkidle'); await np.wait_for_timeout(300)
+        await np.locator('.cover__btn').click(); await np.wait_for_timeout(900)
+        lit = []
+        for i in range(3):
+            if not await np.locator('.coach').count():
+                problems.append(f'first steps: note {i + 1} missing'); break
+            lit.append(await np.evaluate("document.querySelector('.coach-ring')?.className.split(' ')[0] || null"))
+            await np.locator('.coach__next').click(); await np.wait_for_timeout(600)
+        gone = await np.locator('.coach').count() == 0 and await np.evaluate("!document.querySelector('.coach-ring')")
+        await np.reload(wait_until='networkidle'); await np.wait_for_timeout(600)
+        once = await np.locator('.coach').count() == 0
+        print(f'4. first steps: lit {lit}, closed {gone}, shown once {once}')
+        if lit != ['cash-chip', 'months', 'choices'] or not gone or not once:
+            problems.append('first steps are wrong')
+        await fresh.close()
+
+        # 5. The money questions: before the book from the cover, after it on the last page
+        qc = await b.new_context(viewport={'width': 390, 'height': 844})
+        await qc.add_init_script("localStorage.setItem('tefter:locale','bg-BG'); localStorage.setItem('tefter:onboarded','1')")
+        qp = await qc.new_page()
+        qp.on('pageerror', lambda e: problems.append(f'page error: {e}'))
+        await qp.goto(BASE + '/', wait_until='networkidle'); await qp.wait_for_timeout(300)
+        await qp.locator('.cover__quiz').click(); await qp.wait_for_timeout(400)
+        for i in range(7):
+            await qp.locator('.quiz__opt').first.click(); await qp.wait_for_timeout(300)
+        hidden = await qp.locator('.quiz__review').count() == 0  # answers stay hidden before the book
+        await qp.locator('.quiz__done').click(); await qp.wait_for_timeout(900)
+        s = json.loads(await qp.evaluate("localStorage.getItem('tefter:save:v2')"))
+        pre = (s.get('quiz') or {}).get('pre')
+        on_read = qp.url.endswith('/read')
+        # jump to the last page and answer the same questions again, all right this time
+        s.update(passageId='ch7-thrive', ending='thrive')
+        await qp.evaluate("s => localStorage.setItem('tefter:save:v2', s)", json.dumps(s))
+        await qp.reload(wait_until='networkidle'); await qp.wait_for_timeout(900)
+        await qp.locator('.ending__quiz .q-btn').click(); await qp.wait_for_timeout(400)
+        for right in [1, 2, 1, 2, 1, 1, 1]:
+            await qp.locator('.quiz__opt').nth(right).click(); await qp.wait_for_timeout(300)
+        shown = await qp.locator('.quiz__review li').count()
+        await qp.locator('.quiz__done').click(); await qp.wait_for_timeout(500)
+        line = (await qp.locator('.ending__quiz p').inner_text()).strip()
+        post = (json.loads(await qp.evaluate("localStorage.getItem('tefter:save:v2')")).get('quiz') or {}).get('post')
+        print(f'5. money questions: before {pre and pre["score"]}/7 (answers hidden {hidden}, then reading {on_read}); after {post and post["score"]}/7, {shown} answers explained; "{line}"')
+        if not pre or not hidden or not on_read or not post or post['score'] != 7 or shown != 7 or '7 от 7' not in line:
+            problems.append('money questions are wrong')
+        await qc.close()
 
         await b.close()
     if problems:

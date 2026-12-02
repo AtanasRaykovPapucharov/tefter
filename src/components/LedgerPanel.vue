@@ -46,7 +46,7 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
 </script>
 
 <template>
-  <section class="ledger ruled" :aria-label="t('ledger.title')">
+  <section class="ledger ledger-paper" :aria-label="t('ledger.title')">
     <header class="ledger__head">
       <h2 class="ledger__title serif">{{ t('ledger.title') }}</h2>
       <q-btn
@@ -141,11 +141,11 @@ const knowledgePct = computed(() => Math.min(100, (game.knowledge / KNOWLEDGE_MA
 
 <style scoped>
 .ledger {
+  /* a floating sheet of the ledger, only as tall as what's written in it */
   --pad: 1rem;
-  padding: 0.5rem var(--pad) 1.5rem calc(2.25rem + 0.75rem);
-  border-radius: 6px 14px 14px 6px;
-  box-shadow: inset 6px 0 0 var(--cover-deep);
-  min-height: 100%;
+  padding: 0.5rem var(--pad) 1.25rem calc(2.25rem + 0.75rem);
+  border-radius: var(--radius-m);
+  box-shadow: 0 18px 40px rgba(4, 6, 20, 0.35);
 }
 .ledger__head {
   display: flex;

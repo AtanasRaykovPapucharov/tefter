@@ -40,7 +40,7 @@ FIND = """() => {
 async def main(width, scale=100):
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await (await b.new_context(viewport={'width': width, 'height': 740})).new_page()
-        await pg.add_init_script("localStorage.setItem('tefter:locale','bg-BG'); document.addEventListener('DOMContentLoaded', () => document.documentElement.style.fontSize = '%d%%')" % scale)
+        await pg.add_init_script("localStorage.setItem('tefter:locale','bg-BG'); localStorage.setItem('tefter:onboarded','1'); document.addEventListener('DOMContentLoaded', () => document.documentElement.style.fontSize = '%d%%')" % scale)
         await pg.goto(BASE + '/', wait_until='networkidle')
         await pg.evaluate("s => localStorage.setItem('tefter:save:v2', s)", json.dumps(SAVE))
         bad = 0

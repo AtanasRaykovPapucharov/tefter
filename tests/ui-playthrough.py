@@ -24,7 +24,7 @@ ALT = len(sys.argv) > 4 and sys.argv[4] == 'alt'   # always take the last choice
 ANSWER_KEY = {
     'ch1-ledger': 'result', 'ch2-start': 'result', 'ch2-72': 'years', 'ch3-start': 'pct', 'ch3-real': 'real', 'ch3-bonds': 'income', 'ch7-offer': 'saving',
     'ch4-plan': 'units', 'ch5-start': 'pe', 'ch5-basket': 'split', 'ch5-fees': 'gap', 'ch5t-start': 'ev',
-    'ch5e-start': 'cups', 'ch6-start': 'annual', 'ch6-crypto': 'drop', 'ch7-report': 'avg',
+    'ch5e-start': 'cups', 'ch6-start': 'annual', 'ch6-crypto': 'drop', 'ch7-report': 'avg', 'ch7-journal': 'ret', 'ch7-basket': 'pay', 'ch7-counter': 'profit', 'ch3-vat': 'vat', 'ch6-payslip': 'net', 'ch7-tax': 'tax',
 }
 FIXED = {'ch1-loan': 60}
 CORRECT = re.compile(r'Вярно|Correct')
@@ -42,7 +42,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': 390, 'height': 844})
-        await ctx.add_init_script(f"if(!localStorage.getItem('tefter:locale'))localStorage.setItem('tefter:locale','{LANG}')")
+        await ctx.add_init_script(f"if(!localStorage.getItem('tefter:locale'))localStorage.setItem('tefter:locale','{LANG}'); localStorage.setItem('tefter:onboarded','1')")
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: problems.append(f'page error: {e}'))
 
