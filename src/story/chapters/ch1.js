@@ -191,8 +191,8 @@ export default {
         unit: '€',
         hint: L('Върнатото минус взетото.', 'What she repays minus what she borrowed.'),
         explain: L(
-          '210 − 150 = 60 € за три месеца, тоест 40% от сумата. Ако го превърнеш в годишен процент (ГПР), той е над 280%. Банков кредит струва 8–12% годишно. Аварийният фонд струва 0%.',
-          '210 − 150 = 60 € for three months, which is 40% of the amount. Turned into a yearly rate (APR) it’s over 280%. A bank loan costs 8–12% a year. An emergency fund costs 0%.',
+          '210 − 150 = 60 €, тоест 40% от сумата за три месеца. А Нела връща парите на месечни вноски, значи ги държи средно само около два месеца. Затова годишният процент на разходите (ГПР) е около 700%. Банков кредит струва 8–12% годишно. Аварийният фонд струва 0%.',
+          '210 − 150 = 60 €, which is 40% of the amount over three months. But Nella repays in monthly instalments, so on average she has the money for only about two months. That makes the annual percentage rate (APR) about 700%. A bank loan costs 8–12% a year. An emergency fund costs 0%.',
         ),
         reward: { knowledge: 2 },
       },

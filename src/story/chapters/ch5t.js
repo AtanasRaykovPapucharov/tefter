@@ -12,7 +12,8 @@ export default {
     'ch5t-start': {
       vars: (rand, level) => {
         const [winRate, avgWin, avgLoss] =
-          level === 'easy' ? pickFrom(rand, [[50, 40, 20], [40, 60, 20]]) : pickFrom(rand, [[40, 60, 20], [35, 90, 30], [50, 45, 25], [30, 100, 25]])
+          // always under 50%: Odile says she loses most of the time
+          level === 'easy' ? pickFrom(rand, [[40, 50, 20], [40, 60, 20]]) : pickFrom(rand, [[40, 60, 20], [35, 90, 30], [45, 50, 25], [30, 100, 25]])
         const ev = Math.round(((winRate / 100) * avgWin - (1 - winRate / 100) * avgLoss) * 100) / 100
         return { winRate, lossRate: 100 - winRate, avgWin, avgLoss, ev }
       },
@@ -99,8 +100,8 @@ export default {
     'ch5t-burn': {
       text: [
         L(
-          'Цената не се връща. Пада два пъти повече от стопа, после още. Загуба, която трябваше да е малка, е станала пет пъти по-голяма.',
-          'The price doesn’t come back. It falls twice as far as the stop, then further. A loss that should have been small has grown five times larger.',
+          'Цената не се връща. Пада два пъти повече от стопа, после още. Загуба, която трябваше да е 2% от сметката, е станала 30%.',
+          'The price doesn’t come back. It falls twice as far as the stop, then further. A loss that should have been 2% of the account has grown to 30%.',
         ),
       ],
       choices: [
@@ -114,7 +115,7 @@ export default {
           text: L('Затвори сделката', 'Close the trade'),
           ifNot: { flag: 'realAccount' },
           to: 'ch5t-streak',
-          effects: { paper: -300, ledger: L('Преместен стоп: голяма загуба', 'Moved stop: big loss') },
+          effects: (v, s) => ({ paper: -Math.round((s.paper || 0) * 0.3), ledger: L('Преместен стоп: голяма загуба', 'Moved stop: big loss') }),
         },
       ],
     },

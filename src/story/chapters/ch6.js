@@ -11,13 +11,15 @@ export default {
   start: 'ch6-start',
   passages: {
     'ch6-start': {
-      vars: (rand, level) => {
+      vars: (rand, level, state) => {
         const pct = level === 'easy' ? pickFrom(rand, [10, 20]) : pickFrom(rand, [8, 10, 12, 15])
         const annual = Math.round(annualizeMonthly(pct) * 100) / 100
         const factor = (1 + pct / 100) ** 12
         return {
           pct,
           annual,
+          depRate: state?.vars?.['ch2-start']?.rate ?? 4, // the deposit from chapter 2
+          payout: 3 * pct, // the first month's "profit" on 300 €
           annualRound: Math.round(annual),
           growth: { bg: (1 + pct / 100).toFixed(2).replace('.', ','), en: (1 + pct / 100).toFixed(2) },
           factorBg: factor.toFixed(2).replace('.', ','),
@@ -55,8 +57,8 @@ export default {
         unit: '%',
         hint: L('(1 + {pct}/100) на 12-та степен, минус 1, по 100.', '(1 + {pct}/100) to the power of 12, minus 1, times 100.'),
         explain: L(
-          'Множителят за година е {factorBg}, значи около {annualRound}% годишно. Депозитът на дядо носеше около 5%. Нищо законно не гарантира такава доходност. Ако го обещават, парите идват от следващите вложители.',
-          'The yearly multiplier is {factorEn}, so about {annualRound}% a year. Grandpa’s deposit paid about 5%. Nothing legal guarantees a return like that. If someone promises it, the money comes from the next investors.',
+          'Множителят за година е {factorBg}, значи около {annualRound}% годишно. Депозитът от банката носеше {depRate}% годишно. Нищо законно не гарантира такава доходност. Ако го обещават, парите идват от следващите вложители.',
+          'The yearly multiplier is {factorEn}, so about {annualRound}% a year. The bank deposit paid {depRate}% a year. Nothing legal guarantees a return like that. If someone promises it, the money comes from the next investors.',
         ),
         reward: { knowledge: 2 },
       },
@@ -91,13 +93,14 @@ export default {
     },
 
     'ch6-bait': {
+      vars: (rand, level, state) => state.vars?.['ch6-start'] || { pct: 10, payout: 30 },
       text: [
         L(
-          'След месец в сметката на Нела наистина пристигат 30 €. „Видя ли!“, пише Тео. В приложението на „Златен кръг“ има голям зелен бутон „Вложи още“ и малък сив „Заяви изтегляне“.',
-          'A month later 30 € really arrive in Nella’s account. “See!” Teo writes. The Golden Circle app has a big green “Invest more” button and a small grey “Request withdrawal”.',
+          'След месец в сметката на Нела наистина пристигат {payout} €, точно {pct}%. „Видя ли!“, пише Тео. В приложението на „Златен кръг“ има голям зелен бутон „Вложи още“ и малък сив „Заяви изтегляне“.',
+          'A month later {payout} € really arrive in Nella’s account, exactly {pct}%. “See!” Teo writes. The Golden Circle app has a big green “Invest more” button and a small grey “Request withdrawal”.',
         ),
       ],
-      onEnter: { cash: 30, ledger: L('Първа „печалба“ от „Златен кръг“', 'First “profit” from “Golden Circle”') },
+      onEnter: (v) => ({ cash: v.payout, ledger: L('Първа „печалба“ от „Златен кръг“', 'First “profit” from “Golden Circle”') }),
       choices: [
         {
           text: L('Заяви изтегляне на всичко, веднага', 'Request a withdrawal of everything, right away'),
@@ -145,6 +148,7 @@ export default {
     },
 
     'ch6-collapse': {
+      vars: (rand, level, state) => state.vars?.['ch6-start'] || { payout: 30 },
       text: [
         L(
           'В новините казват, че „Златен кръг“ е бил пирамида: старите участници са получавали „печалби“ от парите на новите. Когато новите хора свършили, свършили и парите. Основателите са в чужбина.',
@@ -154,7 +158,7 @@ export default {
       extra: [
         {
           if: { flag: 'greedy' },
-          text: L('Нела е загубила 800 €. Първите 30 € „печалба“ са били стръвта.', 'Nella has lost 800 €. The first 30 € of “profit” were the bait.'),
+          text: L('Нела е загубила 800 €. Първите {payout} € „печалба“ са били стръвта.', 'Nella has lost 800 €. The first {payout} € of “profit” were the bait.'),
         },
         {
           if: { flag: 'recruited' },
@@ -211,8 +215,8 @@ export default {
     'ch6-seed': {
       text: [
         L(
-          'Вечерта, докато прелиства тефтера, Нела забелязва нещо, което досега е взимала за драсканици. В полетата на една страница, с дребния почерк на дядо Аурел, са изписани дванайсет думи. Под тях: „Лумен, 2013, 50 €. Не казвай на никого думите.“',
-          'That evening, leafing through the ledger, Nella notices something she had taken for doodles. In the margins of one page, in Grandpa Aurel’s tiny handwriting, twelve words are written out. Beneath them: “Lumen, 2013, 50 €. Don’t tell anyone the words.”',
+          'Вечерта, докато прелиства тефтера, Нела забелязва нещо, което досега е взимала за драсканици. В полетата на една страница, с дребния почерк на дядо Аурел, са изписани дванайсет думи. Под тях: „Лумен, 2015, 50 €. Не казвай на никого думите.“',
+          'That evening, leafing through the ledger, Nella notices something she had taken for doodles. In the margins of one page, in Grandpa Aurel’s tiny handwriting, twelve words are written out. Beneath them: “Lumen, 2015, 50 €. Don’t tell anyone the words.”',
         ),
         L(
           'И още един ред, подчертан: „Змията захапва опашката си. Цената също.“',
@@ -242,8 +246,8 @@ export default {
       },
       text: [
         L(
-          'Тео, който разбира от приложения повече от всеки, помага да намерят цената, без да въвеждат думите никъде. Днес портфейлът на дядо струва {now} €. Преди две години е стигнал {peak} €. После за няколко месеца е паднал до {bottom} €.',
-          'Teo, who knows apps better than anyone, helps them find the price without typing the words anywhere. Today grandpa’s wallet is worth {now} €. Two years ago it reached {peak} €. Then, within a few months, it fell to {bottom} €.',
+          'Тео, който разбира от приложения повече от всеки, помага да намерят цената, без да въвеждат думите никъде. Днес портфейлът на дядо струва {now} €. Преди няколко години е стигнал {peak} €. После за няколко месеца е паднал до {bottom} €.',
+          'Teo, who knows apps better than anyone, helps them find the price without typing the words anywhere. Today grandpa’s wallet is worth {now} €. A few years ago it reached {peak} €. Then, within a few months, it fell to {bottom} €.',
         ),
       ],
       lesson: 'cryptoVolatility',

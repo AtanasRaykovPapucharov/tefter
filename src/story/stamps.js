@@ -3,7 +3,6 @@
  * kept across games.
  */
 import { L } from './helpers.js'
-import { LESSON_ORDER } from './lessons.js'
 
 export const STAMPS = [
   { id: 'envelope', icon: 'savings', title: L('Пазител на плика', 'Keeper of the envelope'), desc: L('Създай авариен фонд в първата глава.', 'Start an emergency fund in the first chapter.'), test: (s) => s.flags.emergencyFund },
@@ -17,7 +16,8 @@ export const STAMPS = [
   { id: 'phishSafe', icon: 'verified_user', title: L('Не кълвам', 'Not taking the bait'), desc: L('Разпознай фишинг съобщението.', 'Spot the phishing message.'), test: (s) => s.flags.phishSafe },
   { id: 'heirloom', icon: 'menu_book', title: L('Наследството', 'The heirloom'), desc: L('Запази първото издание до края.', 'Keep the first edition to the end.'), test: (s) => s.flags.keptBook },
   { id: 'friend', icon: 'handshake', title: L('Приятел в беда', 'A friend in need'), desc: L('Спечели доверието на Тео.', 'Earn Teo’s trust.'), test: (s) => (s.trust?.teo || 0) >= 3 },
-  { id: 'scholar', icon: 'school', title: L('Отличничка', 'Top of the class'), desc: L('Реши всички задачи от първия опит и събери всички страници в една игра.', 'Solve every task on the first try and collect every page in one game.'), test: (s) => Object.values(s.tasks).every((t) => t.solved && t.attempts === 1) && LESSON_ORDER.every((l) => s.lessons.includes(l)) },
+  // (the old version also asked for every lesson, which is impossible in one game: each path has its own)
+  { id: 'scholar', icon: 'school', title: L('Отличничка', 'Top of the class'), desc: L('Реши всички задачи от първия опит в една игра.', 'Solve every task on the first try in one game.'), test: (s) => { const t = Object.values(s.tasks); return t.length >= 12 && t.every((x) => x.solved && x.attempts === 1) } },
 ]
 
 export const earnedStamps = (state) => STAMPS.filter((st) => st.test(state)).map((st) => st.id)

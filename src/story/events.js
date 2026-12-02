@@ -93,14 +93,21 @@ export const EVENTS = [
     options: [
       {
         text: L('Влез и въведи данните', 'Open it and enter your details'),
-        // they empty what they can reach: the fund first, then the drawer
+        // they take up to 150 € of what they can reach: the fund first, then the drawer.
+        // (Never more than is there: a thief doesn't leave you an overdraft.)
         effects: (v, s) => {
-          const fromFund = Math.min(150, Math.max(0, s.savings))
-          return { savings: -fromFund, cash: -(150 - fromFund), flags: { phished: true }, ledger: L('Откраднати от измамници', 'Stolen by fraudsters') }
+          const fromFund = Math.min(150, Math.max(0, s.savings || 0))
+          const fromCash = Math.min(150 - fromFund, Math.max(0, s.cash || 0))
+          return {
+            savings: -fromFund,
+            cash: -fromCash,
+            flags: { phished: true, phishedAmount: fromFund + fromCash },
+            ledger: L('Откраднати от измамници', 'Stolen by fraudsters'),
+          }
         },
         result: L(
-          'На следващия ден от сметките липсват 150 €. Банката обяснява, че никога не праща такива връзки.',
-          'The next day 150 € are missing from the accounts. The bank explains it never sends links like that.',
+          'На следващия ден от сметките липсват пари. Банката обяснява, че никога не праща такива връзки.',
+          'The next day money is missing from the accounts. The bank explains it never sends links like that.',
         ),
       },
       {

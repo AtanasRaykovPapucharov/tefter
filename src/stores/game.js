@@ -54,7 +54,21 @@ const freshState = (difficulty = 'normal', seed = 1) => ({
   pendingMonth: null, // { nextChapterId, report, eventId, step, optionIndex }
   changes: null, // { title, items, entries } shown in the animated change dialog
   ending: null,
+  // Re-reading a finished chapter: the real game is kept here and comes back unchanged
+  reread: null, // { chapterId, returnTo, saved }
 })
+
+// Kept across games, never part of the saved game itself
+const NOT_GAME = ['endingsSeen', 'stampsEarned', 'pagesSeen', 'changes', 'history', 'profile']
+const gameOnly = (s) => Object.fromEntries(Object.entries(s).filter(([k]) => !NOT_GAME.includes(k)))
+
+/**
+ * Replace the whole state. NOT `$patch(object)`: that deep-merges nested
+ * objects, so `flags: {}` would keep the previous game's flags, tasks and numbers.
+ */
+function replaceState(store, next) {
+  store.$patch((s) => Object.assign(s, next))
+}
 
 function load() {
   try {
@@ -97,8 +111,7 @@ export const useGameStore = defineStore('game', {
   actions: {
     save() {
       try {
-        const { endingsSeen, stampsEarned, pagesSeen, changes, history, profile, ...rest } = this.$state // eslint-disable-line no-unused-vars
-        localStorage.setItem(SAVE_KEY, JSON.stringify(rest))
+        localStorage.setItem(SAVE_KEY, JSON.stringify(gameOnly(this.$state)))
       } catch {
         /* storage unavailable */
       }
@@ -107,19 +120,36 @@ export const useGameStore = defineStore('game', {
     /** A new game; `skipPrologue` starts straight at chapter 1 (for readers who know the prologue). */
     newGame(difficulty = this.difficulty || 'normal', { skipPrologue = false } = {}) {
       const seed = 1 + Math.floor(Math.random() * 2 ** 30)
-      this.$patch({ ...freshState(difficulty, seed), started: true, ...persistentLists() })
+      replaceState(this, { ...freshState(difficulty, seed), started: true, ...persistentLists() })
       this.profile = { ...this.profile, played: (this.profile.played || 0) + 1 }
       this.saveProfile()
       this.enter(skipPrologue ? chapterById('ch1').start : FIRST_PASSAGE)
     },
 
-    /** Jump to a chapter from the contents (free reading, no month closes). */
-    startChapter(chapterId) {
+    /**
+     * Read a finished chapter again. Everything that happens there is a
+     * sandbox: the real game is saved first and comes back unchanged, so
+     * nothing can be bought, sold or won twice.
+     */
+    rereadChapter(chapterId) {
       const chapter = chapterById(chapterId)
-      if (!chapter?.start) return
-      this.started = true
+      if (!chapter?.start || !this.started) return
+      if (!this.reread) {
+        this.reread = { chapterId, returnTo: this.passageId, saved: JSON.parse(JSON.stringify(gameOnly({ ...this.$state, reread: null }))) } // (state is a Proxy: no structuredClone)
+      } else this.reread = { ...this.reread, chapterId }
+      // nothing pending from the real game may leak into the re-reading
+      this.pendingMonth = null
+      this.pendingRoll = null
+      this.changes = null
       this.ending = null
       this.enter(chapter.start)
+    },
+
+    /** Back to the real game, exactly as it was before re-reading. */
+    endReread() {
+      if (!this.reread) return
+      replaceState(this, { ...this.reread.saved, reread: null, changes: null })
+      this.save()
     },
 
     /** Continue after a chapter ends: close the month first (report → event → envelopes). */
@@ -177,7 +207,8 @@ export const useGameStore = defineStore('game', {
       }
       if (p.lesson && !this.lessons.includes(p.lesson)) this.lessons.push(p.lesson)
       if (p.end && !this.finishedChapters.includes(p.chapterId)) this.finishedChapters.push(p.chapterId)
-      if (p.end?.ending) {
+      if (p.end?.ending && this.reread) this.ending = p.end.ending // re-reading: nothing is recorded
+      else if (p.end?.ending) {
         this.ending = p.end.ending
         if (!this.endingsSeen.includes(p.end.ending)) {
           this.endingsSeen.push(p.end.ending)
@@ -285,7 +316,7 @@ export const useGameStore = defineStore('game', {
     },
 
     resetGame() {
-      this.$patch({ ...freshState(this.difficulty), ...persistentLists() })
+      replaceState(this, { ...freshState(this.difficulty), ...persistentLists() })
       try {
         localStorage.removeItem(SAVE_KEY)
       } catch {

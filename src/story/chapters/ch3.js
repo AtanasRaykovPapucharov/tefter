@@ -12,7 +12,7 @@ export default {
   passages: {
     'ch3-start': {
       vars: (rand, level) => {
-        const old = level === 'easy' ? pickFrom(rand, [1000, 1200]) : pickFrom(rand, [1100, 1150, 1250])
+        const old = level === 'easy' ? pickFrom(rand, [1000, 1200]) : pickFrom(rand, [1100, 1200, 1250]) // every increase in whole euros
         const pct = level === 'easy' ? pickFrom(rand, [5, 10]) : pickFrom(rand, [4, 5, 6, 8])
         return { old, pct, now: Math.round(old * (1 + pct / 100)), diff: Math.round((old * pct) / 100) }
       },
@@ -55,8 +55,8 @@ export default {
         {
           if: { flag: 'keptCash' },
           text: L(
-            'А 1 000-те евро в чекмеджето не носят дори тези 3%. Те само губят стойност.',
-            'And the 1,000 euros in the drawer don’t even earn those 3%. They only lose value.',
+            'А 1 000-те евро в чекмеджето не носят дори тези {dep}%. Те само губят стойност.',
+            'And the 1,000 euros in the drawer don’t even earn those {dep}%. They only lose value.',
           ),
         },
       ],
@@ -68,7 +68,7 @@ export default {
           'Roughly what is the account’s real return in percent? (It can be negative.)',
         ),
         answer: (v) => v.real,
-        tolerance: 0.35,
+        tolerance: 0.45, // the rough answer and the exact one are both right
         unit: '%',
         hint: L('Номинална доходност минус инфлацията.', 'Nominal return minus inflation.'),
         explain: L(
@@ -96,8 +96,8 @@ export default {
           'Tucked between the pages on inflation is a green envelope with a coat of arms: government bonds worth {face} €, bought by grandpa the year Nella was born. Every year they pay {coupon}% interest, the coupon, and in three years the state pays back the full {face} €.',
         ),
         L(
-          'Банката обаче казва, че днес новите облигации носят {market}%. Затова някой, който иска да купи дядовите сега, ще даде за тях само {price} €.',
-          'The bank says, though, that new bonds now pay {market}%. So anyone buying grandpa’s bonds today would pay only {price} € for them.',
+          'Банката обаче казва, че днес новите облигации носят {market}%. Затова някой, който иска да купи дядовите сега, ще даде за тях само {price} €. Толкова струват и в тефтера, докато не наближи падежът.',
+          'The bank says, though, that new bonds now pay {market}%. So anyone buying grandpa’s bonds today would pay only {price} € for them. That is also what they are worth in the ledger until maturity comes closer.',
         ),
       ],
       lesson: 'bonds',
@@ -119,7 +119,13 @@ export default {
           text: L('Задръж ги до падежа', 'Hold them to maturity'),
           to: 'ch3-prices',
           requiresTask: true,
-          effects: (v) => ({ invested: v.face, cash: v.income, flags: { bondsHeld: true }, ledger: L('Облигациите на дядо (до падежа) + купон', 'Grandpa’s bonds (to maturity) + coupon') }),
+          // counted at today's market price; it climbs back to the face value by maturity
+          effects: (v) => ({
+            invested: v.price,
+            cash: v.income,
+            flags: { bondsHeld: true },
+            ledger: L(`Облигациите на дядо (днес ${v.price} €, на падежа ${v.face} €) + купон`, `Grandpa’s bonds (${v.price} € today, ${v.face} € at maturity) + coupon`),
+          }),
         },
         {
           text: L('Продай ги сега на пазара', 'Sell them now on the market'),

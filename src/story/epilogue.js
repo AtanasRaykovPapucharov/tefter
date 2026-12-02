@@ -27,11 +27,11 @@ export function leaks(state) {
   if (f.goldenCircle && !v('ch6-out')) out.push({ id: 'ponzi', label: L('„Златен кръг“', '“Golden Circle”'), amount: f.greedy ? 800 : 300 })
   if (v('ch5-luna-loss')) out.push({ id: 'luna', label: L('Лумора Тех', 'Lumora Tech'), amount: 360 })
   if (f.panicSold) out.push({ id: 'panic', label: L('Продажба в паника', 'Panic selling'), amount: f.smallFund ? 40 : 120 })
-  if (f.phished) out.push({ id: 'phishing', label: L('Фишинг', 'Phishing'), amount: 150 })
+  if (f.phished) out.push({ id: 'phishing', label: L('Фишинг', 'Phishing'), amount: f.phishedAmount ?? 150 })
   if (f.fastLoan) out.push({ id: 'loan', label: L('Лихва по бързия кредит', 'Quick-loan interest'), amount: 60 })
   if (f.soldBookCheap) out.push({ id: 'book', label: L('Книгата, продадена евтино', 'The book sold cheaply'), amount: 100 })
   if (f.seedScam) out.push({ id: 'seed', label: L('Думите, дадени на „поддръжката“', 'The words given to “support”'), amount: state.vars?.['ch6-crypto']?.now || 1500 })
-  if (v('ch5t-burn') && f.realAccount) out.push({ id: 'stop', label: L('Преместен стоп-лос', 'Moved stop-loss'), amount: 90 })
+  if (v('ch5t-burn') && f.realAccount) out.push({ id: 'stop', label: L('Преместен стоп-лос', 'Moved stop-loss'), amount: 90 }) // 30% of the 300 € account
   return out
 }
 

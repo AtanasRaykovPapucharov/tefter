@@ -15,7 +15,8 @@ export default {
           level === 'easy' ? pickFrom(rand, [[600, 3, 1], [800, 3, 1]]) : pickFrom(rand, [[600, 2.5, 1], [800, 3, 1], [900, 2.5, 1], [700, 3, 1.25]])
         const margin = price - cupCost
         const fmt = (n) => ({ bg: String(n).replace('.', ','), en: String(n) })
-        return { cost, price, cupCost, margin, cups: Math.ceil(cost / margin), priceBg: fmt(price).bg, priceEn: fmt(price).en, cupBg: fmt(cupCost).bg, cupEn: fmt(cupCost).en, marginBg: fmt(margin).bg, marginEn: fmt(margin).en, loanTotal: Math.round(cost * 1.12) }
+        const cups = Math.ceil(cost / margin)
+        return { cost, price, cupCost, margin, cups, perDay: Math.ceil(cups / 30), priceBg: fmt(price).bg, priceEn: fmt(price).en, cupBg: fmt(cupCost).bg, cupEn: fmt(cupCost).en, marginBg: fmt(margin).bg, marginEn: fmt(margin).en, loanTotal: Math.round(cost * 1.12) }
       },
       text: [
         L(
@@ -36,8 +37,8 @@ export default {
         unit: L('кафета', 'coffees'),
         hint: L('Всяко кафе носи {marginBg} € (цена минус разход). Раздели {cost} € на това.', 'Each coffee brings {marginEn} € (price minus cost). Divide {cost} € by that.'),
         explain: L(
-          '{cost} ÷ {marginBg} = {cups} кафета. След това всяко кафе е печалба. Около 15 на ден правят това за месец.',
-          '{cost} ÷ {marginEn} = {cups} coffees. After that, every coffee is profit. About 15 a day get there in a month.',
+          '{cost} ÷ {marginBg} = {cups} кафета. След това всяко кафе е печалба. С {perDay} кафета на ден това става за месец.',
+          '{cost} ÷ {marginEn} = {cups} coffees. After that, every coffee is profit. At {perDay} coffees a day that takes a month.',
         ),
         reward: { knowledge: 3 },
       },
@@ -56,7 +57,7 @@ export default {
         {
           text: L('Плати машината от касата', 'Pay for the machine from the drawer'),
           to: 'ch5e-staff',
-          minCash: 900,
+          minCash: (v) => v.cost,
           effects: (v) => ({ cash: -v.cost, shop: { basket: 3, customers: 15, cogsPct: 2 }, flags: { cafe: true }, ledger: L('Кафене', 'Café') }),
         },
         {

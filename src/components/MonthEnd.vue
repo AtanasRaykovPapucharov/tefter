@@ -3,7 +3,7 @@
  * Closing a month: the income statement, the month's event, and splitting
  * the drawer into envelopes ("pay yourself first").
  */
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
 import { resolve } from 'src/story/engine'
@@ -69,21 +69,37 @@ function setAmount(k, v) {
 // Remember this split and fill it in next month (pay yourself first, automatically)
 const AUTO_KEY = 'tefter:envelopes'
 const remember = ref(false)
+let saved = null
 try {
-  const saved = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null')
-  if (saved) {
-    remember.value = true
-    for (const k of Object.keys(env)) {
-      const want = Math.floor((saved[k] || 0) * game.cash)
-      env[k] = k === 'repay' ? Math.min(want, Math.floor(game.debt || 0)) : want
-    }
-    // never more than the drawer holds
-    while (keys.value.reduce((s, k) => s + env[k], 0) > game.cash) for (const k of Object.keys(env)) env[k] = Math.max(0, env[k] - 1)
-  }
+  saved = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null')
+  remember.value = Boolean(saved)
 } catch {
   /* nothing saved */
 }
+/** Never more than the drawer holds (and never more repayment than the debt). */
+function fitToCash() {
+  if (env.repay > (game.debt || 0)) env.repay = Math.floor(game.debt || 0)
+  let over = keys.value.reduce((sum, k) => sum + env[k], 0) - Math.floor(game.cash)
+  for (const k of [...keys.value].reverse()) {
+    if (over <= 0) break
+    const cut = Math.min(env[k], over)
+    env[k] -= cut
+    over -= cut
+  }
+}
+// Fill in the remembered split only when the envelopes open: the month's
+// event may have changed the drawer in the meantime
+watch(
+  step,
+  (st) => {
+    if (st !== 'envelopes' || !saved) return
+    for (const k of Object.keys(env)) env[k] = Math.max(0, Math.floor((saved[k] || 0) * game.cash))
+    fitToCash()
+  },
+  { immediate: true },
+)
 function confirm() {
+  fitToCash()
   try {
     if (remember.value && game.cash > 0) localStorage.setItem(AUTO_KEY, JSON.stringify(Object.fromEntries(Object.keys(env).map((k) => [k, env[k] / game.cash]))))
     else if (!remember.value) localStorage.removeItem(AUTO_KEY)

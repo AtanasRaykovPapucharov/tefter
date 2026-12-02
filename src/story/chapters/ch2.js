@@ -15,7 +15,8 @@ export default {
   passages: {
     'ch2-start': {
       vars: (rand, level) => {
-        const [rate, years] = level === 'easy' ? pickFrom(rand, [[10, 2], [20, 2], [5, 2]]) : pickFrom(rand, [[5, 3], [4, 3], [6, 3], [5, 4]])
+        // realistic deposit rates; the easy level keeps round numbers and two years
+        const [rate, years] = level === 'easy' ? pickFrom(rand, [[5, 2], [4, 2], [2, 2]]) : pickFrom(rand, [[3, 3], [4, 3], [5, 3], [4, 4]])
         return {
           gift: GIFT,
           rate,
@@ -93,10 +94,12 @@ export default {
     },
 
     'ch2-choice': {
+      // the deposit offered at the start of the chapter
+      vars: (rand, level, state) => ({ years: state.vars?.['ch2-start']?.years ?? 3, rate: state.vars?.['ch2-start']?.rate ?? 4 }),
       text: [
         L(
-          'Нела гледа трите варианта в тефтера. Депозитът е сигурен, но парите са заключени за три години. Книжарницата има нужда от нови заглавия за есента. А чекмеджето… никога не носи лихва.',
-          'Nella looks at the three options in the ledger. The deposit is safe, but the money is locked for three years. The shop needs new titles for autumn. And the drawer… never pays interest.',
+          'Нела гледа трите варианта в тефтера. Депозитът е сигурен, но парите са заключени за {years} години. Книжарницата има нужда от нови заглавия за есента. А чекмеджето… никога не носи лихва.',
+          'Nella looks at the three options in the ledger. The deposit is safe, but the money is locked for {years} years. The shop needs new titles for autumn. And the drawer… never pays interest.',
         ),
       ],
       choices: [

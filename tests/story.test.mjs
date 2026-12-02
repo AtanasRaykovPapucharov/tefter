@@ -7,6 +7,7 @@ import { CHAPTERS, PASSAGES, ENDINGS, isPlayable } from '../src/story/index.js'
 import { LESSONS } from '../src/story/lessons.js'
 import { EVENTS } from '../src/story/events.js'
 import { simulate, POLICIES, STYLE, ROUTES } from './simulate.mjs'
+import * as E from '../src/story/engine.js'
 
 const problems = new Set()
 const fail = (m) => problems.add(m)
@@ -92,8 +93,64 @@ for (const route of ROUTES) {
   if (careFine < 150) fail(`careful readers thrive too rarely on route ${route}: ${careFine}/300`)
 }
 
+// ── Every task, many games, both levels: the numbers in the texts are true ──
+// Rendered the way the reader sees them; "a ÷ b = c" in an explanation must hold,
+// no long fractions, no empty values.
+{
+  const nf = new Intl.NumberFormat('bg-BG', { maximumFractionDigits: 2 })
+  const fmt = (v) => (typeof v === 'number' ? nf.format(v) : v && typeof v === 'object' ? v.bg : String(v))
+  const num = (x) => Number(x.replace(/[\s\u00a0]/g, '').replace(',', '.'))
+  const months = [{ profit: 210 }, { profit: -35 }, { profit: 377 }, { profit: 150 }, { profit: 299 }, { profit: 412 }]
+  for (const difficulty of ['easy', 'normal']) {
+    for (let seed = 1; seed <= 300; seed++) {
+      let state = { seed, difficulty, flags: {}, trust: {}, shop: {}, vars: {}, tasks: {}, monthLog: months }
+      for (const [id, p] of Object.entries(PASSAGES)) {
+        if (!p.vars) continue
+        const v = E.passageVars(state, p)
+        state = { ...state, vars: { ...state.vars, [id]: v } }
+        if (!p.task) continue
+        const answer = E.taskAnswer(p.task, v, state)
+        if (!Number.isFinite(answer)) fail(`${p.task.id}: answer is ${answer} (seed ${seed})`)
+        for (const t of [p.task.prompt, p.task.hint, p.task.explain]) {
+          const text = E.fill(t.bg, v, fmt)
+          if (/NaN|undefined|Infinity|\[object/.test(text)) fail(`${p.task.id}: "${text.slice(0, 70)}"`)
+          for (const m of text.matchAll(/\d+,\d{3,}/g)) fail(`${p.task.id}: long fraction ${m[0]}`)
+          for (const m of text.matchAll(/(-?\d[\d\s\u00a0]*(?:,\d+)?) ÷ (\d[\d\s\u00a0]*(?:,\d+)?) = (-?\d[\d\s\u00a0]*(?:,\d+)?)/g)) {
+            const [a, b, c] = [num(m[1]), num(m[2]), num(m[3])]
+            if (Math.abs(a / b - c) > 0.01 * Math.max(1, Math.abs(c))) fail(`${p.task.id}: "${m[0].trim()}" is really ${(a / b).toFixed(2)}`)
+          }
+        }
+      }
+    }
+  }
+}
+
+// ── Engine rules that once had bugs ─────────────────────────────────────
+{
+  const st = (over = {}) => ({ seed: 1, difficulty: 'normal', cash: 100, savings: 0, invested: 0, stocks: 0, crypto: 0, paper: 0, debt: 0, knowledge: 0, trust: {}, shop: {}, flags: {}, ledger: [], tasks: {}, vars: {}, ...over })
+  // a revealed solution typed in afterwards earns nothing
+  const task = { id: 't', answer: 5, tolerance: 0, reward: { knowledge: 2 } }
+  let s = st()
+  for (let i = 0; i < 3; i++) s = E.attemptTask(s, task, '1', 'ch1').state
+  if (!s.tasks.t.revealed) fail('task not revealed after 3 wrong tries')
+  s = E.attemptTask(s, task, '5', 'ch1').state
+  if (s.knowledge !== 0) fail('a revealed answer still earned knowledge')
+  // anyFlag
+  if (!E.meets(st({ flags: { b: true } }), { anyFlag: ['a', 'b'] }) || E.meets(st(), { anyFlag: ['a', 'b'] })) fail('anyFlag is wrong')
+  // minCash can depend on the passage's numbers (the café's machine)
+  const p = { id: 'x', choices: [{ text: {}, to: 'y', minCash: (v) => v.cost }] }
+  const [c1] = E.visibleChoices(p, st({ cash: 650, vars: { x: { cost: 700 } } }))
+  const [c2] = E.visibleChoices(p, st({ cash: 650, vars: { x: { cost: 600 } } }))
+  if (!c1.disabled || c1.minCash !== 700 || c2.disabled) fail('minCash from the passage numbers is wrong')
+  // phishing never takes more than there is (no overdraft from a thief)
+  const phishing = EVENTS.find((e) => e.id === 'phishing')
+  const after = E.applyEvent(st({ cash: 40, savings: 30, monthLog: [{}] , lessons: [] }), phishing, 0, 'ch3')
+  if (after.debt !== 0 || after.cash !== 0 || after.savings !== 0 || after.flags.phishedAmount !== 70) fail(`phishing took the wrong amount: ${JSON.stringify({ cash: after.cash, savings: after.savings, debt: after.debt })}`)
+}
+
 const list = [...problems]
 if (list.length) { console.log(list.slice(0, 15).join('\n')); console.log(`\n${list.length} problem(s)`); process.exit(1) }
+console.log('task numbers in 600 games and engine rules (revealed answers, anyFlag, minCash, phishing): OK')
 console.log(`story: ${Object.keys(PASSAGES).length} passages, ${taskIds.size} tasks, ${Object.keys(LESSONS).length} lessons, ${EVENTS.length} events — texts, links and reachability OK`)
 console.log(`${N} random games (both levels): no dead ends, 6 months each, all 3 routes and all ${EVENTS.length} events seen`)
 console.log('endings:', ENDINGS.map((e) => `${e} ${((counts[e] / N) * 100).toFixed(1)}%`).join(', '))

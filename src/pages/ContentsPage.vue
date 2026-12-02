@@ -1,21 +1,41 @@
 <script setup>
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGameStore } from 'src/stores/game'
 import { useLocalized } from 'src/composables/useLocalized'
-import { CHAPTERS } from 'src/story'
+import { CHAPTERS, PASSAGES } from 'src/story'
 import ChapterArt from 'components/ChapterArt.vue'
 
 const game = useGameStore()
 const router = useRouter()
 const { t, tx } = useLocalized()
 
+const ROUTES = ['routeTrader', 'routeInvestor', 'routeEntrepreneur']
 const pagesOf = (c) => Object.keys(c.passages)
 const discovered = (c) => pagesOf(c).filter((id) => game.pagesSeen.includes(id)).length
-const status = (c) =>
-  game.chapter?.id === c.id && game.started ? 'current' : game.finishedChapters.includes(c.id) ? 'done' : discovered(c) ? 'seen' : 'open'
+// While re-reading, the real game is the saved one
+const real = computed(() => game.reread?.saved || game.$state)
+const realChapterId = computed(() => (game.reread ? PASSAGES[game.reread.returnTo]?.chapterId : game.chapter?.id))
+/**
+ * current — where the game is now; done — finished, can be read again (a sandbox);
+ * other — a chapter 5 of a path not taken; locked — not reached yet.
+ * The prologue can always be read again.
+ */
+const status = (c) => {
+  if (!game.started) return c.number === 0 ? 'start' : 'locked'
+  if (c.id === realChapterId.value) return 'current'
+  if (real.value.finishedChapters.includes(c.id) || c.number === 0) return 'done'
+  // a chapter 5 of a path the reader didn't choose
+  if (c.route && ROUTES.some((f) => real.value.flags[f]) && !real.value.flags[c.route]) return 'other'
+  return 'locked'
+}
 
 function read(c) {
-  if (status(c) !== 'current') game.startChapter(c.id)
+  const st = status(c)
+  if (st === 'start') game.newGame()
+  else if (st === 'current') game.endReread()
+  else if (st === 'done') game.rereadChapter(c.id)
+  else return
   router.push('/read')
 }
 </script>
@@ -36,14 +56,19 @@ function read(c) {
             <p class="toc__topic">{{ tx(c.topic) }}</p>
             <p class="toc__found tabular">{{ t('contents.discovered', { n: discovered(c), total: pagesOf(c).length }) }}</p>
           </div>
+          <p v-if="['locked', 'other'].includes(status(c))" class="toc__lock">
+            <q-icon :name="status(c) === 'other' ? 'alt_route' : 'lock'" size="18px" />
+            {{ status(c) === 'other' ? t('contents.otherPath') : t('contents.locked') }}
+          </p>
           <q-btn
+            v-else
             :flat="status(c) !== 'current'"
             :unelevated="status(c) === 'current'"
             :color="status(c) === 'current' ? 'primary' : 'secondary'"
             :text-color="status(c) === 'current' ? 'dark' : undefined"
             no-caps
             dense
-            :label="status(c) === 'current' ? t('contents.current') : status(c) === 'done' ? t('contents.replay') : t('contents.read')"
+            :label="status(c) === 'current' ? (game.reread ? t('contents.backHere') : t('contents.current')) : status(c) === 'done' ? t('contents.replay') : t('contents.read')"
             :icon="status(c) === 'done' ? 'check' : undefined"
             class="toc__btn"
             @click="read(c)"
@@ -72,9 +97,23 @@ function read(c) {
   margin: 0;
   padding: 0;
 }
+.toc__lock {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 7.5rem; /* wraps instead of pushing the page sideways (large fonts) */
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: right;
+  color: var(--paper-dim);
+}
+.toc__lock .q-icon {
+  flex: none;
+}
 .toc__item {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.75rem;
   align-items: center;
   padding: 1rem 0;
@@ -114,7 +153,10 @@ function read(c) {
 }
 @media (max-width: 480px) {
   .toc__item {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .toc__lock {
+    max-width: 6rem;
   }
   .toc__art {
     display: none !important;

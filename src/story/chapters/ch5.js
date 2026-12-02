@@ -47,8 +47,8 @@ export default {
 
     'ch5-basket': {
       vars: (rand, level) => {
-        const loss = level === 'easy' ? 50 : pickFrom(rand, [40, 50, 60])
-        const gain = level === 'easy' ? 10 : pickFrom(rand, [10, 20])
+        // (40% down with 20% up would leave exactly 600 €: no loss to compare)
+        const [loss, gain] = level === 'easy' ? [50, 10] : pickFrom(rand, [[40, 10], [50, 10], [60, 10], [50, 20], [60, 20]])
         const split = portfolioValue([{ amount: 200, changePct: -loss }, { amount: 200, changePct: gain }, { amount: 200, changePct: gain }])
         return { loss, gain, split, single: portfolioValue([{ amount: 600, changePct: -loss }]), splitLoss: 600 - split, singleLoss: (600 * loss) / 100, keep: 1 - loss / 100, grow: 1 + gain / 100 }
       },
@@ -197,10 +197,11 @@ export default {
     },
 
     'ch5-luna-win': {
+      vars: (rand, level, state) => ({ pe: state.vars?.['ch5-start']?.pe ?? 80 }),
       text: [
         L(
-          'Лумора Тех обявява рекорден договор и акцията скача с 50%. Нела продава и вдига юмрук. Одил не ръкопляска. „Сега знаеш как се чувства печалбата. Само помни, че P/E 80 не е станало по-разумно. Просто този път ти провървя.“',
-          'Lumora Tech announces a record contract and the share jumps 50%. Nella sells and pumps her fist. Odile doesn’t applaud. “Now you know how winning feels. Just remember that a P/E of 80 didn’t become any more sensible. You just got lucky this time.”',
+          'Лумора Тех обявява рекорден договор и акцията скача с 50%. Нела продава и вдига юмрук. Одил не ръкопляска. „Сега знаеш как се чувства печалбата. Само помни, че P/E {pe} не е станало по-разумно. Просто този път ти провървя.“',
+          'Lumora Tech announces a record contract and the share jumps 50%. Nella sells and pumps her fist. Odile doesn’t applaud. “Now you know how winning feels. Just remember that a P/E of {pe} didn’t become any more sensible. You just got lucky this time.”',
         ),
       ],
       choices: [

@@ -32,12 +32,15 @@ export default {
         const entry = pickFrom(rand, [20, 25, 40, 50])
         const distance = level === 'easy' ? pickFrom(rand, [2, 4, 5]) : pickFrom(rand, [2, 3, 4, 5])
         const plan = sizePosition({ account, riskPct: risk, entry, stop: entry - distance })
+        const exact = plan.riskAmount / distance
         const allIn = Math.floor(account / entry)
         const up = Math.round(entry * 1.15)
         const gap = Math.round(entry * 0.75)
         return {
           account, risk, entry, stop: entry - distance, distance,
           riskAmount: plan.riskAmount, units: plan.units, planLoss: plan.actualRisk,
+          exact: Math.round(exact * 100) / 100,
+          rounded: Number.isInteger(exact) ? L('', '') : L(' (закръглено надолу: с повече акции рискът минава лимита)', ' (rounded down: more shares would break the limit)'),
           planWin: plan.units * (up - entry), allIn, allInWin: allIn * (up - entry), allInLoss: allIn * (entry - gap),
           up, gap,
         }
@@ -61,12 +64,12 @@ export default {
         tolerance: 0,
         unit: L('акции', 'shares'),
         hint: L(
-          '{risk}% от {account} € е сумата, която рискуваш. Раздели я на загубата на една акция ({entry} − {stop}).',
-          '{risk}% of {account} € is the amount you risk. Divide it by the loss per share ({entry} − {stop}).',
+          '{risk}% от {account} € е сумата, която рискуваш. Раздели я на загубата на една акция ({entry} − {stop}) и закръгли надолу до цяла акция.',
+          '{risk}% of {account} € is the amount you risk. Divide it by the loss per share ({entry} − {stop}) and round down to whole shares.',
         ),
         explain: L(
-          '{account} × {risk}% = {riskAmount} €. {riskAmount} ÷ {distance} = {units} акции. Ако стопът се удари, губиш {planLoss} €, независимо колко страшно изглежда графиката.',
-          '{account} × {risk}% = {riskAmount} €. {riskAmount} ÷ {distance} = {units} shares. If the stop is hit, you lose {planLoss} €, however scary the chart looks.',
+          '{account} × {risk}% = {riskAmount} €. {riskAmount} ÷ {distance} = {exact}, тоест {units} акции{rounded}. Ако стопът се удари, губиш {planLoss} €, независимо колко страшно изглежда графиката.',
+          '{account} × {risk}% = {riskAmount} €. {riskAmount} ÷ {distance} = {exact}, so {units} shares{rounded}. If the stop is hit, you lose {planLoss} €, however scary the chart looks.',
         ),
         reward: { knowledge: 3 },
       },
@@ -77,8 +80,8 @@ export default {
       tools: ['stocks'],
       text: [
         L(
-          'Одил ти подава телефона. „Твой ред е. Можеш да следваш плана. Или да направиш като половината интернет: всичко, без стоп, защото „този път е сигурно“.“',
-          'Odile hands you the phone. “Your turn. You can follow the plan. Or do what half the internet does: everything in, no stop, because ‘this time it’s certain’.”',
+          'Одил подава телефона на Нела. „Твой ред е. Можеш да следваш плана. Или да направиш като половината интернет: всичко, без стоп, защото „този път е сигурно“.“',
+          'Odile hands Nella the phone. “Your turn. You can follow the plan. Or do what half the internet does: everything in, no stop, because ‘this time it’s certain’.”',
         ),
       ],
       lesson: 'positionSize',
@@ -124,10 +127,17 @@ export default {
       ],
       extra: [
         {
-          if: { flag: 'allIn' },
+          if: { flag: ['allIn', 'tradeDown'] },
           text: L(
-            'Тя поглежда резултата ти и казва тихо: „Ако беше спечелила, щеше да е по-лошо. Щеше да си мислиш, че така се прави.“',
-            'She looks at your result and says quietly: “If you had won, it would have been worse. You’d think that’s how it’s done.”',
+            'Тя поглежда резултата на Нела и казва тихо: „Боли. Но ако беше спечелила, щеше да е по-лошо. Щеше да си мислиш, че така се прави.“',
+            'She looks at Nella’s result and says quietly: “It hurts. But if you had won, it would have been worse. You’d think that’s how it’s done.”',
+          ),
+        },
+        {
+          if: { flag: ['allIn', 'tradeUp'] },
+          text: L(
+            'Тя поглежда резултата на Нела и не се усмихва. „Спечели. Това е най-опасното, което можеше да ти се случи: сега ще си мислиш, че така се прави.“',
+            'She looks at Nella’s result and doesn’t smile. “You won. That’s the most dangerous thing that could have happened: now you’ll think that’s how it’s done.”',
           ),
         },
       ],

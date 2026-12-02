@@ -53,13 +53,14 @@ export const pickFrom = (rand, arr) => arr[Math.floor(rand() * arr.length)]
 
 // ── Conditions ───────────────────────────────────────────────────────────
 /**
- * { flag (string | string[], all required), notFlag, minNetWorth, maxNetWorth (exclusive),
+ * { flag (string | string[], all required), anyFlag (at least one), notFlag, minNetWorth, maxNetWorth (exclusive),
  *   minKnowledge, minTrust: { who: n }, maxTrust: { who: n } (exclusive),
  *   minShop: { key: n }, maxShop: { key: n } (exclusive), debt: true | false }
  */
 export function meets(state, cond = {}) {
   const flags = cond.flag == null ? [] : [].concat(cond.flag)
   if (flags.some((f) => !state.flags[f])) return false
+  if (cond.anyFlag && ![].concat(cond.anyFlag).some((f) => state.flags[f])) return false
   if (cond.notFlag && [].concat(cond.notFlag).some((f) => state.flags[f])) return false
   if (cond.minNetWorth != null && netWorth(state) < cond.minNetWorth) return false
   if (cond.maxNetWorth != null && netWorth(state) >= cond.maxNetWorth) return false
@@ -95,14 +96,17 @@ export const taskAnswer = (task, vars, state) => (typeof task.answer === 'functi
 // ── Choices ──────────────────────────────────────────────────────────────
 export function visibleChoices(passage, state) {
   const taskDone = !passage.task || isTaskCleared(state, passage.task.id)
+  const vars = state.vars?.[passage.id] || {}
   return (passage.choices || [])
     .map((c, index) => ({ ...c, index }))
     .filter((c) => (!c.if || meets(state, c.if)) && (!c.ifNot || !meets(state, c.ifNot)))
     .map((c) => {
+      // minCash may depend on the passage's numbers (e.g. the price of the coffee machine)
+      const minCash = resolve(c.minCash, vars, state)
       let reason = null
       if (c.requiresTask && !taskDone) reason = 'task'
-      else if (c.minCash != null && state.cash < c.minCash) reason = 'cash'
-      return { ...c, disabled: Boolean(reason), reason }
+      else if (minCash != null && state.cash < minCash) reason = 'cash'
+      return { ...c, minCash, disabled: Boolean(reason), reason }
     })
 }
 
@@ -187,7 +191,8 @@ export function attemptTask(state, task, raw, chapterId, vars = {}) {
   const limit = ATTEMPTS[state.difficulty] || ATTEMPTS.normal
   const revealed = !solved && attempts >= limit
   let next = { ...state, tasks: { ...state.tasks, [task.id]: { solved, attempts, revealed: prev.revealed || revealed } } }
-  if (solved && task.reward) {
+  // no reward for typing in a solution that was already shown
+  if (solved && task.reward && !prev.revealed) {
     const reward = { ...task.reward }
     if (attempts > 1 && reward.knowledge) reward.knowledge = Math.max(1, Math.floor(reward.knowledge / 2))
     next = applyEffects(next, reward, chapterId)

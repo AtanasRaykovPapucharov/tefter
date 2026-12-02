@@ -140,8 +140,8 @@ export const LESSONS = {
     icon: 'waves',
     title: L('Спадовете на пазара', 'Market dips'),
     body: L(
-      'Пазарите падат с 10–20% почти всяка година, а понякога и повече. Който продава в паника, превръща временния спад в истинска загуба. Който може да чака години, обикновено вижда цените отново да растат.',
-      'Markets fall 10–20% almost every year, and sometimes more. Selling in panic turns a temporary dip into a real loss. Those who can wait for years usually see prices rise again.',
+      'В повечето години пазарите имат временен спад от около 10%, а на всеки няколко години и много по-голям. Който продава в паника, превръща временния спад в истинска загуба. Който може да чака години, обикновено вижда цените отново да растат.',
+      'In most years markets have a temporary dip of about 10%, and every few years a much bigger one. Selling in panic turns a temporary dip into a real loss. Those who can wait for years usually see prices rise again.',
     ),
   },
   ponzi: {
@@ -175,8 +175,8 @@ export const LESSONS = {
     icon: 'percent',
     title: L('Таксите на фондовете', 'Fund fees'),
     body: L(
-      'Всеки фонд взима годишна такса от цялата сума. 1% звучи малко, но се плаща всяка година, дори в лошите. За десетилетия разликата между 1% и 0,1% стига до една трета от натрупаното.',
-      'Every fund takes a yearly fee from the whole amount. 1% sounds small, but it’s paid every year, even in bad ones. Over decades the difference between 1% and 0.1% can reach a third of what you’ve built.',
+      'Всеки фонд взима годишна такса от цялата сума. 1% звучи малко, но се плаща всяка година, дори в лошите. За 30 години разликата между 1% и 0,1% изяжда около една пета от натрупаното, а за 40 години почти една трета.',
+      'Every fund takes a yearly fee from the whole amount. 1% sounds small, but it’s paid every year, even in bad ones. Over 30 years the difference between 1% and 0.1% eats about a fifth of what you’ve built, and over 40 years nearly a third.',
     ),
   },
   expectancy: {
@@ -254,7 +254,7 @@ export const LESSONS = {
       'Целта без сума и дата е мечта. Със сума и дата тя става месечна вноска. Отделна сметка за целта пази парите от ежедневните разходи, а лихвата по пътя намалява нужната вноска.',
       'A goal without an amount and a date is a dream. With an amount and a date it becomes a monthly saving. A separate account for the goal keeps the money away from everyday spending, and interest along the way lowers the amount you need.',
     ),
-    formula: L('Месечна вноска = Цел × r ÷ ((1 + r)^n − 1)', 'Monthly saving = Goal × r ÷ ((1 + r)^n − 1)'),
+    formula: L('Месечна вноска = Цел × r ÷ ((1 + r)^n − 1), където r е месечната лихва, а n броят месеци', 'Monthly saving = Goal × r ÷ ((1 + r)^n − 1), where r is the monthly rate and n the number of months'),
   },
   tokenUnlock: {
     icon: 'lock_open',

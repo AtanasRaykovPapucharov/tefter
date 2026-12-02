@@ -10,6 +10,15 @@ export const CAFE_FROM = 3800
 // Owning needs more than thriving: a plan and real strength
 export const OWNER_FROM = 5200
 
+/** The reader's average monthly profit (what Orrin reads in the ledger). */
+const avgProfit = (state) => {
+  const list = (state.monthLog || []).map((m) => m.profit)
+  return list.length ? Math.round(list.reduce((sum, v) => sum + v, 0) / list.length) : 0
+}
+const verdictVars = (rand, level, state) => ({ avg: avgProfit(state) })
+// money that leaked away: scams, gambles, panic, expensive credit
+const LEAKS = ['fomo', 'goldenCircle', 'allIn', 'lunaTech', 'overconfident', 'seedScam', 'phished', 'fastLoan', 'movedStop', 'panicSold']
+
 const signed = (v, dec) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(0)}`.replace('.', dec)
 
 const epilogue = {
@@ -243,10 +252,11 @@ export default {
     },
 
     'ch7-owner': {
+      vars: verdictVars,
       text: [
         L(
-          '„Печелите всеки месец, имате резерв и вече спестявате за помещението“, казва Орин и сваля очилата си. „Тогава да не чакаме пет години. Ще ви го продам на изплащане: вноските ще са колкото наема, а след двайсет години то е ваше.“',
-          '“You make a profit every month, you have a reserve and you’re already saving for the premises,” says Orrin, taking off his glasses. “Then let’s not wait five years. I’ll sell it to you in instalments: the payments will be the same as the rent, and in twenty years it’s yours.”',
+          '„Печелите средно по {avg} € на месец, имате резерв и вече спестявате за помещението“, казва Орин и сваля очилата си. „Тогава да не чакаме пет години. Ще ви го продам на изплащане: вноските ще са колкото наема, а след двайсет години то е ваше.“',
+          '“You make {avg} € a month on average, you have a reserve and you’re already saving for the premises,” says Orrin, taking off his glasses. “Then let’s not wait five years. I’ll sell it to you in instalments: the payments will be the same as the rent, and in twenty years it’s yours.”',
         ),
         L(
           'Вечерта Нела пише на първата празна страница на тефтера: „Собственичка на „Бялата сова“. Вноска 1 от 240.“ Дядо е бил наемател цял живот. Тя няма да бъде.',
@@ -258,6 +268,7 @@ export default {
     },
 
     'ch7-cafe': {
+      vars: verdictVars,
       text: [
         L(
           '„Не съм виждал книжарница с опашка за кафе“, казва Орин и си поръчва капучино. „Предлагам ви договор за пет години и съседното помещение, ако решите да разширите.“',
@@ -273,10 +284,11 @@ export default {
     },
 
     'ch7-thrive': {
+      vars: verdictVars,
       text: [
         L(
-          '„Печелите всеки месец. Имате резерв за лоши дни и пари, които работят“, казва Орин. „Предлагам ви договор за пет години, на същия наем.“ На излизане купува книга, първата си от години.',
-          '“You make a profit every month. You have a reserve for bad days and money that works,” says Orrin. “I’m offering you a five-year lease, at the same rent.” On his way out he buys a book, his first in years.',
+          '„Печелите средно по {avg} € на месец. Имате резерв за лоши дни и пари, които работят“, казва Орин. „Предлагам ви договор за пет години, на същия наем.“ На излизане купува книга, първата си от години.',
+          '“You make {avg} € a month on average. You have a reserve for bad days and money that works,” says Orrin. “I’m offering you a five-year lease, at the same rent.” On his way out he buys a book, his first in years.',
         ),
         L(
           'Вечерта Нела отваря нова страница в тефтера и пише първия ред с нейния почерк: „Книжарница „Бялата сова“. Година втора.“',
@@ -288,10 +300,11 @@ export default {
     },
 
     'ch7-survive': {
+      vars: verdictVars,
       text: [
         L(
-          '„Печелите, но резервът ви е тънък“, казва Орин. „Една лоша зима и сте на загуба. Ще подпиша, но само за година. Догодина искам да видя повече.“',
-          '“You’re making a profit, but your reserve is thin,” says Orrin. “One bad winter and you’re in the red. I’ll sign, but only for a year. Next year I want to see more.”',
+          '„Печелите средно по {avg} € на месец, но резервът ви е тънък“, казва Орин. „Една лоша зима и сте на загуба. Ще подпиша, но само за година. Догодина искам да видя повече.“',
+          '“You make {avg} € a month on average, but your reserve is thin,” says Orrin. “One bad winter and you’re in the red. I’ll sign, but only for a year. Next year I want to see more.”',
         ),
         L(
           'Нела изпраща Орин до вратата. После обръща тефтера на страницата с бурята и пише отдолу: „Догодина — пликът първо.“',
@@ -303,6 +316,7 @@ export default {
     },
 
     'ch7-sold': {
+      vars: verdictVars,
       text: [
         L(
           'Орин клати глава. Тогава звънчето над вратата издрънчава. Куил. „Чух, че имате затруднения. Купувам книжарницата и плащам честна цена. И ви предлагам да я управлявате.“',
@@ -318,17 +332,33 @@ export default {
     },
 
     'ch7-close': {
+      vars: verdictVars,
       text: [
         L(
-          'Орин затваря тефтера внимателно, почти нежно. „Книжарницата печели. Но парите ви изтекоха другаде: в обещания, в зарове, в чужди кошници. Без резерв не мога да рискувам.“',
-          'Orrin closes the ledger carefully, almost gently. “The shop makes money. But your money leaked out elsewhere: into promises, dice rolls, other people’s baskets. Without a reserve I can’t take the risk.”',
-        ),
-        L(
-          'В последния ден Нела подрежда книгите в кашони. Тефтерът отива в раницата ѝ. Следващия път ще знае откъде идват парите и накъде текат.',
-          'On the last day Nella packs the books into boxes. The ledger goes into her backpack. Next time she’ll know where the money comes from and where it flows.',
+          'Орин затваря тефтера внимателно, почти нежно. „Книжарницата печели средно по {avg} € на месец. Но това не стига, за да има резерв. Без резерв не мога да рискувам.“',
+          'Orrin closes the ledger carefully, almost gently. “The shop makes {avg} € a month on average. But that isn’t enough to build a reserve. Without a reserve I can’t take the risk.”',
         ),
       ],
-      extra: [epilogue.keptBook, epilogue.juno, epilogue.debt, epilogue.odile, letter],
+      extra: [
+        {
+          if: { anyFlag: LEAKS },
+          text: L(
+            'Той почуква по няколко реда в тефтера. „А част от парите ви изтекоха другаде: в обещания, в зарове, в чужди кошници.“',
+            'He taps a few lines in the ledger. “And some of your money leaked out elsewhere: into promises, dice rolls, other people’s baskets.”',
+          ),
+        },
+        {
+          text: L(
+            'В последния ден Нела подрежда книгите в кашони. Тефтерът отива в раницата ѝ. Следващия път ще знае откъде идват парите и накъде текат.',
+            'On the last day Nella packs the books into boxes. The ledger goes into her backpack. Next time she’ll know where the money comes from and where it flows.',
+          ),
+        },
+        epilogue.keptBook,
+        epilogue.juno,
+        epilogue.debt,
+        epilogue.odile,
+        letter,
+      ],
       end: { next: null, ending: 'close' },
     },
   },

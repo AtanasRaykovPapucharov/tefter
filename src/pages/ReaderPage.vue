@@ -36,6 +36,11 @@ const ending = computed(() => p.value?.end?.ending || null)
 const stampsThisGame = computed(() => (ending.value ? earnedStamps(game.$state) : []))
 const totalPages = Object.keys(PASSAGES).length
 
+function backToGame() {
+  game.endReread()
+  window.scrollTo({ top: 0 })
+}
+
 watch(
   () => [game.passageId, game.pendingMonth?.step],
   async () => {
@@ -54,6 +59,12 @@ watch(
     </article>
 
     <article v-else-if="p" :key="p.id" class="page">
+      <!-- Re-reading a finished chapter: a sandbox, the real game waits unchanged -->
+      <div v-if="game.reread" class="reread" role="status">
+        <q-icon name="history" size="20px" />
+        <span>{{ t('reread.banner') }}</span>
+        <q-btn flat dense no-caps color="primary" :label="t('reread.back')" @click="backToGame" />
+      </div>
       <header class="page__head">
         <ChapterArt v-if="isChapterStart" :id="chapter.id" />
         <p class="page__chapter">{{ chapter.number === 0 ? t('chapter.prologue') : t('chapter.label', { n: chapter.number }) }}</p>
@@ -77,8 +88,18 @@ watch(
       <ChoiceList v-else-if="!p.end" />
 
       <section v-if="p.end" class="chapter-end" :class="ending && `chapter-end--${ending}`">
+        <template v-if="game.reread">
+          <p class="chapter-end__label">{{ ending ? t('ending.label') : t('reread.end') }}</p>
+          <h2 v-if="ending" class="ending__title serif">
+            <q-icon :name="ENDING_ICON[ending]" size="1.1em" />
+            {{ t(`ending.${ending}`) }}
+          </h2>
+          <p class="chapter-end__body">{{ t('reread.note') }}</p>
+          <q-btn unelevated color="primary" text-color="dark" icon="undo" :label="t('reread.back')" class="chapter-end__btn" @click="backToGame" />
+        </template>
+
         <!-- The finale -->
-        <template v-if="ending">
+        <template v-else-if="ending">
           <p class="chapter-end__label">{{ t('ending.label') }}</p>
           <h2 class="ending__title serif">
             <q-icon :name="ENDING_ICON[ending]" size="1.1em" />
@@ -197,6 +218,22 @@ watch(
   flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0 0 1rem;
+}
+.reread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(143, 179, 232, 0.12);
+  color: var(--info, #8fb3e8);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.reread span {
+  flex: 1 1 12rem;
 }
 .chapter-end {
   margin-top: 2.5rem;

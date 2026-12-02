@@ -30,8 +30,9 @@ const TOOLS = [
 const facts = () => t('about.bookFacts').split(' · ')
 
 function readPrologue() {
+  // never move a game in progress: the prologue is read as a sandbox
   if (!game.started) game.newGame()
-  else game.startChapter('ch0')
+  else if (game.chapter?.id !== 'ch0') game.rereadChapter('ch0')
   router.push('/read')
 }
 </script>
