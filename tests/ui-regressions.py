@@ -150,6 +150,55 @@ async def main():
             problems.append('money questions are wrong')
         await qc.close()
 
+        # 6. Reading settings: bigger text and a sans font stay after a reload
+        rc = await b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True)
+        await rc.add_init_script("localStorage.setItem('tefter:locale','bg-BG'); localStorage.setItem('tefter:onboarded','1')")
+        rp = await rc.new_page()
+        rp.on('pageerror', lambda e: problems.append(f'page error: {e}'))
+        await rp.goto(BASE + '/', wait_until='networkidle'); await rp.locator('.cover__btn').click(); await rp.wait_for_timeout(900)
+        await rp.locator('.pc__aa').click(); await rp.wait_for_timeout(400)
+        await rp.locator('.pc__size .q-btn').nth(1).click(); await rp.wait_for_timeout(150)
+        await rp.locator('.pc__toggle').nth(1).click(); await rp.wait_for_timeout(150)
+        await rp.keyboard.press('Escape')
+        await rp.reload(wait_until='networkidle'); await rp.wait_for_timeout(600)
+        size, sans = await rp.evaluate("[document.documentElement.style.fontSize, document.documentElement.classList.contains('read-sans')]")
+        font = await rp.evaluate("getComputedStyle(document.querySelector('.page__text')).fontFamily")
+        print(f'6. reading settings after reload: size {size}, sans {sans}, page font {font.split(",")[0]}')
+        if size != '115%' or not sans or 'Sans' not in font:
+            problems.append('reading settings are wrong')
+
+        # 7. Share the ending: a 1080×1350 picture (saved, since a desktop browser can't share files)
+        s = json.loads(await rp.evaluate("localStorage.getItem('tefter:save:v2')"))
+        s.update(passageId='ch7-thrive', ending='thrive')
+        await rp.evaluate("s => localStorage.setItem('tefter:save:v2', s)", json.dumps(s))
+        await rp.reload(wait_until='networkidle'); await rp.wait_for_timeout(900)
+        async with rp.expect_download() as dl:
+            await rp.locator('.ending__share').click()
+        path = await (await dl.value).path()
+        import struct
+        with open(path, 'rb') as f:
+            head = f.read(24)
+        w, h = struct.unpack('>II', head[16:24])
+        print(f'7. share card: {w}×{h} png {head[:4] == bytes([0x89, 0x50, 0x4E, 0x47])}')
+        if (w, h) != (1080, 1350):
+            problems.append('share card is wrong')
+
+        # 8. Offline: once opened, the book still opens without a network
+        await rp.goto(BASE + '/', wait_until='networkidle')
+        await rp.evaluate("navigator.serviceWorker.ready.then(() => true)")
+        await rp.reload(wait_until='networkidle'); await rp.wait_for_timeout(500)  # the worker now controls the page
+        await rc.set_offline(True)
+        try:
+            await rp.goto(BASE + '/contents', wait_until='load'); await rp.wait_for_timeout(900)
+            offline_ok = await rp.locator('.q-page').count() > 0
+        except Exception as e:
+            offline_ok = False
+        await rc.set_offline(False)
+        print(f'8. offline reload of another page: {offline_ok}')
+        if not offline_ok:
+            problems.append('offline does not work')
+        await rc.close()
+
         await b.close()
     if problems:
         print('\n'.join(problems)); sys.exit(1)

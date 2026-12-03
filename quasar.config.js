@@ -3,8 +3,19 @@
 import { defineConfig } from '@quasar/app-vite'
 import { fileURLToPath } from 'node:url'
 
+// Every built file, listed in precache.json, so public/sw.js can save the whole
+// book on the first visit and every page opens offline, not only the visited ones.
+const precacheList = () => ({
+  name: 'tefter-precache-list',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const files = Object.keys(bundle).filter((f) => !f.endsWith('.map')).sort()
+    this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify(files) })
+  },
+})
+
 export default defineConfig((ctx) => ({
-  boot: ['gbh', 'fonts', 'i18n'],
+  boot: ['gbh', 'fonts', 'i18n', 'pwa'],
   css: ['app.scss'],
   extras: ['material-icons'],
 
@@ -18,6 +29,9 @@ export default defineConfig((ctx) => ({
       components: ctx.appPaths.resolve.app('src/components'),
       boot: ctx.appPaths.resolve.app('src/boot'),
       stores: ctx.appPaths.resolve.app('src/stores'),
+    },
+    extendViteConf(viteConf) {
+      viteConf.plugins = [...(viteConf.plugins || []), precacheList()]
     },
     vitePlugins: [
       [

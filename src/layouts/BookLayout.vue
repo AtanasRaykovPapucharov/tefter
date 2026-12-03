@@ -9,6 +9,7 @@ import LedgerPanel from 'components/LedgerPanel.vue'
 import ChangeDialog from 'components/ChangeDialog.vue'
 import ToolsWindow from 'components/tools/ToolsWindow.vue'
 import CoachMarks from 'components/CoachMarks.vue'
+import 'src/composables/useReading' // the reader's own settings, applied at start
 import { toolsWindow, toggleTools } from 'src/composables/useToolsWindow'
 
 const route = useRoute()

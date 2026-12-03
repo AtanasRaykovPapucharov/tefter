@@ -3,13 +3,14 @@ import { cents, monthlySaving, mortgagePayment } from '../../finance/formulas.js
 import { pickFrom } from '../engine.js'
 
 // Net worth thresholds for the endings (calibrated by tests/story.test.mjs;
-// lowered by 300 € when the profit tax, about 313 € on average, came in)
-export const THRIVE_FROM = 4000
-export const SURVIVE_FROM = 2700
+// lowered by 300 € for the profit tax, about 313 € on average, and by 50 € more
+// for the insurance or the storm)
+export const THRIVE_FROM = 3950
+export const SURVIVE_FROM = 2650
 // A working café counts for a lot: it earns every month from now on
-export const CAFE_FROM = 3500
+export const CAFE_FROM = 3450
 // Owning needs more than thriving: a plan and real strength
-export const OWNER_FROM = 4900
+export const OWNER_FROM = 4850
 
 /** The reader's average monthly profit (what Orrin reads in the ledger). */
 const avgProfit = (state) => {

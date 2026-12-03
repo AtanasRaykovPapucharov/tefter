@@ -142,19 +142,19 @@ export default {
       choices: [
         {
           text: L('Задай три въпроса: какво прави, кой стои зад нея, защо „последен шанс“?', 'Ask three questions: what does it do, who is behind it, why “last chance”?'),
-          to: 'ch2-end',
+          to: 'ch2-insure',
           effects: { knowledge: 2, trust: { teo: 1 }, flags: { skeptic: true } },
         },
         {
           text: L('Сложи 200 € — какво пък толкова', 'Put in 200 € — why not'),
-          to: 'ch2-end',
+          to: 'ch2-insure',
           minCash: 200,
           effects: { cash: -200, trust: { teo: 1 }, flags: { fomo: true }, ledger: L('200 € в МЕГАМУН', '200 € into MEGAMOON') },
           roll: {
             need: 6,
             label: L('Ще полети ли МЕГАМУН?', 'Will MEGAMOON fly?'),
             success: {
-              to: 'ch2-end',
+              to: 'ch2-insure',
               effects: { cash: 260, flags: { megamoonWin: true }, ledger: L('МЕГАМУН продадена навреме', 'MEGAMOON sold in time') },
             },
             fail: { to: 'ch2-crash' },
@@ -174,7 +174,35 @@ export default {
           'Nella writes down the lesson that cost exactly 200 €: “If you don’t understand where the profit comes from, the profit is probably you.”',
         ),
       ],
-      choices: [{ text: L('Продължи', 'Continue'), to: 'ch2-end' }],
+      choices: [{ text: L('Продължи', 'Continue'), to: 'ch2-insure' }],
+    },
+
+    // ── Insurance: a small sure cost against a big unsure one ───────────────
+    'ch2-insure': {
+      text: [
+        L(
+          'Между сметките в тефтера Нела намира бележка с почерка на дядо: „Септември. Да подновя застраховката на витрината. Стъклото е старо, а под него са книгите.“ Миналата година той не е успял.',
+          'Among the bills in the ledger Nella finds a note in grandpa’s hand: “September. Renew the insurance on the shop window. The glass is old, and the books are right under it.” Last year he never got round to it.',
+        ),
+        L(
+          'Застрахователят предлага: 60 € за година. Ако стане щета, Нела плаща само първите 40 € (самоучастие), а останалото покрива застраховката.',
+          'The insurer offers: 60 € for a year. If there is damage, Nella pays only the first 40 € (the excess), and the insurance covers the rest.',
+        ),
+      ],
+      lesson: 'insurance',
+      choices: [
+        {
+          text: L('Застраховай книжарницата за 60 €', 'Insure the shop for 60 €'),
+          to: 'ch2-end',
+          minCash: 60,
+          effects: { cash: -60, flags: { insured: true }, ledger: L('Застраховка за година', 'Insurance for a year') },
+        },
+        {
+          text: L('Без застраховка: бурите не са всяка година', 'No insurance: storms don’t come every year'),
+          to: 'ch2-end',
+          effects: { flags: { uninsured: true } },
+        },
+      ],
     },
 
     'ch2-end': {

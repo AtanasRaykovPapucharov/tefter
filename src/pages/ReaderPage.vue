@@ -18,6 +18,8 @@ import { openTools } from 'src/composables/useToolsWindow'
 import TenYears from 'components/TenYears.vue'
 import StampGrid from 'components/StampGrid.vue'
 import MoneyQuiz from 'components/MoneyQuiz.vue'
+import PageControls from 'components/PageControls.vue'
+import { shareCard } from 'src/composables/useShareCard'
 import { QUIZ } from 'src/story/quiz'
 
 const ENDING_ICON = { owner: 'key', cafe: 'coffee', thrive: 'local_florist', survive: 'balance', sold: 'handshake', close: 'door_front' }
@@ -38,6 +40,31 @@ const ending = computed(() => p.value?.end?.ending || null)
 const stampsThisGame = computed(() => (ending.value ? earnedStamps(game.$state) : []))
 const totalPages = Object.keys(PASSAGES).length
 const quizOpen = ref(false)
+
+// a picture of this ending to share or keep
+const sharing = ref(false)
+async function share() {
+  sharing.value = true
+  const q = game.quiz || {}
+  const facts = [
+    [t('ending.finalWorth'), money(game.netWorth)],
+    [t('ending.pages'), `${game.lessons.length} / ${LESSON_ORDER.length}`],
+  ]
+  if (q.post) facts.push([t('quiz.report'), q.pre ? `${q.pre.score} → ${q.post.score} / ${QUIZ.length}` : `${q.post.score} / ${QUIZ.length}`])
+  if (game.stampsEarned.length) facts.push([t('share.stamps'), String(game.stampsEarned.length)])
+  try {
+    await shareCard({
+      app: t('app.title'),
+      tagline: t('app.subtitle'),
+      label: t('ending.label'),
+      ending: t(`ending.${ending.value}`),
+      facts,
+      url: window.location.host,
+    })
+  } finally {
+    sharing.value = false
+  }
+}
 
 function backToGame() {
   game.endReread()
@@ -71,6 +98,7 @@ watch(
         <q-btn flat dense no-caps color="primary" :label="t('reread.back')" @click="backToGame" />
       </div>
       <header class="page__head">
+        <PageControls />
         <ChapterArt v-if="isChapterStart" :id="chapter.id" />
         <p class="page__chapter">{{ chapter.number === 0 ? t('chapter.prologue') : t('chapter.label', { n: chapter.number }) }}</p>
         <h1 v-if="isChapterStart" class="page__title serif">{{ tx(chapter.title) }}</h1>
@@ -155,6 +183,7 @@ watch(
             <q-btn unelevated color="primary" text-color="dark" icon="replay" :label="t('ending.again')" class="chapter-end__btn" @click="game.newGame()" />
             <q-btn flat no-caps color="primary" icon="style" :label="t('ending.glossary')" @click="router.push('/glossary')" />
             <q-btn flat no-caps color="primary" icon="summarize" :label="t('ending.report')" @click="router.push('/report')" />
+            <q-btn flat no-caps color="primary" icon="ios_share" :label="t('share.button')" :loading="sharing" class="ending__share" @click="share" />
           </div>
         </template>
 
@@ -220,6 +249,16 @@ watch(
   font-size: var(--step-0);
   font-style: italic;
   color: var(--paper-dim);
+}
+.page__head {
+  position: relative;
+}
+/* later pages: the chapter line stays clear of the page buttons */
+.pc + .page__chapter {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding-right: 100px;
 }
 .page__text {
   font-size: var(--read);

@@ -166,8 +166,8 @@ export const LESSONS = {
     icon: 'credit_card',
     title: L('Кредит и годишен процент на разходите (ГПР)', 'Credit and the annual percentage rate (APR)'),
     body: L(
-      'Кредитът е взета назаем сума, за която плащаш цена. ГПР показва цялата цена за година, с всички такси. Бързите кредити „без документи“ често струват стотици процента годишно. Сравнявай винаги ГПР, не размера на вноската.',
-      'A loan is borrowed money that you pay a price for. The APR shows the full yearly cost, with all fees. “No paperwork” quick loans often cost hundreds of percent a year. Always compare the APR, not the size of the instalment.',
+      'Кредитът е взета назаем сума, за която плащаш цена. ГПР показва цялата цена за година, с всички такси. Бързите кредити „без документи“ често струват стотици процента годишно. Сравнявай винаги ГПР, не размера на вноската. В България законът не позволява ГПР над пет пъти законната лихва и такава клауза е нищожна. Някои кредитори заобикалят тавана с отделни „такси“, затова гледай цялата сума, която ще върнеш.',
+      'A loan is borrowed money that you pay a price for. The APR shows the full yearly cost, with all fees. “No paperwork” quick loans often cost hundreds of percent a year. Always compare the APR, not the size of the instalment. In Bulgaria the law forbids an APR above five times the statutory interest rate, and such a clause is void. Some lenders get around the cap with separate “fees”, so look at the total amount you’ll repay.',
     ),
     formula: L('Цена на кредита = Върнато − Взето', 'Cost of the loan = Repaid − Borrowed'),
   },
@@ -323,6 +323,15 @@ export const LESSONS = {
       'Companies pay tax not on sales but on profit: income minus expenses. That’s why every expense is recorded with a receipt. Hiding income is against the law and usually costs more than the tax.',
     ),
     formula: L('Данък = Печалба × Ставка', 'Tax = Profit × Rate'),
+  },
+  insurance: {
+    icon: 'umbrella',
+    title: L('Застраховка', 'Insurance'),
+    body: L(
+      'Застраховката заменя голяма загуба, която може и да не дойде, с малък сигурен разход. Застраховай това, чиято загуба не можеш да понесеш: дома, бизнеса, здравето. Самоучастието е частта от щетата, която плащаш сам. Колкото е по-голямо, толкова по-евтина е застраховката.',
+      'Insurance swaps a big loss that may never come for a small certain cost. Insure what you couldn’t afford to lose: your home, your business, your health. The excess is the part of the damage you pay yourself. The bigger it is, the cheaper the insurance.',
+    ),
+    formula: L('Щета за теб = min(Щета, Самоучастие)', 'Your cost = min(Damage, Excess)'),
   },
 }
 

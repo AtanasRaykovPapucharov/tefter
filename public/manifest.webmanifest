@@ -1,0 +1,16 @@
+{
+  "name": "Тефтерът — книга-игра за пари",
+  "short_name": "Тефтерът",
+  "description": "Помогни на Нела да спаси книжарницата на дядо си и научи как работят парите.",
+  "lang": "bg",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141731",
+  "theme_color": "#141731",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

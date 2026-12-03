@@ -60,6 +60,31 @@ export const EVENTS = [
     ),
     effects: { cash: -120, ledger: L('Водопроводчик', 'Plumber') },
   },
+  // The autumn storm: the same night, two very different mornings
+  {
+    id: 'storm',
+    icon: 'thunderstorm',
+    lesson: 'insurance',
+    if: { notFlag: 'insured' },
+    title: L('Бурята', 'The storm'),
+    text: L(
+      'През нощта градушка счупва витрината. Дъждът намокря два рафта книги. Нова витрина и подмокрени книги: 200 € и празни рафтове.',
+      'In the night hail breaks the shop window. The rain soaks two shelves of books. A new window and wet books: 200 € and empty shelves.',
+    ),
+    effects: { cash: -200, shop: { stock: -15 }, ledger: L('Буря: нова витрина', 'Storm: a new window') },
+  },
+  {
+    id: 'stormInsured',
+    icon: 'thunderstorm',
+    lesson: 'insurance',
+    if: { flag: 'insured' },
+    title: L('Бурята', 'The storm'),
+    text: L(
+      'През нощта градушка счупва витрината и намокря книги. Нела звъни на застрахователя. Той покрива щетата, а тя плаща само самоучастието от 40 €.',
+      'In the night hail breaks the shop window and soaks some books. Nella calls the insurer. It covers the damage, and she pays only the 40 € excess.',
+    ),
+    effects: { cash: -40, ledger: L('Буря: самоучастие', 'Storm: the excess') },
+  },
   {
     id: 'teacherOrder',
     icon: 'school',
