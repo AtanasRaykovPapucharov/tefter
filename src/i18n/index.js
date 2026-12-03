@@ -78,6 +78,7 @@ const bg = {
     toContents: 'Към съдържанието',
   },
   share: { button: 'Сподели края', stamps: 'Печати' },
+  theme: { toLight: 'Светъл режим', toDark: 'Тъмен режим' },
   reading: {
     title: 'Настройки за четене',
     size: 'Размер на текста',
@@ -604,6 +605,7 @@ const en = {
     toContents: 'Go to contents',
   },
   share: { button: 'Share the ending', stamps: 'Stamps' },
+  theme: { toLight: 'Light mode', toDark: 'Dark mode' },
   reading: {
     title: 'Reading settings',
     size: 'Text size',

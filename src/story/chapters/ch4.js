@@ -77,6 +77,7 @@ export default {
     },
 
     'ch4-trade': {
+      art: 'trade',
       tools: ['stocks'],
       text: [
         L(

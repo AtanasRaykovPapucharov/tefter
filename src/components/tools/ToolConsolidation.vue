@@ -65,9 +65,9 @@ watch([prices, zones], () => draw())
     <div ref="chartEl" class="range-chart" role="img" :aria-label="t('tools.zones', { n: zones.length })" />
     <div class="range-ctrl">
       <div>{{ t('tools.window') }}: <strong class="tabular">{{ window }}</strong>
-        <q-slider v-model="window" :min="5" :max="25" :step="1" color="primary" dense :aria-label="t('tools.window')" /></div>
+        <q-slider dark v-model="window" :min="5" :max="25" :step="1" color="primary" dense :aria-label="t('tools.window')" /></div>
       <div>{{ t('tools.maxRange') }}: <strong class="tabular">{{ maxRange }}%</strong>
-        <q-slider v-model="maxRange" :min="2" :max="15" :step="0.5" color="primary" dense :aria-label="t('tools.maxRange')" /></div>
+        <q-slider dark v-model="maxRange" :min="2" :max="15" :step="0.5" color="primary" dense :aria-label="t('tools.maxRange')" /></div>
     </div>
     <div class="range-row">
       <strong>{{ t('tools.zones', { n: zones.length }) }}</strong>

@@ -84,9 +84,9 @@ useChartJs(
     <h4 class="sub serif">{{ t('analysis.dcfTitle') }}</h4>
     <p class="hint">{{ t('analysis.dcfIntro') }}</p>
     <div class="sliders">
-      <div>{{ t('analysis.growthFcf') }}: <strong class="tabular">{{ growth }}%</strong><q-slider v-model="growth" :min="-5" :max="25" :step="1" dense color="primary" :aria-label="t('analysis.growthFcf')" /></div>
-      <div>{{ t('analysis.discount') }}: <strong class="tabular">{{ discount }}%</strong><q-slider v-model="discount" :min="6" :max="15" :step="0.5" dense color="primary" :aria-label="t('analysis.discount')" /></div>
-      <div>{{ t('analysis.terminal') }}: <strong class="tabular">{{ terminal }}%</strong><q-slider v-model="terminal" :min="0" :max="3" :step="0.5" dense color="primary" :aria-label="t('analysis.terminal')" /></div>
+      <div>{{ t('analysis.growthFcf') }}: <strong class="tabular">{{ growth }}%</strong><q-slider dark v-model="growth" :min="-5" :max="25" :step="1" dense color="primary" :aria-label="t('analysis.growthFcf')" /></div>
+      <div>{{ t('analysis.discount') }}: <strong class="tabular">{{ discount }}%</strong><q-slider dark v-model="discount" :min="6" :max="15" :step="0.5" dense color="primary" :aria-label="t('analysis.discount')" /></div>
+      <div>{{ t('analysis.terminal') }}: <strong class="tabular">{{ terminal }}%</strong><q-slider dark v-model="terminal" :min="0" :max="3" :step="0.5" dense color="primary" :aria-label="t('analysis.terminal')" /></div>
     </div>
     <dl v-if="value != null" class="results tabular">
       <div class="results__main" :class="`v-${verdict}`">

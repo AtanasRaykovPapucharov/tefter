@@ -55,7 +55,7 @@ const TOGGLES = ['airy', 'sans', 'contrast', 'still']
     </button>
     <button type="button" class="pc__btn pc__aa" :aria-label="t('reading.title')" :title="t('reading.title')">
       <span aria-hidden="true">Aa</span>
-      <q-menu anchor="bottom right" self="top right" :offset="[0, 6]" class="pc__menu" dark>
+      <q-menu anchor="bottom right" self="top right" :offset="[0, 6]" class="pc__menu">
         <div class="pc__panel">
           <p class="pc__head">{{ t('reading.title') }}</p>
           <div class="pc__size">

@@ -47,7 +47,7 @@ useChartJs(
       :options="ASSETS.map((a) => ({ label: a, value: a }))" class="tool__toggle" />
     <div class="row-ctrl">
       <span>{{ t('strategy.monthly') }}: <strong class="tabular">{{ money(monthly) }}</strong></span>
-      <q-slider v-model="monthly" :min="20" :max="500" :step="10" dense color="primary" :aria-label="t('strategy.monthly')" />
+      <q-slider dark v-model="monthly" :min="20" :max="500" :step="10" dense color="primary" :aria-label="t('strategy.monthly')" />
     </div>
     <div class="chart"><canvas ref="canvas" role="img" :aria-label="t('strategy.intro')" /></div>
     <dl class="results tabular">

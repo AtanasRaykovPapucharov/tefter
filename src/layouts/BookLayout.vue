@@ -5,6 +5,7 @@ import { useQuasar } from 'quasar'
 import { useLocalized } from 'src/composables/useLocalized'
 import { useGameStore } from 'src/stores/game'
 import LanguageToggle from 'components/LanguageToggle.vue'
+import ThemeToggle from 'components/ThemeToggle.vue'
 import LedgerPanel from 'components/LedgerPanel.vue'
 import ChangeDialog from 'components/ChangeDialog.vue'
 import ToolsWindow from 'components/tools/ToolsWindow.vue'
@@ -110,6 +111,7 @@ const isOn = (item) => (item.action ? toolsWindow.open : activeNav.value === ite
           <q-icon name="receipt_long" size="18px" />
           {{ money(Math.round(shownCash)) }}
         </button>
+        <ThemeToggle class="q-ml-sm" />
         <LanguageToggle class="q-ml-sm" />
       </q-toolbar>
       <!-- the six months, while reading -->

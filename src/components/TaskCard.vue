@@ -56,7 +56,6 @@ function check() {
     <form v-if="!done" class="task__form" @submit.prevent="check">
       <q-input
         v-model="value"
-        dark
         filled
         dense
         inputmode="decimal"

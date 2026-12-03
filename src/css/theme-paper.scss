@@ -1,0 +1,175 @@
+/*
+ * The light page: the same book read by daylight. Turned on from the "Aa"
+ * menu (src/composables/useReading.js adds html.theme-paper and switches
+ * Quasar's dark mode off). The tokens change; the few fixed night colours in
+ * components get a daylight value here. The tools window stays at night,
+ * because its charts are drawn for a dark background.
+ */
+html.theme-paper {
+  --night: #f2ebdb;
+  --cover: #e8dfc9;
+  --cover-deep: #ded4bb;
+  --brass: #8c6519;
+  --brass-soft: rgba(140, 101, 25, 0.16);
+  --paper: #2b2620;
+  --paper-dim: #5e574a;
+  --ink-gain: #1f7a49;
+  --ink-loss: #b23f2a;
+  --moon: #3c55a8;
+  --info: #3c55a8;
+  --rule: rgba(43, 38, 32, 0.08);
+  --margin-rule: rgba(178, 63, 42, 0.35);
+  --surface: rgba(60, 72, 150, 0.06);
+  --surface-2: rgba(60, 72, 150, 0.11);
+  --hairline: rgba(43, 38, 32, 0.14);
+  color-scheme: light;
+}
+/* Quasar writes its brand colours inline on <body> (quasar.config brand), so
+   the daylight ones go there too, and win */
+html.theme-paper body {
+  --q-primary: #8c6519 !important;
+  --q-secondary: #2b2620 !important;
+  --q-accent: #1f7a49 !important;
+  --q-positive: #1f7a49 !important;
+  --q-negative: #b23f2a !important;
+  --q-info: #3c55a8 !important;
+  --q-warning: #9a6a12 !important;
+}
+html.theme-paper .bg-primary.text-dark:not(.tw *) {
+  color: #fffaf0 !important; /* light text on the darker daylight brass */
+}
+html.theme-paper body {
+  background:
+    radial-gradient(70% 45% at 50% -6%, rgba(232, 190, 100, 0.28), transparent 70%),
+    var(--night);
+}
+html.theme-paper * {
+  scrollbar-color: rgba(140, 101, 25, 0.35) transparent;
+}
+
+/* fixed night colours in components, by daylight */
+html.theme-paper .bar {
+  background: linear-gradient(180deg, rgba(242, 235, 219, 0.94), rgba(242, 235, 219, 0.8));
+}
+html.theme-paper .tabbar {
+  background: rgba(242, 235, 219, 0.88);
+}
+html.theme-paper .page__text {
+  color: var(--paper);
+}
+html.theme-paper .months__seg,
+html.theme-paper .sheet__grip,
+html.theme-paper .coach__dots span,
+html.theme-paper .tag,
+html.theme-paper .ledger__meter {
+  background: rgba(43, 38, 32, 0.12);
+}
+html.theme-paper .coach__dots span.on {
+  background: var(--brass);
+}
+html.theme-paper .sheet,
+html.theme-paper .coach,
+html.theme-paper .quiz {
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(232, 190, 100, 0.18), transparent 70%),
+    #fbf6ea;
+  box-shadow: 0 14px 40px rgba(60, 45, 20, 0.2);
+}
+html.theme-paper .hero {
+  background: linear-gradient(140deg, #e6dcc3, #efe7d4);
+}
+html.theme-paper .hero__avatar {
+  border-color: var(--hairline);
+}
+html.theme-paper .game,
+html.theme-paper .die-box,
+html.theme-paper .tool:not(.tw .tool) {
+  background: rgba(255, 255, 255, 0.5);
+}
+html.theme-paper .envelope__input {
+  background: #fffaf0;
+  border-color: var(--hairline);
+}
+html.theme-paper .ledger-paper {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+/* the pictures: darker ink on light paper */
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) {
+  stroke: #8c6519;
+}
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) [stroke='#c9a24c'] {
+  stroke: #8c6519;
+}
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) [fill='#c9a24c'] {
+  fill: #a8801f;
+}
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) [stroke='#e9e2cf'] {
+  stroke: #6e6553;
+}
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) [fill='#e9e2cf'] {
+  fill: #cdbf9c;
+}
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) [stroke='#a9b9ec'] {
+  stroke: #4d64b3;
+}
+html.theme-paper :is(svg.art, svg.ending-art, svg.spot) [fill='#a9b9ec'] {
+  fill: #4d64b3;
+}
+
+/* the tools window stays at night */
+html.theme-paper .tw {
+  --night: #141731;
+  --cover: #1f2350;
+  --cover-deep: #181b40;
+  --brass: #c9a24c;
+  --paper: #e9e2cf;
+  --paper-dim: #b7b1a0;
+  --ink-gain: #7fcf9f;
+  --ink-loss: #e58a75;
+  --moon: #a9b9ec;
+  --info: #8fb3e8;
+  --surface: rgba(126, 138, 230, 0.075);
+  --surface-2: rgba(126, 138, 230, 0.13);
+  --hairline: rgba(233, 226, 207, 0.1);
+  --q-primary: #c9a24c;
+  --q-secondary: #e9e2cf;
+  --q-accent: #6cbf94;
+  --q-positive: #6cbf94;
+  --q-negative: #d8705f;
+  --q-info: #8fb3e8;
+  --q-warning: #e3b25b;
+  color: var(--paper);
+  color-scheme: dark;
+}
+
+/* stronger contrast by daylight: near-black ink */
+html.theme-paper.read-contrast {
+  --paper: #14110c;
+  --paper-dim: #3a352c;
+  --hairline: rgba(20, 17, 12, 0.28);
+}
+html.theme-paper.read-contrast .page__text {
+  color: #14110c;
+}
+
+/* Quasar's own light surfaces are pure white: by daylight they are paper */
+html.theme-paper .q-drawer {
+  background: var(--night);
+}
+html.theme-paper .q-menu:not(.q-menu--dark) {
+  background: #fbf6ea;
+  color: var(--paper);
+  box-shadow: 0 12px 34px rgba(60, 45, 20, 0.2);
+}
+html.theme-paper .tw :is(.q-tab-panels, .q-tab-panel) {
+  background: transparent;
+}
+/* locked glossary pages stay readable on light paper */
+html.theme-paper .sheet--locked {
+  opacity: 0.8;
+}
+/* stamps not earned yet: dimmed, but still readable by daylight */
+html.theme-paper .stamp:not(.stamp--on) {
+  opacity: 0.8;
+}

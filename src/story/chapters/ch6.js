@@ -221,6 +221,7 @@ export default {
     },
 
     'ch6-collapse': {
+      art: 'collapse',
       vars: (rand, level, state) => state.vars?.['ch6-start'] || { payout: 30 },
       text: [
         L(

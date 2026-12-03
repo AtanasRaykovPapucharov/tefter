@@ -63,6 +63,7 @@ export const EVENTS = [
   // The autumn storm: the same night, two very different mornings
   {
     id: 'storm',
+    art: 'storm',
     icon: 'thunderstorm',
     lesson: 'insurance',
     if: { notFlag: 'insured' },
@@ -75,6 +76,7 @@ export const EVENTS = [
   },
   {
     id: 'stormInsured',
+    art: 'stormInsured',
     icon: 'thunderstorm',
     lesson: 'insurance',
     if: { flag: 'insured' },
@@ -108,6 +110,7 @@ export const EVENTS = [
   },
   {
     id: 'phishing',
+    art: 'phishing',
     icon: 'sms_failed',
     lesson: 'phishing',
     title: L('SMS от „банката“', 'A text from “the bank”'),

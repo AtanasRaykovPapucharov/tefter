@@ -117,7 +117,7 @@ function clearAll() {
           <q-icon :name="game.profile.avatar" size="40px" />
         </div>
         <div class="hero__body">
-          <q-input v-model="name" dark borderless dense :placeholder="t('profile.namePlaceholder')" :aria-label="t('profile.name')" class="hero__name serif" maxlength="30" />
+          <q-input v-model="name" borderless dense :placeholder="t('profile.namePlaceholder')" :aria-label="t('profile.name')" class="hero__name serif" maxlength="30" />
           <div class="hero__avatars" role="radiogroup" :aria-label="t('profile.avatar')">
             <button
               v-for="a in AVATARS"

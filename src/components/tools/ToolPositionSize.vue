@@ -23,7 +23,7 @@ const exposure = computed(() => (r.value ? (r.value.value / account.value) * 100
       <NumField v-model="entry" :label="t('tools.entry')" suffix="€" />
       <NumField v-model="stop" :label="t('tools.stopPrice')" suffix="€" />
     </div>
-    <q-toggle v-model="fractional" :label="t('tools.decimals')" color="primary" class="q-mt-sm" />
+    <q-toggle dark v-model="fractional" :label="t('tools.decimals')" color="primary" class="q-mt-sm" />
     <dl v-if="r" class="results tabular">
       <div class="results__main"><dt>{{ t('tools.units') }}</dt><dd>{{ n(r.units, { maximumFractionDigits: 6 }) }}</dd></div>
       <div><dt>{{ t('tools.riskAmount') }}</dt><dd class="loss">{{ money(r.actualRisk) }}</dd></div>

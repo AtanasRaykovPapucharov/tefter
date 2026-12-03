@@ -10,6 +10,7 @@ import { LESSON_ORDER } from 'src/story/lessons'
 import { earnedStamps } from 'src/story/stamps'
 import ChapterArt from 'components/ChapterArt.vue'
 import EndingArt from 'components/EndingArt.vue'
+import SpotArt from 'components/SpotArt.vue'
 import LessonNote from 'components/LessonNote.vue'
 import TaskCard from 'components/TaskCard.vue'
 import DieRoll from 'components/DieRoll.vue'
@@ -105,6 +106,7 @@ watch(
         <p class="page__chapter">{{ chapter.number === 0 ? t('chapter.prologue') : t('chapter.label', { n: chapter.number }) }}</p>
         <h1 v-if="isChapterStart" class="page__title serif">{{ tx(chapter.title) }}</h1>
         <p v-else class="page__title page__title--small serif">{{ tx(chapter.title) }}</p>
+        <SpotArt v-if="p.art && !isChapterStart" :id="p.art" class="page__spot" />
       </header>
 
       <div id="page-text" class="page__text serif" :class="{ 'page__text--opening': isChapterStart }" tabindex="-1">

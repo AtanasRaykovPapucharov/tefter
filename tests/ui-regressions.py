@@ -158,7 +158,7 @@ async def main():
         await rp.goto(BASE + '/', wait_until='networkidle'); await rp.locator('.cover__btn').click(); await rp.wait_for_timeout(900)
         await rp.locator('.pc__aa').click(); await rp.wait_for_timeout(400)
         await rp.locator('.pc__size .q-btn').nth(1).click(); await rp.wait_for_timeout(150)
-        await rp.locator('.pc__toggle').nth(1).click(); await rp.wait_for_timeout(150)
+        await rp.locator('.pc__toggle').nth(1).click()  # airy, sans, ...; await rp.wait_for_timeout(150)
         await rp.keyboard.press('Escape')
         await rp.reload(wait_until='networkidle'); await rp.wait_for_timeout(600)
         size, sans = await rp.evaluate("[document.documentElement.style.fontSize, document.documentElement.classList.contains('read-sans')]")
@@ -198,6 +198,20 @@ async def main():
         if not offline_ok:
             problems.append('offline does not work')
         await rc.close()
+
+        # 9. The light page: from the sun button in the header, Quasar in light mode too, kept after a reload
+        lc = await b.new_context(viewport={'width': 390, 'height': 844})
+        await lc.add_init_script("localStorage.setItem('tefter:locale','bg-BG'); localStorage.setItem('tefter:onboarded','1')")
+        lp = await lc.new_page()
+        lp.on('pageerror', lambda e: problems.append(f'page error: {e}'))
+        await lp.goto(BASE + '/', wait_until='networkidle'); await lp.locator('.cover__btn').click(); await lp.wait_for_timeout(900)
+        await lp.locator('.theme-toggle').click(); await lp.wait_for_timeout(300)
+        await lp.reload(wait_until='networkidle'); await lp.wait_for_timeout(600)
+        light, qlight, bg = await lp.evaluate("[document.documentElement.classList.contains('theme-paper'), document.body.classList.contains('body--light'), getComputedStyle(document.body).backgroundColor]")
+        print(f'9. light page after reload: {light}, Quasar light {qlight}, page {bg}')
+        if not light or not qlight or bg != 'rgb(242, 235, 219)':
+            problems.append('light page is wrong')
+        await lc.close()
 
         await b.close()
     if problems:

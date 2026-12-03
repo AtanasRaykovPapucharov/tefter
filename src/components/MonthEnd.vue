@@ -5,6 +5,7 @@
  */
 import { computed, reactive, ref, watch } from 'vue'
 import { useGameStore } from 'src/stores/game'
+import SpotArt from 'components/SpotArt.vue'
 import { useLocalized } from 'src/composables/useLocalized'
 import { resolve } from 'src/story/engine'
 
@@ -150,6 +151,7 @@ function confirm() {
     <div v-if="event && step !== 'report'" class="event">
       <q-icon :name="event.icon" size="28px" class="event__icon" />
       <div>
+        <SpotArt v-if="event.art" :id="event.art" />
         <h3 class="event__title serif">{{ tx(event.title) }}</h3>
         <p class="event__text">{{ tx(event.text) }}</p>
         <div v-if="event.options && !chosen" class="event__options">
