@@ -9,6 +9,7 @@ import { chapterById, isPlayable, PASSAGES, ENDINGS } from 'src/story'
 import { LESSON_ORDER } from 'src/story/lessons'
 import { earnedStamps } from 'src/story/stamps'
 import ChapterArt from 'components/ChapterArt.vue'
+import EndingArt from 'components/EndingArt.vue'
 import LessonNote from 'components/LessonNote.vue'
 import TaskCard from 'components/TaskCard.vue'
 import DieRoll from 'components/DieRoll.vue'
@@ -60,6 +61,7 @@ async function share() {
       ending: t(`ending.${ending.value}`),
       facts,
       url: window.location.host,
+      art: document.querySelector('.ending-art')?.outerHTML,
     })
   } finally {
     sharing.value = false
@@ -125,6 +127,7 @@ watch(
 
       <section v-if="p.end" class="chapter-end" :class="ending && `chapter-end--${ending}`">
         <template v-if="game.reread">
+          <EndingArt v-if="ending" :id="ending" />
           <p class="chapter-end__label">{{ ending ? t('ending.label') : t('reread.end') }}</p>
           <h2 v-if="ending" class="ending__title serif">
             <q-icon :name="ENDING_ICON[ending]" size="1.1em" />
@@ -136,6 +139,7 @@ watch(
 
         <!-- The finale -->
         <template v-else-if="ending">
+          <EndingArt :id="ending" />
           <p class="chapter-end__label">{{ t('ending.label') }}</p>
           <h2 class="ending__title serif">
             <q-icon :name="ENDING_ICON[ending]" size="1.1em" />

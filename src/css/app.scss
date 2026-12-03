@@ -174,6 +174,27 @@ video {
   }
 }
 
+/* Line pictures draw themselves once, like ink (src/composables/useDrawOn.js) */
+svg.drawing [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ink-draw 1.6s var(--ease) forwards;
+}
+svg.drawing [data-fade] {
+  opacity: 0;
+  animation: ink-fade 0.8s var(--ease) 1.1s forwards;
+}
+@keyframes ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ink-fade {
+  to {
+    opacity: var(--fade-to, 1);
+  }
+}
+
 /* The reader's own settings (src/composables/useReading.js) */
 html.read-airy .page__text {
   line-height: 2.1;

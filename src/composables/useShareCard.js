@@ -21,7 +21,22 @@ function wrap(ctx, text, x, y, max, lh) {
   return y + lh
 }
 
-/** lines: { app, tagline, label, ending, facts: [[label, value]...], url } */
+async function svgImage(svg) {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+  try {
+    const img = new Image()
+    await new Promise((ok, fail) => {
+      img.onload = ok
+      img.onerror = fail
+      img.src = url
+    })
+    return img
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** lines: { app, tagline, label, ending, facts: [[label, value]...], url, art (an SVG string) } */
 export async function drawShareCard(lines) {
   try {
     await document.fonts?.ready
@@ -54,13 +69,26 @@ export async function drawShareCard(lines) {
   ctx.font = '400 40px "Alegreya Sans", Arial, sans-serif'
   let y = wrap(ctx, lines.tagline, x, 300, W - 2 * x, 52)
 
+  // the picture of the ending, if there is one
+  if (lines.art) {
+    try {
+      const img = await svgImage(lines.art)
+      const aw = 432
+      const ah = (aw * 150) / 240
+      ctx.drawImage(img, (W - aw) / 2, y - 10, aw, ah)
+      y += ah - 30
+    } catch {
+      /* the card works without it */
+    }
+  }
+
   y += 90
   ctx.fillStyle = '#b7b1a0'
   ctx.font = '400 40px "Alegreya Sans", Arial, sans-serif'
   ctx.fillText(lines.label, x, y)
   ctx.fillStyle = '#c9a24c'
-  ctx.font = '700 84px Alegreya, Georgia, serif'
-  y = wrap(ctx, lines.ending, x, y + 100, W - 2 * x, 96) + 40
+  ctx.font = '700 72px Alegreya, Georgia, serif'
+  y = wrap(ctx, lines.ending, x, y + 88, W - 2 * x, 82) + 30
 
   for (const [label, value] of lines.facts) {
     ctx.fillStyle = 'rgba(233,226,207,0.12)'
@@ -72,12 +100,12 @@ export async function drawShareCard(lines) {
     ctx.font = '700 46px "Alegreya Sans", Arial, sans-serif'
     const w = ctx.measureText(value).width
     ctx.fillText(value, W - x - w, y + 46)
-    y += 110
+    y += 92
   }
 
   ctx.fillStyle = '#a9b9ec'
   ctx.font = '400 34px "Alegreya Sans", Arial, sans-serif'
-  ctx.fillText(lines.url, x, H - 110)
+  ctx.fillText(lines.url, x, H - 80)
   return new Promise((resolve) => c.toBlob(resolve, 'image/png'))
 }
 
