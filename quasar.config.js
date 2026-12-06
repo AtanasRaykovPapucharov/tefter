@@ -31,6 +31,7 @@ export default defineConfig((ctx) => ({
       node: "node20",
     },
     vueRouterMode: "history",
+    publicPath: "/theledger/",
     alias: {
       layouts: ctx.appPaths.resolve.app("src/layouts"),
       pages: ctx.appPaths.resolve.app("src/pages"),
