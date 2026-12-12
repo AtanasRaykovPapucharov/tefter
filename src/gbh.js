@@ -59,7 +59,15 @@ function takeTokenFromUrl() {
     url.hash = url.hash.replace(/(^#|&)gbh=[^&]+/, '$1').replace(/^#&/, '#').replace(/^#$/, '')
   }
   if (token) window.history.replaceState(window.history.state, '', url.toString())
+  // пазачът на книгата (book-guard) маха ?gbh_api от адреса и го оставя в бисквитката gbh_api
+  if (!token) token = readCookie('gbh_api')
   return token
+}
+
+function readCookie(name) {
+  if (typeof document === 'undefined') return null
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))
+  return m ? decodeURIComponent(m[1]) : null
 }
 
 function tokenExp(token) {
