@@ -220,6 +220,13 @@ export const useGameStore = defineStore('game', {
       this.$patch(engine.enterPassage(this.$state, p))
       this.passageId = passageId
       if (firstTime && !this.reread && chapterById(p.chapterId)?.start === passageId) hub(() => gbh.chapter(p.chapterId))
+      // „докъде си стигнал“ в профила в хъба: главата и колко от книгата е зад гърба ти (0–7 → 0–100 %)
+      if (!this.reread && chapterById(p.chapterId)?.start === passageId) {
+        const ch = chapterById(p.chapterId)
+        const pct = Math.round((Math.max(0, ch.number) / 7) * 100)
+        const head = (n, w) => (ch.number === 0 ? '' : `${w} ${n}: `)
+        hub(() => gbh.status({ label: head(ch.number, 'Глава') + ch.title.bg, label_en: head(ch.number, 'Chapter') + ch.title.en, percent: pct }))
+      }
       if (!this.visited.includes(passageId)) this.visited.push(passageId)
       if (!this.pagesSeen.includes(passageId)) {
         this.pagesSeen.push(passageId)
