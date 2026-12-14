@@ -9,14 +9,18 @@
 //   gbh.ending('stargazer')      – открит край (колекция „7 от 12 края“)
 //   gbh.chapter('ch-3')          – стигнат раздел (отчет за родителя)
 //   gbh.task('q-12', true)       – решена задача, вярно/грешно (отчет за родителя)
-//   gbh.complete(92)             – книгата е завършена (сертификат за научните книги)
-//   gbh.isSubscriber / gbh.cloud / gbh.profile / gbh.founder
+//   gbh.complete(92)             – книгата е завършена (резултат 0–100; сертификат за абонатите)
+//   gbh.status('Глава 4: Пристанището', 40)   – „докъде си стигнал“ – показва се в профила в хъба
+//   gbh.isSubscriber / gbh.cloud / gbh.stats / gbh.profile / gbh.founder
 //   await gbh.syncStorage({ prefix: 'atlas.' }) – синхронизира всички ключове на книгата в localStorage
 //                                 (за книги, които вече пазят прогреса си сами – без промени в кода им)
 //   gbh.on('change', fn)         – при промяна на абонамента или когато е изтеглен по-нов запис
 //
-// Без абонамент или когато книгата е отворена директно (не от хъба) всичко работи
-// само локално – книгата не трябва да проверява нищо специално.
+// Прогресът и резултатите (краища, глави, задачи, минути, завършване, status) се пазят в профила
+// на всеки влязъл читател (gbh.stats). Когато книгата е отворена директно (не от хъба), всичко работи
+// само локално – книгата не трябва да проверява нищо специално. Краищата, открити преди влизане,
+// се качват сами при следващото отваряне от хъба.
+// SDK v2 (декември 2026): stats за всички + status(); съвместимо с книгите, ползващи v1.
 // =====================================================================
 
 const TOKEN_PARAM = 'gbh_api'
@@ -47,7 +51,7 @@ function readJson(store, key) {
   }
 }
 
-/** Взима токена от адреса (?gbh_api=… или #gbh=…) и го маха от адресната лента. */
+/** Взима токена от адреса (?gbh_api=… или #gbh=…) и го маха от адресната лента; иначе – от бисквитката gbh_api. */
 function takeTokenFromUrl() {
   if (typeof window === 'undefined') return null
   const url = new URL(window.location.href)
@@ -99,6 +103,7 @@ export function createGbh() {
     connected: false, // книгата е отворена от хъба с валиден токен
     isSubscriber: false,
     cloud: false, // прогресът се пази и в облака (абонат или временно за всички с профил)
+    stats: false, // краищата, главите, минутите, завършването и status() се пазят в профила
     founder: false,
     plan: null,
     profile: null, // { id, name, avatar, color }
@@ -131,8 +136,9 @@ export function createGbh() {
     if (!res.ok) {
       const err = Object.assign(new Error(out.message || out.error || res.statusText), { code: out.error, status: res.status })
       if (res.status === 401) disconnect()
-      if (out.error === 'subscription_required' && (state.isSubscriber || state.cloud)) {
+      if (out.error === 'subscription_required' && (state.isSubscriber || state.cloud || state.stats)) {
         if (action.startsWith('progress.')) state.cloud = false
+        else if (['ending', 'complete', 'track', 'status'].includes(action)) state.stats = false
         else state.isSubscriber = false
         emit('change', { reason: 'subscription' })
       }
@@ -145,18 +151,41 @@ export function createGbh() {
     token = null
     store.removeItem(`gbh.api.${cfg.book}`)
     const was = state.connected
-    Object.assign(state, { connected: false, isSubscriber: false, cloud: false, founder: false, plan: null })
+    Object.assign(state, { connected: false, isSubscriber: false, cloud: false, stats: false, founder: false, plan: null })
     if (was) emit('change', { reason: 'disconnected' })
   }
 
+  // краищата, открити без връзка с хъба (гост, офлайн, преди SDK v2) – качват се при следващото отваряне
+  let statusTimer = null
+  const sentKey = () => `gbh.endings.sent.${cfg.book}.${profileKey()}`
+  function markEndingSent(id) {
+    const sent = new Set(readJson(store, sentKey()) ?? [])
+    sent.add(id)
+    store.setItem(sentKey(), JSON.stringify([...sent]))
+  }
+  async function uploadLocalEndings() {
+    const sent = new Set(readJson(store, sentKey()) ?? [])
+    const all = new Set([...(readJson(store, `gbh.endings.${cfg.book}.${profileKey()}`) ?? []), ...(readJson(store, `gbh.endings.${cfg.book}.local`) ?? [])])
+    for (const id of all) {
+      if (sent.has(id)) continue
+      try {
+        await call('ending', { id })
+        markEndingSent(id)
+      } catch (e) {
+        if (e.code === 'unknown_ending') markEndingSent(id) // не е в каталога – не опитваме пак
+        else break
+      }
+    }
+  }
+
   function enqueue(ev) {
-    if (!state.isSubscriber) return
+    if (!state.stats) return
     queue.push(ev)
     if (queue.length >= 40) flush()
   }
 
   async function flush(keepalive = false) {
-    if (!state.isSubscriber || !queue.length) return
+    if (!state.stats || !queue.length) return
     const events = queue.splice(0, 50)
     try {
       await call('track', { events }, { keepalive })
@@ -169,7 +198,7 @@ export function createGbh() {
     if (timer || typeof document === 'undefined') return
     timer = setInterval(() => {
       // 1 минута игра се брои само когато книгата е на екрана
-      if (state.isSubscriber && document.visibilityState === 'visible') queue.push({ kind: 'heartbeat' })
+      if (state.stats && document.visibilityState === 'visible') queue.push({ kind: 'heartbeat' })
       flush()
     }, FLUSH_MS)
     document.addEventListener('visibilitychange', () => {
@@ -323,6 +352,10 @@ export function createGbh() {
     get cloud() {
       return state.cloud
     },
+    /** true, когато краищата, главите, минутите и status() отиват в профила в хъба */
+    get stats() {
+      return state.stats
+    },
     get founder() {
       return state.founder
     },
@@ -357,13 +390,16 @@ export function createGbh() {
             connected: true,
             isSubscriber: !!me.subscriber,
             cloud: !!(me.cloud ?? me.subscriber),
+            // по-стар сървър без „stats“ – както досега: само абонатите
+            stats: !!(me.stats ?? me.subscriber),
             founder: !!me.founder,
             plan: me.plan ?? null,
             profile: me.profile ?? null,
             hasCertificate: !!me.book?.has_certificate
           })
           if (!cfg.hubUrl && me.hub_url) cfg.hubUrl = me.hub_url
-          if (state.isSubscriber || state.cloud) startClock()
+          if (state.isSubscriber || state.cloud || state.stats) startClock()
+          if (state.stats) uploadLocalEndings()
         } catch {
           /* офлайн или изтекъл токен – работим локално */
         }
@@ -489,19 +525,44 @@ export function createGbh() {
       }
     },
 
-    /** Открит край. Връща { found, total, new } или null без абонамент. */
+    /** Открит край. Връща { found, total, new } или null, когато книгата не е свързана с хъба. */
     async ending(id) {
       const k = `gbh.endings.${cfg.book}.${profileKey()}`
       const local = new Set(readJson(store, k) ?? [])
       local.add(id)
       store.setItem(k, JSON.stringify([...local]))
-      if (!state.isSubscriber) return null
+      if (!state.stats) return null
       try {
-        return await call('ending', { id })
+        const r = await call('ending', { id })
+        markEndingSent(id)
+        return r
       } catch (e) {
         emit('error', { error: e })
         return null
       }
+    },
+
+    /**
+     * „Докъде си стигнал“ – показва се в профила в хъба до книгата.
+     *   gbh.status('Глава 4: Пристанището', 40)
+     *   gbh.status({ label: 'Глава 4', label_en: 'Chapter 4', percent: 40 })
+     * Праща се най-много веднъж на 3 секунди (последното печели).
+     */
+    status(label, percent) {
+      const s = typeof label === 'object' && label !== null ? label : { label, percent }
+      const body = {}
+      if (s.label != null) body.label = String(s.label).slice(0, 120)
+      if (s.label_en != null) body.label_en = String(s.label_en).slice(0, 120)
+      if (s.percent != null && Number.isFinite(Number(s.percent))) body.percent = Math.max(0, Math.min(100, Math.round(Number(s.percent))))
+      if (!('label' in body) && !('percent' in body)) return
+      try {
+        store.setItem(`gbh.status.${cfg.book}.${profileKey()}`, JSON.stringify(body))
+      } catch {
+        /* няма място */
+      }
+      if (!state.stats) return
+      clearTimeout(statusTimer)
+      statusTimer = setTimeout(() => call('status', body, { keepalive: true }).catch((e) => emit('error', { error: e })), 3000)
     },
 
     /** Откритите краища на това устройство (работи и без абонамент). */
@@ -517,9 +578,10 @@ export function createGbh() {
       enqueue({ kind: 'task', ref: String(ref), correct: !!correct })
     },
 
-    /** Книгата е завършена. score 0–100 по желание. Връща { id, certificate_url } или null. */
+    /** Книгата е завършена. score 0–100 по желание. Връща { id, certificate_url } или null.
+     *  certificate_url има само при абонамент (и само за книгите със сертификат). */
     async complete(score) {
-      if (!state.isSubscriber) return null
+      if (!state.stats) return null
       await flush()
       try {
         return await call('complete', score === undefined ? {} : { score })
