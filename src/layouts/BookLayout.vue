@@ -76,6 +76,8 @@ const isOn = (item) => (item.action ? toolsWindow.open : activeNav.value === ite
   <q-layout view="hHh lpR fFf" class="book">
     <q-header class="bar">
       <q-toolbar class="bar__inner">
+        <!-- обратно към Game Book Hub (на телефон – само логото) -->
+        <gbh-hub-link class="q-mr-sm" style="flex: none"></gbh-hub-link>
         <router-link to="/" class="brand" :class="{ 'brand--compact': reading && !wide }" :aria-label="t('nav.cover')">
           <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
             <rect x="14" y="10" width="36" height="44" rx="3" fill="#1f2350" stroke="#c9a24c" stroke-width="3" />
